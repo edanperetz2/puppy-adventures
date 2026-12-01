@@ -1,0 +1,123 @@
+/* The pair shares the same setting. The actor's pose and props tell the story. */
+.verb-activity {
+  max-width: 48rem;
+  margin: 0 auto;
+  display: grid;
+  gap: .9rem;
+  justify-items: center;
+}
+.verb-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: clamp(.6rem, 2.4vw, 1.15rem);
+}
+.verb-card, .verb-example {
+  position: relative;
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+  border-radius: clamp(1rem, 3vw, 1.65rem);
+  background: #f9f9ef;
+  border: 3px solid #526d67;
+  box-shadow: 0 4px 0 #365c56;
+  overflow: hidden;
+  isolation: isolate;
+}
+.verb-card { cursor: pointer; touch-action: manipulation; }
+.verb-card:active, .verb-ready:active { transform: translateY(2px); }
+.verb-card:focus-visible { outline: 4px solid #2359a2; outline-offset: 4px; }
+.verb-stage {
+  --sky: #c4ece2;
+  --light: #f2fff4;
+  --grass: #a2cfaa;
+  --near: #dcebb9;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.22;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(165deg, var(--sky), var(--light) 83%);
+}
+.verb-stage-lagoon { --sky: #c2e8f2; --light: #f1ffff; --grass: #9acaba; --near: #d7ead1; }
+.verb-stage-apricot { --sky: #f7d6b9; --light: #fff3d6; --grass: #b5c889; --near: #e2e8ae; }
+.verb-stage::before, .verb-hill, .verb-stage::after, .verb-cloud {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.verb-cloud {
+  height: 5%; width: 20%; top: 19%; right: 11%; background: #fff; opacity: .7;
+  border-radius: 60% 60% 30% 45%;
+}
+.verb-cloud::before {
+  content: ''; position: absolute; border-radius: 50%; width: 52%; height: 250%; bottom: 0; left: 25%;
+  background: inherit;
+}
+.verb-eat .scene-feeding {
+  transform: translateY(7px) rotate(7deg);
+  transform-box: fill-box;
+  transform-origin: 60% 85%;
+}
+.verb-stage::after {
+  content: ''; height: 31%; width: 130%; bottom: -19%; left: -12%;
+  border-radius: 50% 50% 0 0; background: var(--near); z-index: 0;
+}
+.verb-hill {
+  width: 130%; height: 34%; left: -15%; bottom: -16%; border-radius: 50% 50% 0 0;
+  transform: rotate(-6deg); background: var(--grass);
+}
+.verb-activity .verb-actor-scene {
+  z-index: 1; position: relative; width: 79%; height: 91%; max-width: none; min-width: 0; margin: 0;
+}
+.verb-showcase { gap: .65rem; }
+.verb-example { width: min(70%, 18rem); border-color: #69857a; box-shadow: 0 3px 0 #608073; }
+.verb-spoken-word {
+  margin: 0;
+  color: #174d4d;
+  font-size: clamp(1.55rem, 4.5vw, 2.35rem);
+  letter-spacing: .045em;
+  font-weight: 800;
+  line-height: 1.12;
+}
+.verb-model-link, .verb-ready { min-height: 48px; }
+.verb-model-link { color: #214d49; }
+.verb-feedback { margin: .2rem 0 0; color: #6a4828; font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .verb-jump .scene-jump { animation: verb-leap 1.85s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+  html:not(.still) .verb-eat .scene-feeding { animation: verb-nibble 2s ease-in-out infinite; transform-box: fill-box; transform-origin: 60% 85%; }
+  html:not(.still) .verb-sleep .scene-sleeping { animation: verb-breathe 3.3s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+  html:not(.still) .verb-swim .scene-flying { animation: verb-paddle 2.7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+}
+@keyframes verb-leap {
+  0%, 17%, 78%, 100% { transform: translateY(6px); }
+  24%, 72% { transform: translateY(8px) scale(1.03,.95); }
+  43%, 50% { transform: translateY(-15px) rotate(-6deg); }
+}
+@keyframes verb-nibble {
+  0%, 16%, 88%, 100% { transform: rotate(-3deg); }
+  38%, 67% { transform: translateY(7px) rotate(8deg); }
+  50% { transform: translateY(3px) rotate(4deg); }
+}
+@keyframes verb-breathe { 50% { transform: scale(1.025,1.055); } }
+@keyframes verb-paddle {
+  0%, 100% { transform: translate(-9px,2px) rotate(-3deg); }
+  25% { transform: translate(0,-2px) rotate(2deg); }
+  50% { transform: translate(9px,2px) rotate(-2deg); }
+  74% { transform: translate(0,-2px) rotate(2deg); }
+}
+html.still .verb-activity .verb-stage *, html.still .verb-activity .verb-stage {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .verb-activity .verb-stage *, .verb-activity .verb-stage { animation: none !important; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .verb-card:hover { border-color: #2b7570; box-shadow: 0 4px 0 #265c56; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .verb-pair { max-width: 26rem; }
+  .verb-stage { aspect-ratio: 1.65; }
+  .verb-example { max-width: 12rem; }
+}

@@ -1,0 +1,117 @@
+.rb-play {
+  --bridge-unit: clamp(16px, 5.6vw, 43px);
+  --gap-width: calc(var(--bridge-unit) * var(--bridge-goal));
+  --deck-height: clamp(27px, 5vw, 37px);
+  width: min(100%, 660px);
+  margin-inline: auto;
+  color: #173e43;
+  text-align: center;
+}
+.rb-scene {
+  --sky: #afdef3; --ridge: #75a6a0; --distant: #a0c2b3;
+  --river: #4d9dba; --river-deep: #237a9d; --grass: #739241;
+  --deck-y: 45%;
+  position: relative;
+  isolation: isolate;
+  height: clamp(154px, 27vh, 245px);
+  overflow: hidden;
+  border-radius: 20px;
+  border: 2px solid #315e66;
+  background: linear-gradient(var(--sky), #f4f9e6 66%);
+  direction: ltr;
+}
+.rb-lagoon { --sky: #bbebe1; --ridge: #71a28a; --distant: #a4c8a3; --river: #49a8aa; --river-deep: #237f86; }
+.rb-sunset { --sky: #ffd8ae; --ridge: #a69c9d; --distant: #c6b4a5; --river: #72a9bb; --river-deep: #457e9a; }
+.rb-far-hills {
+  position: absolute; inset: 12% 0 46%;
+  background:
+    radial-gradient(ellipse 70% 115% at 106% 106%, var(--ridge) 65%, transparent 66%),
+    radial-gradient(ellipse 64% 97% at 0 115%, var(--distant) 79%, transparent 80%),
+    radial-gradient(ellipse 44% 76% at 44% 114%, var(--distant) 80%, transparent 81%);
+}
+.rb-water {
+  position: absolute; inset: 53% 0 0;
+  background: repeating-linear-gradient(176deg, transparent 0 18px, #ffffff30 19px 20px, transparent 21px 36px),
+    linear-gradient(var(--river), var(--river-deep));
+  border-top: 2px solid #d4efe5;
+}
+.rb-bank {
+  position: absolute; top: var(--deck-y); height: 47%; width: calc(50% - var(--gap-width) / 2 + 2px);
+  border-top: 7px solid var(--grass); background: linear-gradient(165deg, #deb778, #af7957 52%, #7e5848 95%);
+}
+.rb-bank-left { left: 0; clip-path: polygon(0 0,100% 0,95% 54%,72% 64%,67% 88%,0 100%); }
+.rb-bank-right { right: 0; clip-path: polygon(0 0,100% 0,100% 94%,46% 100%,34% 61%,12% 55%); }
+.rb-gap, .rb-deck {
+  position: absolute; width: var(--gap-width); left: calc(50% - var(--gap-width) / 2);
+  top: var(--deck-y); height: var(--deck-height); display: grid;
+  grid-template-columns: repeat(var(--bridge-goal), minmax(0, 1fr)); direction: rtl;
+}
+.rb-gap i { border: 1.5px dashed #365c64; background: #ecfaffb8; border-radius: 4px; }
+.rb-plank {
+  display: grid; grid-template-columns: repeat(var(--plank-length), minmax(0, 1fr));
+  width: calc(var(--bridge-unit) * var(--plank-length)); height: var(--deck-height); overflow: hidden;
+  box-sizing: border-box; border: 2px solid #794b2a; border-radius: 5px;
+  background: repeating-linear-gradient(1deg, transparent 0 8px,#7d421b24 9px 10px,transparent 11px 14px),
+    linear-gradient(#f9d898, #e7b26d 66%, #ce9156 68%); box-shadow: inset 0 2px 0 #ffebbc;
+}
+.rb-plank i { min-width: 0; background: radial-gradient(circle at center, #734a33 2px, #fcdfab 2.5px, transparent 3.3px); }
+.rb-plank i + i { border-inline-start: 1.5px dashed #795031; }
+.rb-laid { width: 100%; grid-column: span var(--plank-length); }
+.rb-crossing {
+  --truck-size: clamp(38px, 8vw, 67px);
+  position: absolute; top: var(--deck-y); left: calc(50% + var(--gap-width) / 2);
+  width: var(--truck-size); height: 0; pointer-events: none;
+}
+.rb-truck { position: absolute; bottom: 0; left: 0; width: 100%; aspect-ratio: 1.06; }
+.rb-truck::before {
+  content: ''; position: absolute; z-index: 1; left: -9%; bottom: 9%; width: 28%; height: 26%;
+  background: linear-gradient(155deg, #f5ca56 50%, #ad741b 51%);
+  clip-path: polygon(24% 14%,45% 19%,38% 56%,100% 46%,94% 77%,0 95%);
+}
+.rb-truck::after {
+  content: ''; position: absolute; left: 9%; right: 9%; bottom: 0; height: 24%;
+  border-radius: 100px; background: #504e49;
+}
+.rb-truck img {
+  display: block; width: 72%; height: 70%; object-fit: cover; position: absolute; right: 8%; top: 0;
+  border-radius: 45% 48% 30% 35%; border: 2px solid #795a28;
+}
+.rb-truck span {
+  position: absolute; bottom: 11%; left: 2%; right: 2%; height: 38%; background: #efb52d;
+  border: 2px solid #845d23; border-radius: 25% 20% 20% 16%; box-shadow: inset 0 3px #ffe58e;
+}
+.rb-truck i, .rb-truck b {
+  position: absolute; z-index: 1; bottom: 0; width: 26%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #e3c785 0 21%, #544c46 24% 52%, #313b3d 54%);
+}
+.rb-truck i { left: 10%; } .rb-truck b { right: 10%; }
+.rb-flag {
+  position: absolute; bottom: calc(100% - var(--deck-y)); left: max(3px, calc(50% - var(--gap-width) / 2 - 24px));
+  width: 3px; height: 26px; background: #6d543e;
+}
+.rb-flag::before { content: ''; position: absolute; left: 2px; top: 1px; width: 14px; height: 10px; background: #c15b42; clip-path: polygon(0 0,100% 50%,0 100%); }
+.rb-crossed .rb-crossing { left: calc(50% - var(--gap-width) / 2 - var(--truck-size)); }
+.rb-scene.is-drop-target { outline: 4px solid #117d73; outline-offset: 1px; }
+.rb-message { min-height: 1.6em; margin: .6rem auto; font-weight: 700; line-height: 1.55; color: #274846; }
+.rb-shelf { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: clamp(5px, 1.4vw, 12px); }
+.rb-choice {
+  position: relative; min-width: 50px; min-height: 60px; padding: 7px 5px 5px;
+  display: grid; gap: 3px; justify-items: center; align-content: center;
+  background: #fff9e9; color: #463620; border: 2px solid #917345; border-radius: 12px;
+  box-shadow: 0 3px #594d382e; font: inherit; touch-action: none; cursor: grab;
+}
+.rb-choice .rb-value { font-variant-numeric: tabular-nums; font-size: 1.05rem; font-weight: 800; line-height: 1.1; }
+.rb-choice.rb-over { border-style: dashed; border-color: #825330; }
+.rb-choice.is-dragging { z-index: 5; cursor: grabbing; box-shadow: 0 5px 13px #33403744; }
+.rb-choice:focus-visible, .rb-undo:focus-visible { outline: 3px solid #11645e; outline-offset: 3px; }
+.rb-undo { margin: 10px auto 0; min-height: 44px; }
+.rb-undo span { font-size: 1.3em; }
+.rb-equation { display: inline-block; max-width: 100%; line-height: 1.4; font-size: clamp(20px, 4vw, 29px); font-weight: 650; color: #263f41; }
+.rb-equation strong { color: #145e52; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.still) .rb-crossed .rb-crossing { animation: rb-drive 1.25s ease-in-out both; }
+  @keyframes rb-drive {
+    from { left: calc(50% + var(--gap-width) / 2); }
+    to { left: calc(50% - var(--gap-width) / 2 - var(--truck-size)); }
+  }
+}

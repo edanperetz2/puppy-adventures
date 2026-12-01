@@ -90,3 +90,17 @@ test('Home resume skips paused science even when it was the most recently played
   assert.equal(latestPlayedDraft({ drafts: {}, journeyDrafts: {}, numberDrafts: {}, scienceDrafts: saves.scienceDrafts }), undefined);
   assert.deepEqual(saves.scienceDrafts.pepper, { at: 6, actions: ['water'], complete: false });
 });
+
+test('Home resumes the latest unfinished hands-on game alongside the older paths', () => {
+  const older = { drafts: {}, journeyDrafts: {}, numberDrafts: { adding: { index: 1, at: 12 } }, scienceDrafts: {} };
+  for (const path of ['detective', 'bridge', 'verbs', 'postcard']) {
+    const active = { index: 2, at: 13, done: false };
+    const newest = () => latestPlayedDraft({ ...older, playDrafts: { [path]: active } });
+    assert.deepEqual(newest(), { kind: 'play', path, value: active });
+    active.at = 11;
+    assert.equal(newest().kind, 'numbers');
+    active.at = 14;
+    active.done = true;
+    assert.equal(newest().kind, 'numbers');
+  }
+});

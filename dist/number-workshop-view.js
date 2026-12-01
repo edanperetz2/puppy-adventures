@@ -28,6 +28,9 @@ export function numberMenu(drafts) {
       <button type="button" class="number-path number-path-fruit" data-action="fruit-cutting">
         ${art('apple')}<span>${FRUIT_CUTTING_TITLE}</span>
       </button>
+      <button type="button" class="number-path" data-action="play-lab" data-kind="bridge">
+        <img src="./assets/home-rubble.webp" width="64" height="64" alt=""><span>הַגֶּשֶׁר שֶׁל רַאבֶּל</span>
+      </button>
       <div class="number-writing-paths">
         <button type="button" class="number-path number-path-write" data-action="number-write">
           ${uiIcon('pencil')}<span>${NUMBER_WRITING_TITLE}</span>

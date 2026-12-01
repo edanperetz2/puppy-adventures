@@ -8,18 +8,18 @@ export const GUIDE_ITEMS = [
     icon: THEATER.icon, he: [THEATER.chapter, 'מְסַדְּרוֹת פְּעֻלּוֹת, מְכִינוֹת כּוֹסוֹת, מְשַׂחֲקוֹת בְּצֵל וְשׁוֹמְרוֹת הַצָּגוֹת.'],
     en: ['Friends’ Theater', 'Put actions in order, serve guests, change a shadow, and save a show of your own.'],
   }] : []),
-  { icon: 'flower', he: ['גִּנַּת הַמִּלִּים', `עֲשָׂרָה שְׁלָבִים עַד ״${LITTLE_STORIES.he[0]}״. ${LITTLE_STORIES.he[1]} גַּם מִתְּמוּנָה לְמִשְׁפָּט.`],
-    en: ['Word Garden', `Ten stages up to ${LITTLE_STORIES.en[0]}. ${LITTLE_STORIES.en[1]} Or pick a sentence for a picture.`] },
+  { icon: 'flower', he: ['גִּנַּת הַמִּלִּים', `עֲשָׂרָה שְׁלָבִים עַד ״${LITTLE_STORIES.he[0]}״. ${LITTLE_STORIES.he[1]} גַּם מִתְּמוּנָה לְמִשְׁפָּט וְתִקּוּן צִיּוּר עִם סְטִיץ׳.`],
+    en: ['Word Garden', `Ten stages up to ${LITTLE_STORIES.en[0]}. ${LITTLE_STORIES.en[1]} Match captions or fix Stitch’s picture.`] },
   { icon: 'pencil', he: ['סַדְנַת הַמִּלִּים', 'בּוֹנוֹת מִלִּים מֵחֲלָקִים וּמַשְׁלִימוֹת אוֹתִיּוֹת וּמִשְׁפָּטִים.'],
     en: ['Word Workshop', 'Build Hebrew words from smaller pieces, fill in a missing letter, and find the word that fits a sentence.'] },
   { icon: 'book', he: ['סִפּוּר שֶׁמְּשַׂחֲקִים', 'בּוֹחֲרוֹת סִפּוּר. עוֹזְרוֹת לְלוּלִי לְצַיֵּר לְסָבְתָא אוֹ לְטוֹפִי לִמְצֹא אוֹצָר.'],
     en: ['Playable Stories', 'Choose a story. Help Luli draw a picture for Grandma or follow Tofi’s treasure map.'] },
   { icon: 'letters', he: ['סְטוּדְיוֹ הָאוֹתִיּוֹת', 'מְזַהוֹת אוֹתִיּוֹת וּמְתַרְגְּלוֹת כְּתִיבָה. מַתְאִימוֹת מִלִּים מִדְּפוּס לִכְתַב יָד, וּבְאַנְגְּלִית מֵאוֹתִיּוֹת גְּדוֹלוֹת לִקְטַנּוֹת.'],
     en: ['Letter Studio', 'Match letters and practice writing. Match whole words from Hebrew print to handwriting or English capitals to lowercase.'] },
-  { icon: 'boat', he: ['מִפְרַץ הָאַנְגְּלִית', 'מַתְאִימוֹת מִלִּים וּמִשְׁפָּטִים לִתְמוּנוֹת בִּשְׁנֵי הַכִּוּוּנִים. מַקְשִׁיבוֹת לְמִלִּים וּמְזַהוֹת צְלִיל פּוֹתֵחַ.'],
-    en: ['English Bay', 'Match words and short sentences to pictures both ways. Listen to the choices or practise first sounds.'] },
-  { icon: 'apple', he: ['סַדְנַת הַמִּסְפָּרִים', 'סְפִירָה, חִבּוּר, כַּמָּה נִשְׁאֲרוּ, עֲשָׂרוֹת וִיחִידוֹת. כּוֹתְבוֹת מֵ־0 עַד 100 גַּם מִשְּׁמִיעָה, וְחוֹתְכוֹת פֵּרוֹת.'],
-    en: ['Number Workshop', 'Count in frames, add, find what is left, and practise tens and ones. Write 0–100 by sight or dictation. Slice fruit into halves.'] },
+  { icon: 'boat', he: ['מִפְרַץ הָאַנְגְּלִית', 'מַתְאִימוֹת מִלִּים וּמִשְׁפָּטִים לִתְמוּנוֹת בִּשְׁנֵי הַכִּוּוּנִים. מַקְשִׁיבוֹת לִפְעֻלּוֹת וּמְזַהוֹת צְלִיל פּוֹתֵחַ.'],
+    en: ['English Bay', 'Match words and short sentences to pictures both ways. Hear action words and make animals move. Practise first sounds.'] },
+  { icon: 'apple', he: ['סַדְנַת הַמִּסְפָּרִים', 'סְפִירָה, חִבּוּר, כַּמָּה נִשְׁאֲרוּ, עֲשָׂרוֹת וִיחִידוֹת. כּוֹתְבוֹת מֵ־0 עַד 100 גַּם מִשְּׁמִיעָה, חוֹתְכוֹת פֵּרוֹת וּבוֹנוֹת גֶּשֶׁר עִם רַאבֶּל.'],
+    en: ['Number Workshop', 'Count in frames, add, find what is left, and practise tens and ones. Write 0–100 by sight or dictation. Halve fruit and build Rubble’s bridge.'] },
   ...(CLOCK_ACTIVITIES_ENABLED ? [
     { icon: 'clock', he: ['גַּן הַשְּׁעוֹנִים', 'עֲשָׂרָה שִׁעוּרִים. מְזִיזוֹת אֶת שְׁנֵי הַמְּחוֹגִים וּמְתַרְגְּלוֹת קְרִיאַת שָׁעוֹת וְדַקּוֹת.'],
       en: ['Clock Garden', 'Ten lessons from minutes and hours to exact times. Move both hands and practise reading the clock.'] },
@@ -39,8 +39,8 @@ export const GUIDE_ITEMS = [
 ];
 
 export const GUIDE_EXTRAS = [
-  { icon: 'star', he: ['הָאַלְבּוֹם וְהַפָּארְק שֶׁלִּי', 'מְסַיְּמוֹת הַרְפַּתְקַת תִּרְגּוּל, אוֹסְפוֹת מַדְבֵּקוֹת וּפוֹתְחוֹת קִשּׁוּטִים לַפָּארְק.'],
-    en: ['Sticker Album & Puppy Park', 'Finish practice adventures to collect stickers and unlock park decorations.'] },
+  { icon: 'star', he: ['הָאַלְבּוֹם וְהַפָּארְק שֶׁלִּי', 'מְסַיְּמוֹת הַרְפַּתְקַת תִּרְגּוּל, אוֹסְפוֹת מַדְבֵּקוֹת מְקַשְּׁטוֹת אֶת הַפָּארְק וְכוֹתְבוֹת גְּלוּיוֹת לַחֲבֵרִים.'],
+    en: ['Sticker Album & Puppy Park', 'Earn stickers, decorate the park, and handwrite a postcard for a friend.'] },
   { icon: 'paw', he: ['לַהוֹרִים', 'הַקּוֹל שֶׁל אווה מְלַוֶּה אֶת הַמִּשְׂחָק בְּעִבְרִית. קוֹד שֶׁל מִשְׁפָּחָה מְשַׁתֵּף אֶת הָאַלְבּוֹם. הוֹרִידוּ הַקְלָטוֹת בַּהַגְדָּרוֹת לְמִשְׂחָק בְּלִי אִינְטֶרְנֶט.'],
     en: ['For parents', 'Ava guides play in Hebrew. A family code pairs albums. Download recordings in Settings for full offline narration.'] },
 ];

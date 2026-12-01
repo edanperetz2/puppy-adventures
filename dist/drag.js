@@ -50,6 +50,20 @@ export function dropTargetAt(targets, x, y, margin = 24) {
 
 // Tap and drag share the same placement action. Some touch browsers omit the
 // compatibility click immediately after a drag.
+export function suppressFollowupClick(root) {
+  // The pointerup handler replaces the source. Its compatibility click can
+  // therefore target a different button in the newly rendered scene.
+  const doc=root.ownerDocument, lifetime=new AbortController();
+  const clear=()=>lifetime.abort();
+  doc.addEventListener('pointerdown',clear,{capture:true,signal:lifetime.signal});
+  doc.addEventListener('click',event=>{
+    if(!event.detail)return;
+    event.preventDefault();event.stopImmediatePropagation();clear();
+  },{capture:true,signal:lifetime.signal});
+  const timer=setTimeout(clear,650);
+  lifetime.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
+}
+
 export function mountDrag(root, { sources, targets, signal, onDrop, onTouchTap }) {
   let drag, suppressed;
   root.addEventListener('pointerdown', event => {

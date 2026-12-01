@@ -85,12 +85,14 @@ export function recommendAdventure({ items = {}, reading: selected, readingPract
   return { activity, reason: activity.he[1] };
 }
 
-export function latestPlayedDraft({ drafts, journeyDrafts, numberDrafts, scienceDrafts, picnicDrafts = {}, deliveryDrafts = {}, boatyardDrafts = {}, theaterDrafts = {} }) {
+export function latestPlayedDraft({ drafts, journeyDrafts, numberDrafts, scienceDrafts, picnicDrafts = {}, deliveryDrafts = {}, boatyardDrafts = {}, theaterDrafts = {}, playDrafts = {} }) {
   const activeClassic = d => d.index || d.resolved || d.attempted.length || d.counted.length || d.actOutMoves?.length
     || (d.helped.includes(d.index) && !d.questions[d.index].showModel);
   const activeJourney = ({ index, state }) => index || state.resolved || state.showModel || state.placed
     || state.chosen?.length || state.tokens?.length || state.attempted?.length || state.quantity;
   return [
+    ...Object.entries(playDrafts).filter(([, d]) => d && !d.done && Number.isSafeInteger(d.at) && d.at > 0)
+      .map(([path, value]) => ({ kind: 'play', path, value })),
     ...Object.values(drafts).filter(d => d.mission !== 'math' && isPracticeAvailable(d.mission) && activeClassic(d)).map(value => ({ kind: 'classic', value })),
     ...Object.values(journeyDrafts).filter(d => d.mode !== 'objects' && activeJourney(d)).map(value => ({ kind: 'journey', value })),
     ...Object.values(numberDrafts).filter(d => d.index || d.resolved || d.hint || d.attempted.length).map(value => ({ kind: 'numbers', value })),

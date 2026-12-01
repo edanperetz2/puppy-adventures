@@ -130,8 +130,9 @@ test('An unfinished ten-question adventure still resumes at question nine and ea
   assert.equal(progress.skills.math.correct, 10);
 });
 test('A completed round receipt prevents a repeated reward after reopening the shared album',()=>{
- const storage=memory(),album=new SharedAlbum({storage,config:{},fetcher:async()=>{throw Error('offline');}});
- album.state={code,device:crypto.randomUUID(),own:freshProgress(),confirmed:freshProgress(),remote:freshProgress()};
+ const storage=memory();
+ storage.setItem('puppy-adventures-family-v1',JSON.stringify({code,device:crypto.randomUUID(),own:freshProgress(),confirmed:freshProgress(),remote:freshProgress()}));
+ const album=new SharedAlbum({storage,config:{},fetcher:async()=>{throw Error('offline');}});
  const id=crypto.randomUUID();album.complete('hebrew',0,null,id);const again=new SharedAlbum({storage,config:{},fetcher:async()=>{throw Error('offline');}});assert.equal(again.complete('hebrew',0,null,id).progress.sessions,1);assert.equal(again.progress.stickers.length,1);
 });
 test('All new activities have six executable steps and restore without changing their plan',()=>{

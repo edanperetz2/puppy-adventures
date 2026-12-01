@@ -16,6 +16,8 @@ import { art, pup, scene, uiIcon } from './art.js?v=2.7.0-science';
 import { Narrator } from './audio.js?v=2.20.1';
 import { GameAnnouncements } from './announcements.js';
 import { SharedAlbum, normalizeCode } from './sync.js?v=2.2.6-album';
+import { RESET_KEY, RECEIPT_PREFIX, higherProgress, localScope, mergeAwards, pairingDevice, retainLocalAlbum, rememberAward } from './progress-preservation.js';
+import { FAMILY_KEY } from './profiles.js?v=2.2.3-ariel';
 import { SYNC_CONFIG } from './sync-config.js';
 import { mountFamilyPanel, updateFamilyStatus } from './family-ui.js?v=2.2.6-album';
 import { analogClock, CLOCK_LEVELS } from './clock.js';
@@ -69,6 +71,16 @@ import { mountTheaterRound } from './theater-round-view.js';
 import { mountTheaterStudio } from './theater-studio.js';
 import { clearTrialSaves, mountTrialPath } from './trial-path.js';
 
+import { startPlay, mountPlay, playKey, readPlay } from './play-round.js';
+import { playObservation } from './play-learning.js';
+import { detectivePlay } from './detective-play.js';
+import { bridgePlay } from './bridge-play.js';
+import { verbPlay } from './verb-play.js';
+import { postcardPlay } from './postcard-play.js';
+
+const playGames = {detective:detectivePlay,bridge:bridgePlay,verbs:verbPlay,postcard:postcardPlay};
+const playDomains = {detective:'hebrew',bridge:'math',verbs:'english',postcard:'letters'};
+let activePlay, playRound, playController, playOrigin;
 const gameStorage = openAriel();
 let pendingJoinCode = null;
 
@@ -78,6 +90,8 @@ const STORAGE_KEY = GAME_KEY;
 let settings = sanitizeSettings(null);
 let progress = freshProgress();
 let storageAvailable = true;
+let albumEpoch = null, lastGameRaw = null, savedLocalFields = {};
+let protectedAlbumValue = '';
 let refreshAfterDialog = false;
 let view = 'home';
 let round = null;
@@ -115,7 +129,10 @@ const availableMissionIds = MISSION_IDS.filter(isPracticeAvailable);
 const preferenceScreens = [...progressScreens, 'learning-hub', 'reading-levels', 'science-menu', 'number-menu', 'theater-map', 'theater-round', 'theater-studio', 'theater-complete', 'trial'];
 
 try {
-  const saved = JSON.parse(gameStorage.getItem(STORAGE_KEY) || 'null');
+  albumEpoch = gameStorage.getItem(RESET_KEY);
+  lastGameRaw = gameStorage.getItem(STORAGE_KEY);
+  const parsed = JSON.parse(lastGameRaw || 'null');
+  const saved = (parsed?.albumEpoch || null) === albumEpoch ? parsed : null;
   if (saved) {
     // Restore the established album before any optional adventure draft.
     settings=sanitizeSettings(saved.settings);progress=sanitizeProgress(saved.progress);
@@ -145,6 +162,15 @@ try {
     theater = cleanTheater(saved.theater);
   }
 } catch { /* A corrupt or unavailable save must never prevent play. */ }
+
+try {
+  if (!pairingDevice(gameStorage,FAMILY_KEY)) {
+    const recovered = retainLocalAlbum(gameStorage,albumEpoch,progress,awardedRounds);
+    progress = recovered.progress; awardedRounds = recovered.awarded;
+    protectedAlbumValue=JSON.stringify([progress,awardedRounds]);
+  }
+} catch { /* Normal saves still work when auxiliary browser storage is unavailable. */ }
+savedLocalFields = fieldVersions(gameFields());
 
 const album = new SharedAlbum({ config: SYNC_CONFIG, storage: gameStorage, localProgress: progress, onChange: source => {
   void learner?.flush();
@@ -214,8 +240,7 @@ function welcome() {
   void announcements.say(['welcome', 'meet-friends']);
 }
 
-function save() {
-  try {
+function gameFields() {
     const picnicSave = picnic.finished.length || Object.keys(picnic.drafts).length ? { picnic } : {};
     const deliverySave = delivery.finished.length || Object.keys(delivery.drafts).length ? { delivery } : {};
     const boatyardSave = boatyard.finished.length || Object.keys(boatyard.drafts).length ? { boatyard } : {};
@@ -223,11 +248,56 @@ function save() {
     const studio = theater.studio;
     const theaterSave = theater.finished.length || Object.keys(theater.drafts).length || studio.shows.length || studio.draft.script.length
       || studio.draft.actor !== 'bobi' || studio.draft.set !== 'room' ? { theater } : {};
-    gameStorage.setItem(STORAGE_KEY, JSON.stringify({ settings, progress, readingPractice, clockSchoolPosition, characterPractice, drafts, journeyDrafts, awardedRounds, writingPractice, ...(Object.keys(numberDrafts).length ? { numberDrafts } : {}), ...(Object.keys(scienceDrafts).length ? { scienceDrafts } : {}), ...picnicSave, ...deliverySave, ...boatyardSave, ...dailySave, ...theaterSave }));
+    return { settings, readingPractice, clockSchoolPosition, characterPractice, drafts, journeyDrafts, writingPractice, ...(Object.keys(numberDrafts).length ? { numberDrafts } : {}), ...(Object.keys(scienceDrafts).length ? { scienceDrafts } : {}), ...picnicSave, ...deliverySave, ...boatyardSave, ...dailySave, ...theaterSave };
+}
+function fieldVersions(fields) {
+  return Object.fromEntries(Object.entries(fields).map(([key,value])=>[key,JSON.stringify(value)]));
+}
+function currentAlbumScope() {
+  return gameStorage.getItem(RESET_KEY) === albumEpoch && pairingDevice(gameStorage,FAMILY_KEY) === (album.state?.device || null);
+}
+function latestGame(raw) {
+  try { const data=JSON.parse(raw); return (data?.albumEpoch || null) === albumEpoch ? data : null; }
+  catch { return null; }
+}
+function save(reset=false) {
+  try {
+    if (!currentAlbumScope()) return false;
+    const raw=gameStorage.getItem(STORAGE_KEY), latest=latestGame(raw);
+    const fields=gameFields(), versions=fieldVersions(fields);
+    let expired=[];
+    if (!reset && latest) {
+      // Save only paths this tab actually edited. A Home tab writing on pagehide
+      // must retain another tab's latest settings and drafts as well as its album.
+      for (const key of new Set([...Object.keys(fields),...Object.keys(savedLocalFields),...Object.keys(latest)])) {
+        if (['progress','awardedRounds','albumEpoch'].includes(key) || versions[key]!==savedLocalFields[key]) continue;
+        if (Object.hasOwn(latest,key)) fields[key]=latest[key]; else delete fields[key];
+      }
+      if (raw!==lastGameRaw) {
+        if (album.linked) progress=higherProgress(progress,latest.progress);
+        else {
+          const recovered=mergeAwards(gameStorage,localScope(albumEpoch),progress,awardedRounds,latest.progress,latest.awardedRounds);
+          progress=recovered.progress;awardedRounds=recovered.awarded;expired=recovered.expired;
+        }
+      }
+    }
+    if (!album.linked && (reset || raw!==lastGameRaw || JSON.stringify([progress,awardedRounds])!==protectedAlbumValue)) {
+      try {
+        const retained=retainLocalAlbum(gameStorage,albumEpoch,progress,awardedRounds);
+        progress=retained.progress;awardedRounds=retained.awarded;protectedAlbumValue=JSON.stringify([progress,awardedRounds]);
+      } catch { /* If quota is low, prioritize saving the normal game snapshot. */ }
+    }
+    const encoded=JSON.stringify({ ...fields, progress, awardedRounds, ...(albumEpoch ? {albumEpoch} : {}) });
+    gameStorage.setItem(STORAGE_KEY,encoded);
+    lastGameRaw=encoded;savedLocalFields=versions;
+    for(const key of expired) gameStorage.removeItem(key);
     storageAvailable = true;
   } catch { storageAvailable = false; }
   return storageAvailable;
 }
+window.addEventListener('storage', event=>{
+  if(event.key && (event.key.endsWith(RESET_KEY) || event.key.endsWith(FAMILY_KEY)) && !currentAlbumScope()) location.reload();
+});
 
 function openAlbumInvite() {
   const invite = new URLSearchParams(location.hash.slice(1));
@@ -255,7 +325,7 @@ function header() {
     <button class="brand" data-action="home" aria-label="חבורת ההרפתקאות — הביתה"><span class="brand-mark">${art('paw')}</span><span>חבורת<br><strong>ההרפתקאות</strong></span></button>
     <nav class="top-actions" aria-label="ניווט ראשי">
       <button class="nav-button guide-nav" data-action="guide" aria-label="מדריך המשחק בעברית ובאנגלית">${GUIDE_ICON}<span>מדריך</span></button>
-      <button class="nav-button album-nav" data-action="album">${uiIcon('album')}<span>המדבקות שלי</span>${progress.stickers.length ? `<b class="nav-count">${progress.stickers.length}</b>` : ''}</button>
+      <button class="nav-button album-nav" data-action="album" aria-label="המדבקות שלי · ${progress.stickers.length}">${uiIcon('album')}<span>המדבקות שלי</span>${progress.stickers.length ? `<b class="nav-count">${progress.stickers.length}</b>` : ''}</button>
       <button class="circle-button sound-toggle" data-action="sound" aria-label="${settings.sound ? 'כיבוי הקול' : 'הפעלת הקול'}" aria-pressed="${settings.sound}">${uiIcon(settings.sound ? 'sound' : 'muted')}</button>
       <button class="parent-button" data-action="parents" aria-label="להורים">${uiIcon('settings')}<span>להורים</span></button>
     </nav>
@@ -324,6 +394,7 @@ function renderLetterMenu() {
   const mainWriting = writingLetter(language, LETTERS[language].indexOf(suggestedLetters(progress.letterPractice, language, 'writingMain', 1, settings.letterMainWriting[language])[0]), 'main');
   app.innerHTML = `${header()}<main id="main" class="letter-lesson-page letter-menu-page" dir="rtl" lang="he">${letterNavigation()}
     <section class="letter-path-heading"><span class="section-kicker">סטודיו האותיות · לולי לומדת איתך</span><h1 tabindex="-1">מה נרצה לגלות?</h1><p>${language === 'hebrew' ? 'דפוס וכתב יד · מזהות וגם כותבות' : 'אותיות גדולות וקטנות · מזהות וגם כותבות'}</p></section>
+    ${language === 'hebrew' ? playEntry('postcard') : ''}
     <div class="letter-path-grid word-form-menu-grid"><button class="letter-path-card recognition-path" data-action="letter-mode" data-mode="recognition"><div class="letter-path-picture" dir="${language === 'hebrew' ? 'rtl' : 'ltr'}"><bdi>${next[0].familiar}</bdi><span aria-hidden="true">${language === 'hebrew' ? '←' : '→'}</span>${letterShape(next[0])}</div><h2>מזהות אותיות</h2><p>מוצאות את הצורה שמתאימה לאות המוכרת</p><small>תרגלת ${practicedLetterCount(progress.letterPractice, language, 'recognition')} מתוך ${letters.length} אותיות</small><span class="letter-path-go">בואי נשחק ${uiIcon('arrow')}</span></button>
     ${matchWords}<button class="letter-path-card writing-path" data-action="letter-mode" data-mode="writing"><div class="letter-path-picture letter-writing-preview">${letterShape(mainWriting)}${letterShape(writing)}${uiIcon('pencil')}</div><h2>כותבות אותיות</h2><p>${language === 'hebrew' ? 'בוחרות דפוס או כתב יד, ורואות איך כותבים' : 'בוחרות אותיות גדולות או קטנות, ורואות איך כותבים'}</p><small>כתבת ${writingCount(language,'alternate','all') + writingCount(language,'main','all')} מתוך ${letters.length * 2} צורות של אותיות</small><span class="letter-path-go">בואי נכתוב ${uiIcon('arrow')}</span></button></div>
     <p class="letter-path-note">כל מסלול זוכר את ההתקדמות שלך ♡</p></main>${footer()}`;
@@ -674,7 +745,7 @@ function renderGame() {
       ${q.director ? directorView(q, settings.nikud) : q.actOut ? '<div id="act-out-root"></div>' : `<div class="answer-grid ${q.options.length === 2 ? 'two-options' : ''} ${q.type === 'character' ? q.direction === 'picture-name' ? 'character-names' : 'character-pictures' : ''} ${q.direction === 'picture-sentence' ? 'caption-options' : q.type === 'read' && q.word.scene ? 'scene-options' : ''} ${q.type === 'count' || q.type === 'add' || q.kind === 'number' ? 'numeric-options' : ''}" ${wordMatch ? `dir="${q.word.language === 'hebrew' ? 'rtl' : 'ltr'}"` : q.type === 'letter' ? `dir="${q.letter.language === 'hebrew' ? 'rtl' : 'ltr'}"` : ''} role="group" aria-label="בחירת תשובה">${q.options.map(option => `${q.type === 'clock' ? '<div class="clock-choice">' : ''}<button class="answer-button ${round.attempted.has(option.id) ? 'try-again' : ''}" data-action="answer" data-answer="${option.id}" ${wordMatch ? `lang="${q.word.language === 'english' ? 'en' : 'he'}"` : ''} aria-label="${answerLabel(q, option)}" ${round.attempted.has(option.id) ? 'disabled' : ''}>${answerVisual(q, option)}<span class="answer-check">${uiIcon('check')}</span></button>${q.type === 'clock' ? `<button class="clock-option-sound" data-action="clock-option-audio" data-clips="${option.clips.join(' ')}" aria-label="שמיעת האפשרות ${option.he}">${uiIcon('sound')}</button></div>` : ''}`).join('')}</div>`}
       <div class="feedback-row"><div class="feedback" id="feedback" role="status" aria-live="polite">קחי את הזמן. החברים כאן איתך ♡</div><button class="hint-button" data-action="hint">${uiIcon('hint')} רמז קטן</button><button class="primary-button next-button" data-action="next" hidden>ממשיכות ${uiIcon('arrow')}</button></div>
       <div id="letter-success-examples">${round.resolved && q.type==='letter' ? letterExampleCards(q.letter,settings.nikud) : ''}</div><p id="audio-notice" class="audio-notice" role="status" hidden></p>
-    </section><div class="buddy-bar">${pup(mission.pup)}<span id="buddy-message">${{ luli: 'לולי', bobi: 'בובי', tofi: 'טופי' }[mission.pup]} כאן לעזור לך!</span><span class="buddy-hearts">♡ ♡ ♡</span></div>
+    </section>${round.mission === 'hebrew' && round.reading === 'sentences' ? playEntry('detective') : ''}<div class="buddy-bar">${pup(mission.pup)}<span id="buddy-message">${{ luli: 'לולי', bobi: 'בובי', tofi: 'טופי' }[mission.pup]} כאן לעזור לך!</span><span class="buddy-hearts">♡ ♡ ♡</span></div>
   </main>${footer()}`;
   if (q.actOut) actOutController = mountActOut(document.querySelector('#act-out-root'), {
     word: q.word, roundId: round.id, moves: round.actOutMoves || [], resolved: round.resolved,
@@ -740,6 +811,7 @@ function renderReadingLevels() {
     <section class="reading-levels-heading"><div><span class="section-kicker">לולי קוראת איתך</span><h1 tabindex="-1">מה נקרא היום?</h1><p>${WORDS.filter(word => !word.scene).length} מילים ו־${WORDS.filter(word => word.scene).length} צירופים ומשפטים · בכל פעם מגלות עוד ♡</p></div><button class="circle-button" data-action="replay" aria-label="שמיעת ההסבר שוב">${uiIcon('sound')}</button></section>
     <section class="reading-continue"><div class="reading-continue-art">${art(selected.art || 'flower')}</div><div><span class="section-kicker">נמשיך מאיפה שעצרנו?</span><h2>${selected.number ? `שלב ${selected.number} · ` : ''}${selected.name}</h2></div><button class="primary-button" data-action="reading-level" data-level="${settings.reading}">בואי נקרא ${uiIcon('arrow')}</button></section>
     <button class="secondary-button reading-caption-entry" data-action="reading-level" data-level="captions">${settings.nikud ? 'מִתְּמוּנָה לְמִשְׁפָּט' : 'מתמונה למשפט'} ${uiIcon('arrow')}</button>
+    ${playEntry('detective')}
     <nav class="reading-path" aria-label="קפיצה לשלבי הקריאה">${stages.map(([key, stage]) => `<a href="#reading-stage-${key}" aria-label="מעבר לשלב ${stage.number}: ${stage.name}" ${settings.reading === key ? 'aria-current="step"' : ''}><bdi dir="ltr">${stage.number}</bdi></a>`).join('')}</nav>
     <div class="reading-stage-grid">${stages.map(([key, stage]) => `<article id="reading-stage-${key}" class="reading-stage ${stage.color} ${stage.number >= 6 ? 'long-samples' : ''} ${settings.reading === key ? 'last-chosen' : ''}">
       <button class="reading-stage-start" data-action="reading-level" data-level="${key}" aria-label="שלב ${stage.number}: ${stage.name}"><span class="reading-stage-number" aria-hidden="true"><bdi dir="ltr">${stage.number}</bdi></span>${stage.fresh ? '<span class="reading-new">חדש בגינה ✦</span>' : ''}
@@ -753,6 +825,35 @@ function renderReadingLevels() {
 }
 
 
+function playEntry(kind) {
+  const game=playGames[kind];
+  const icon=kind==='detective'?'<img src="./assets/home-stitch.webp" alt="" width="45" height="42">':uiIcon('pencil');
+  return `<button type="button" class="play-entry" data-action="play-lab" data-kind="${kind}">${icon} ${hebrewText(game.title,settings.nikud)} ${uiIcon('arrow')}</button>`;
+}
+function openPlayRound(kind, again=false) {
+  if(!Object.hasOwn(playGames,kind))return;
+  if(view!=='play-lab'){checkpoint();playOrigin=view;}
+  narrator.stop();activePlay=playGames[kind];playRound=startPlay(gameStorage,activePlay,again);
+  view='play-lab';render();focusTitle();
+  if(!playRound.done)void playController.replay();
+}
+function renderPlayRound() {
+  app.innerHTML=header()+'<main id="main" class="play-page" lang="he" dir="rtl"></main>'+footer();
+  playController=mountPlay(app.querySelector('main'),activePlay,playRound,{
+    storage:gameStorage,nikud:settings.nikud,stickers:()=>progress.stickers.slice(),enableSound,backHome:playOrigin==='home',
+    say:keys=>announcements.say(keys),again:()=>openPlayRound(activePlay.id,true),
+    back:()=>{narrator.stop();view=playOrigin||'home';render();focusTitle();},
+    observe:state=>{
+      const observation=playObservation(activePlay.id,state);
+      if(observation)learner.record(observation.info,observation.kind,observation.mode);
+    },
+    award:state=>{
+      const result=awardRound(playDomains[activePlay.id],state.helped.length,null,state.id,SESSION_LENGTH);
+      progress=result.progress;save();return result.sticker;
+    }
+  });
+}
+
 function openReadingLevels() {
   narrator.stop(); round = null; view = 'reading-levels'; render(); focusTitle(); announcements.say('reading-levels');
 }
@@ -763,6 +864,7 @@ function renderAlbum() {
   const previousButton = `<button class="secondary-button" data-action="album-page" data-page="${page.index - 1}" ${page.index === 0 ? 'disabled' : ''}>לעמוד הקודם</button>`;
   const nextButton = `<button class="secondary-button" data-action="album-page" data-page="${page.index + 1}" ${page.index === page.pageCount - 1 ? 'disabled' : ''}>לעמוד הבא</button>`;
   app.innerHTML = `${header()}<main id="main" class="album-page"><button class="text-button back-button" data-action="home">${uiIcon('home')} לבית החברים</button>
+    ${playEntry('postcard')}
     <div class="album-heading"><span class="eyebrow">מזכרות מההרפתקאות שלנו</span><h1 tabindex="-1">המדבקות שלי</h1><p>כבר גילית <b>${page.collected}</b> מתוך <b>${STICKERS.length.toLocaleString('en-US')}</b> מדבקות!</p><progress class="album-progress" value="${page.collected}" max="${STICKERS.length}" aria-label="${page.collected} מתוך ${STICKERS.length} מדבקות נאספו"></progress><p class="album-next-reward">${page.collected === STICKERS.length ? 'כל המדבקות באלבום שלך! אפשר להמשיך לגלות ולשחק ♡' : 'בכל הרפתקה שלמה מגלות מדבקה חדשה ♡'}</p></div>
     ${!album.linked ? `<aside class="album-connect-note"><p>המדבקות שמורות בדפדפן הזה. כדי לראות את אותו האלבום בדפדפן או במכשיר נוסף, מחברים אותם לאותו קוד משפחתי.</p><button class="text-button" data-action="parents">חיבור האלבום עם הורה ${uiIcon('settings')}</button></aside>` : ''}
     <nav class="album-pagination" aria-label="דפדוף בראש האלבום">${previousButton}<label class="album-page-select"><span>עמוד ${page.index + 1} מתוך ${page.pageCount}</span><select data-album-page aria-label="בחירת עמוד באלבום">${Array.from({ length: page.pageCount }, (_, index) => `<option value="${index}" ${index === page.index ? 'selected' : ''}>עמוד ${index + 1}</option>`).join('')}</select></label>${nextButton}</nav>
@@ -781,6 +883,7 @@ function turnAlbumPage(index) {
 
 function render() {
   stopStickerPlayback();
+  playController?.destroy(); playController=null;
   trialController?.destroy(); trialController=null;
   freeWriting?.destroy(); freeWriting=null;
   journeyController?.destroy(); journeyController=null;
@@ -799,7 +902,8 @@ function render() {
   clockSchool?.destroy(); clockSchool = null;
   applyPreferences();
   document.body.classList.toggle('playing', view === 'game');
-  if (view === 'journey') renderJourney();
+  if (view === 'play-lab') renderPlayRound();
+  else if (view === 'journey') renderJourney();
   else if (view === 'trial') {
     app.innerHTML = header() + '<main id="main" class="trial-page" dir="rtl"></main>' + footer();
     trialController = mountTrialPath(app.querySelector('main'), {
@@ -1243,7 +1347,7 @@ function renderSettings() {
     <label class="setting-toggle"><span><b>תנועה וחגיגות</b><small>כיבוי מצמצם אנימציות</small></span><input name="motion" type="checkbox" ${settings.motion ? 'checked' : ''}></label>
     <p class="parent-note">בהרפתקה הבאה יופעלו הגדרות התרגול שבחרתם. באנגלית מתחילים בהקשבה. תרגול קריאה וכתיבה מופיע במסלולים משלו.</p>
     <button class="primary-button" type="submit">שמירת ההגדרות ${uiIcon('check')}</button></form>
-    <section class="parent-progress"><h3>מה כבר גילינו?</h3><p id="parent-progress-summary">${progress.sessions} הרפתקאות שלמות · ${progress.stickers.length} מדבקות</p><table><thead><tr><th>תחום</th><th>תשובות ללא עזרה</th><th>עם הדגמה, רמז או ניסיון נוסף</th></tr></thead><tbody>${availableMissionIds.map(id => MISSIONS[id]).map(m => `<tr><th>${m.id === 'hebrew' ? 'עברית · מילים ושמות' : m.subject}</th><td data-independent="${m.id}">${progress.skills[m.id].correct - progress.skills[m.id].assisted}</td><td data-assisted="${m.id}">${progress.skills[m.id].assisted}</td></tr>`).join('')}</tbody></table><p class="parent-note">מוצגות רק הרפתקאות שהושלמו. זהו תיעוד משחק, ולא מבחן או הערכת יכולת.</p></section>
+    <section class="parent-progress"><h3>מה כבר גילינו?</h3><p id="parent-progress-summary">${progress.sessions} הרפתקאות שלמות · ${progress.stickers.length} מדבקות</p><table><thead><tr><th>תחום</th><th>צעדי משחק ללא עזרה</th><th>צעדים עם הדגמה, רמז או ניסיון נוסף</th></tr></thead><tbody>${availableMissionIds.map(id => MISSIONS[id]).map(m => `<tr><th>${m.id === 'hebrew' ? 'עברית · מילים ושמות' : m.subject}</th><td data-independent="${m.id}">${progress.skills[m.id].correct - progress.skills[m.id].assisted}</td><td data-assisted="${m.id}">${progress.skills[m.id].assisted}</td></tr>`).join('')}</tbody></table><p class="parent-note">מוצגות רק הרפתקאות שהושלמו. זהו תיעוד משחק, ולא מבחן או הערכת יכולת.</p></section>
     <div id="learning-parent">${parentLearning(learner)}</div>
     <section id="family-panel"></section>
     <section class="offline-panel"><h3>משחק בלי אינטרנט</h3><p role="status">מכינות את המשחק לשימוש בלי אינטרנט…</p><button class="secondary-button" type="button" disabled>הורדת ההקלטות</button></section>
@@ -1274,9 +1378,15 @@ function renderSettings() {
     openDialog(`<h2 id="parent-title">לאפס את המכשיר הזה?</h2><p>המדבקות וההתקדמות בדפדפן הזה יימחקו. הגדרות המשחק יישמרו.${album.linked ? ' החיבור לאלבום המשפחתי יוסר. האלבום שכבר סונכרן יישמר עבור המכשירים האחרים.' : ''}</p><div class="dialog-actions"><button class="secondary-button" data-dialog="cancel-reset">ביטול</button><button class="primary-button" data-dialog="confirm-reset">איפוס ההתקדמות</button></div>`);
     dialog.querySelector('[data-dialog="cancel-reset"]').onclick = renderSettings;
     dialog.querySelector('[data-dialog="confirm-reset"]').onclick = () => {
+      try {
+        const next=crypto.randomUUID();
+        gameStorage.setItem(RESET_KEY,next);albumEpoch=next;
+        for(const key of gameStorage.receiptKeys(RECEIPT_PREFIX)) gameStorage.removeItem(key);
+      } catch { /* A local-only reset still clears what this tab can access. */ }
+      try { for(const kind of Object.keys(playGames))gameStorage.removeItem(playKey(kind)); } catch { /* Browser storage can be unavailable. */ }
       try { clearTrialSaves(gameStorage); } catch { /* A blocked browser store cannot be cleared. */ }
       try { gameStorage.removeItem(STITCH_KEY); gameStorage.removeItem(PIKACHU_KEY); } catch { /* Storage may be unavailable. */ }
-      if (album.linked) album.disconnect(); learner.reset(); drafts={};journeyDrafts={};numberDrafts={};numberRound=null;scienceDrafts={};picnicController?.destroy({discard:true});picnicController=null;picnic=cleanPicnic(null);picnicRound=null;delivery=cleanDelivery(null);deliveryRound=null;boatyard=cleanBoatyard(null);boatRound=null;dailyController?.destroy({discard:true});dailyController=null;daily=cleanDaily(null);dailyRound=null;theater=cleanTheater(null);theaterRound=null;awardedRounds=[];writingPractice={mode:'trace',drafts:{}}; progress = freshProgress(); readingPractice = sanitizeReadingPractice(null); characterPractice = sanitizeCharacterPractice(null); save(); round = null; view = 'home'; render(); renderSettings(); };
+      if (album.linked) album.disconnect(); learner.reset(); drafts={};journeyDrafts={};numberDrafts={};numberRound=null;scienceDrafts={};picnicController?.destroy({discard:true});picnicController=null;picnic=cleanPicnic(null);picnicRound=null;delivery=cleanDelivery(null);deliveryRound=null;boatyard=cleanBoatyard(null);boatRound=null;dailyController?.destroy({discard:true});dailyController=null;daily=cleanDaily(null);dailyRound=null;theater=cleanTheater(null);theaterRound=null;awardedRounds=[];writingPractice={mode:'trace',drafts:{}}; progress = freshProgress(); readingPractice = sanitizeReadingPractice(null); characterPractice = sanitizeCharacterPractice(null); save(true); round = null; view = 'home'; render(); renderSettings(); };
   };
 }
 
@@ -1299,9 +1409,22 @@ function checkpoint(){
   save();
 }
 function awardRound(mission,helped,letters,id,length){
+  try {
+    if (!currentAlbumScope()) { location.reload(); return {progress,sticker:null}; }
+  } catch { /* A blocked store still permits in-memory local play. */ }
   if (album.linked) return album.complete(mission, helped, letters, id, length);
+  try {
+    const latest=latestGame(gameStorage.getItem(STORAGE_KEY));
+    if (latest) {
+      const recovered=mergeAwards(gameStorage,localScope(albumEpoch),progress,awardedRounds,latest.progress,latest.awardedRounds);
+      progress=recovered.progress;awardedRounds=recovered.awarded;
+    }
+    const retained=retainLocalAlbum(gameStorage,albumEpoch,progress,awardedRounds);
+    progress=retained.progress;awardedRounds=retained.awarded;
+    if (!awardedRounds.includes(id)) rememberAward(gameStorage,localScope(albumEpoch),mission,helped,letters,id,length);
+  } catch { /* A full or blocked store falls back to the existing in-memory award. */ }
   const result = awardLocalRound(progress, awardedRounds, mission, helped, letters, id, length);
-  awardedRounds = result.awarded;
+  awardedRounds = result.awarded;progress=result.progress;save();
   return result;
 }
 function describeDraft({ kind, path, value }) {
@@ -1319,6 +1442,9 @@ function describeDraft({ kind, path, value }) {
       : value.mode === 'english' && Object.hasOwn(MATCH_LEVELS, value.level) ? MATCH_LEVELS[value.level].title : journey.title;
     icon = journey.icon;
     length = journeyLength(value);
+  } else if (kind === 'play') {
+    ({ title, icon } = playGames[path]);
+    length = SESSION_LENGTH;
   } else if (kind === 'numbers') {
     ({ title, icon } = NUMBER_PATHS[value.path]);
     length = value.questions.length;
@@ -1343,13 +1469,15 @@ function describeDraft({ kind, path, value }) {
   return { activity: { he: [title], icon }, reason: `צַעַד ${value.index + 1} מִתּוֹךְ ${length}` };
 }
 function currentDraft() {
+  const playDrafts = Object.fromEntries(Object.entries(playGames).map(([id, game]) => [id, readPlay(gameStorage, game)]));
   return latestPlayedDraft({ drafts, journeyDrafts, numberDrafts, scienceDrafts,
-    picnicDrafts: picnic.drafts, deliveryDrafts: delivery.drafts, boatyardDrafts: boatyard.drafts, theaterDrafts: theater.drafts });
+    picnicDrafts: picnic.drafts, deliveryDrafts: delivery.drafts, boatyardDrafts: boatyard.drafts, theaterDrafts: theater.drafts, playDrafts });
 }
 
 function resumeLatest(){
   const draft = currentDraft();
   if (!draft) return;
+  if (draft.kind === 'play') { openPlayRound(draft.path); return; }
   if (draft.kind === 'numbers') { startNumberRound(draft.value.path); return; }
   if (draft.kind === 'science') { startScience(draft.path); return; }
   if (draft.kind === 'picnic') { startPicnicRound(draft.path); return; }
@@ -1763,21 +1891,23 @@ function renderLearningHub(){
     const reading = card('garden', '', 'כָּל שְׁלָבֵי הַקְּרִיאָה', 'מִמִּלִּים קְצָרוֹת וְעַד מִשְׁפָּטִים.', 'flower')
       + card(LITTLE_STORIES.route.action, `data-level="${LITTLE_STORIES.route.level}"`, ...LITTLE_STORIES.he, LITTLE_STORIES.icon)
       + card('reading-level', 'data-level="captions"', 'מִתְּמוּנָה לְמִשְׁפָּט', captionStage.description, captionStage.art);
+    const detective = card('play-lab', 'data-kind="detective"', hebrewText(detectivePlay.title,settings.nikud), 'מתקנות פרט בציור של סטיץ׳ לפי המשפט.', detectivePlay.icon);
     const workshop = ['חֲלָקִים קְטַנִּים וּמִלִּים מֻכָּרוֹת', 'מִלִּים אֲרֻכּוֹת יוֹתֵר', 'עוֹד אוֹתִיּוֹת וְצֵרוּפִים', 'אֶתְגָּר לְבִנְיַן מִלִּים']
       .map((description, i) => journeyChoice('workshop', i + 1, `שָׁלָב ${i + 1}`, description, 'pencil')).join('');
     const shelf = [...STORIES].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
-    sections = group('קוֹרְאוֹת וּמְשַׂחֲקוֹת', reading) + group('סַדְנַת הַמִּלִּים', workshop)
+    sections = group('קוֹרְאוֹת וּמְשַׂחֲקוֹת', reading + detective) + group('סַדְנַת הַמִּלִּים', workshop)
       + group('סִפּוּרִים שֶׁמְּשַׂחֲקִים', shelf.map(story => journeyChoice('stories', story.id, story.title, story.description, story.icon || 'house')).join(''));
   } else {
     const listening = journeyChoice(ENGLISH_LISTENING.route.mode, ENGLISH_LISTENING.route.level, ...ENGLISH_LISTENING.he, ENGLISH_LISTENING.icon)
       + card('mission-direct', 'data-mission="english"', 'מִלִּים, צְבָעִים וּמִסְפָּרִים', 'מַקְשִׁיבוֹת לְמִלִּים מֵהַמִּשְׂחָק הַמֻּכָּר.', 'star');
+    const verbs = card('play-lab','data-kind="verbs"',hebrewText(verbPlay.title,settings.nikud),'שומעות מילה באנגלית ובוחרות מה החיה עושה.',verbPlay.icon);
     const pairs = journeyChoice('english', 'pairs', 'צֶבַע וְכַדּוּר', 'מַכִּירוֹת אֶת הַכַּדּוּר וּמְחַבְּרוֹת לוֹ צֶבַע.', 'ball', englishPairsReady(learner.items) ? 'מוּכָנָה לַצַּעַד הַבָּא' : '')
       + journeyChoice('english', 'cars', 'צֶבַע וּמְכוֹנִית', 'מַכִּירוֹת אֶת הַמְּכוֹנִית וּמְחַבְּרוֹת לָהּ צֶבַע.', 'car');
     const sounds = journeyChoice('sounds', 'sounds', 'מְגַלּוֹת צְלִילִים', 'אוֹת גְּדוֹלָה, אוֹת קְטַנָּה וְצָלִיל בִּתְחִלַּת מִלָּה.', 'bird')
       + journeyChoice('sounds', 'blend', 'מְחַבְּרוֹת צְלִילִים', 'קוֹרְאוֹת מִלִּים קְצָרוֹת מִצְּלִילִים מֻכָּרִים.', 'fish');
     const matching = Object.entries(MATCH_LEVELS).map(([level, path]) => journeyChoice('english', level, path.title, path.description, path.icon)).join('');
     const harder = '<details class="english-challenge"><summary>אֶתְגָּר · מִלִּים וּמִשְׁפָּטִים</summary><div class="learning-paths">'+Object.entries(MATCH_LEVELS).map(([level,path]) => journeyChoice('english',level,path.title,path.description,path.icon,'',true)).join('')+'</div></details>';
-    sections = group('מַתְחִילוֹת בְּהַקְשָׁבָה', listening) + group('מִלִּים וּתְמוּנוֹת', matching) + harder
+    sections = group('מַתְחִילוֹת בְּהַקְשָׁבָה', listening + verbs) + group('מִלִּים וּתְמוּנוֹת', matching) + harder
       + group('שְׁתֵּי מִלִּים בְּיַחַד', pairs) + group('צְלִילִים וּקְרִיאָה', sounds);
   }
   app.innerHTML = `${header()}<main id="main" class="learning-hub" data-hub="${hub}"><button class="text-button back-button" data-action="home">${uiIcon('home')} לְבֵית הַחֲבֵרִים</button><section class="learning-hub-heading"><h1 tabindex="-1">${hebrew ? 'עִבְרִית' : 'מִפְרַץ הָאַנְגְּלִית'}</h1>${pup(hebrew ? 'luli' : 'bobi')}</section>${sections}</main>${footer()}`;
@@ -1818,6 +1948,7 @@ app.addEventListener('click', event => {
   if (button.disabled) return;
   switch (button.dataset.action) {
     case 'home': leaveTo('home'); break;
+    case 'play-lab': openPlayRound(button.dataset.kind); break;
     case 'trial':
       narrator.stop(); Object.assign(trialRoute,{area:null,game:null}); view='trial'; render(); focusTitle();
       void trialController.replay(); break;

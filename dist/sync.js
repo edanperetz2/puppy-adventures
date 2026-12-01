@@ -3,6 +3,7 @@ import { STICKERS, MISSION_IDS } from './content.js';
 import { recordLetters, pendingLetterPractice } from './letter-progress.js';
 import { recordClockLesson } from './clock-learning.js';
 import { SyncRetry, rateLimitError } from './sync-retry.js';
+import { higherProgress, mergeAwards, recoverAwards, rememberAward, pairingDevice } from './progress-preservation.js';
 
 const KEY = 'puppy-adventures-family-v1';
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -79,6 +80,8 @@ export class SharedAlbum {
         // The game also saves the last album it showed. Use that copy to
         // recover earned sticker IDs if the browser saved one key late.
         if (localProgress) this.state.remote.stickers = keepStickers(this.state.remote, sanitizeProgress(localProgress));
+        const recovered = recoverAwards(this.storage, this.state.device, this.state.own, this.state.completedIds);
+        this.state.own = recovered.progress; this.state.completedIds = recovered.awarded;
         this.status = this.pending ? 'pending' : 'synced';
       }
     } catch { /* Browser restrictions must never block the local game. */ }
@@ -91,9 +94,31 @@ export class SharedAlbum {
   get progress() { return this.linked ? withPending(this.state.remote, this.state.own, this.state.confirmed) : null; }
   get code() { return this.state?.code || null; }
 
-  persist() {
+  refreshDevice() {
+    if (!this.state) return false;
+    const saved = JSON.parse(this.storage.getItem(KEY) || 'null');
+    if (saved?.device !== this.state.device || normalizeCode(saved?.code) !== this.state.code) {
+      // A different tab reset this device or paired it with another family.
+      // An old tab or delayed network response must not restore its own link.
+      this.generation++; this.state = null; this.again = false; this.status = 'local';
+      return false;
+    }
+    const merged = mergeAwards(this.storage, saved.device, this.state.own, this.state.completedIds,
+      saved.own, saved.completedIds || []);
+    this.state.own = merged.progress; this.state.completedIds = merged.awarded;
+    this.expiredReceipts = merged.expired;
+    this.state.confirmed = higherProgress(this.state.confirmed, saved.confirmed);
+    this.state.remote = higherProgress(this.state.remote, saved.remote);
+    return true;
+  }
+
+  persist(newPairing = false) {
     if (!this.storage) throw new Error('storage_unavailable');
-    if (this.state) this.storage.setItem(KEY, JSON.stringify(this.state));
+    if (this.state) {
+      if (!newPairing && !this.refreshDevice()) return;
+      this.storage.setItem(KEY, JSON.stringify(this.state));
+      for (const key of this.expiredReceipts || []) this.storage.removeItem(key);
+    }
     else this.storage.removeItem(KEY);
   }
 
@@ -131,7 +156,7 @@ export class SharedAlbum {
     // Verify that the pairing can survive closing the browser before joining.
     try { this.storage.setItem(`${KEY}-check`, '1'); this.storage.removeItem(`${KEY}-check`); }
     catch { throw new Error('storage_unavailable'); }
-    const generation = this.generation;
+    const generation = this.generation, previousDevice = pairingDevice(this.storage, KEY);
     try { candidate.remote = await this.request(candidate, candidate.own, create); }
     catch (error) {
       if (generation === this.generation && error.retryAfterMs) {
@@ -139,23 +164,26 @@ export class SharedAlbum {
       }
       throw error;
     }
-    if (generation !== this.generation) throw new Error('sync_unavailable');
+    if (generation !== this.generation || previousDevice !== pairingDevice(this.storage, KEY)) throw new Error('sync_unavailable');
     candidate.confirmed = sanitizeProgress(candidate.own);
     this.state = candidate;
     this.generation++;
     this.status = 'synced';
     this.retry.clear();
-    this.persist();
+    this.persist(true);
     this.notify();
     return this.progress;
   }
 
   complete(mission, assisted, letterRound = null, roundId = null, questionCount) {
     if (!this.linked) throw new Error('not_linked');
+    if (!this.refreshDevice()) throw new Error('not_linked');
     this.state.completedIds ||= [];
     if (roundId && this.state.completedIds.includes(roundId)) return { progress: this.progress, sticker: null };
     if (roundId) this.state.completedIds = [...this.state.completedIds, roundId].slice(-10000);
     const before = this.progress;
+    try { rememberAward(this.storage, this.state.device, mission, assisted, letterRound, roundId, questionCount ?? 6); }
+    catch { /* Main pairing snapshot still records an award when storage is full. */ }
     this.state.own = finishSession(this.state.own, mission, assisted, letterRound, questionCount).progress;
     this.status = 'pending';
     try { this.persist(); } catch { this.status = 'storage-error'; }
@@ -168,6 +196,7 @@ export class SharedAlbum {
 
   recordWriting(language, id, mode = 'writing') {
     if (!this.linked) throw new Error('not_linked');
+    if (!this.refreshDevice()) throw new Error('not_linked');
     if (!['writing', 'writingMain'].includes(mode)) throw new Error('invalid_writing_mode');
     this.state.own.letterPractice = recordLetters(this.state.own.letterPractice, language, mode, [id]);
     this.status = 'pending';
@@ -178,6 +207,7 @@ export class SharedAlbum {
 
   recordClockLesson(index) {
     if (!this.linked) throw new Error('not_linked');
+    if (!this.refreshDevice()) throw new Error('not_linked');
     const mask = recordClockLesson(this.state.own.clockLessons, index);
     if (mask === this.state.own.clockLessons) return this.progress;
     this.state.own.clockLessons = mask;
@@ -205,6 +235,7 @@ export class SharedAlbum {
   }
 
   async performFlush() {
+    try { if (!this.refreshDevice()) return; } catch { this.status = 'storage-error'; return; }
     const generation = this.generation;
     const captured = sanitizeProgress(this.state.own);
     const state = this.state;
@@ -212,7 +243,7 @@ export class SharedAlbum {
     this.notify();
     try {
       const remote = await this.request(state, captured);
-      if (generation !== this.generation) return;
+      if (generation !== this.generation || !this.refreshDevice()) return;
       // A family's confirmed totals only grow. Keep the last valid album if
       // a response is missing some of the progress this device already saw.
       if (remote.sessions < state.remote.sessions || remote.stars < state.remote.stars
@@ -221,7 +252,7 @@ export class SharedAlbum {
       }
       remote.stickers = keepStickers(remote, state.remote);
       this.state.remote = remote;
-      this.state.confirmed = captured;
+      this.state.confirmed = higherProgress(this.state.confirmed, captured);
       this.retry.clear();
       this.status = this.pending ? 'pending' : 'synced';
       try { this.persist(); } catch { this.status = 'storage-error'; }
@@ -238,12 +269,13 @@ export class SharedAlbum {
   }
 
   disconnect() {
+    const removable = this.state && pairingDevice(this.storage,KEY) === this.state.device;
     this.generation++;
     this.state = null;
     this.again = false;
     this.retry.clear();
     this.status = 'local';
-    this.persist();
+    if (removable) this.persist();
     this.notify();
   }
 }

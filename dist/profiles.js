@@ -10,7 +10,8 @@ export const ARIEL = Object.freeze({ name: 'אריאל', address: 'female', voic
 const ARIEL_STORAGE_KEY = 'puppy-adventures-ariel-storage-v1';
 const allowedId = id => id === LEGACY_PROFILE_ID || /^[0-9a-f]{8}-[0-9a-f-]{27}$/u.test(id || '');
 const trialKey = /^puppy-trial-v1:(?:science|boatyard|theater|numbers):[a-z][a-z0-9-]{0,35}$/u;
-const allowedKey = key => [GAME_KEY, FAMILY_KEY, STITCH_KEY, PIKACHU_KEY, `${FAMILY_KEY}-check`, `${FAMILY_KEY}-retry`, `${FAMILY_KEY}-creation-retry`, 'name-recording', 'learning-state'].includes(key) || trialKey.test(key);
+const awardKey = /^puppy-award-v1:(?:local-(?:original|[0-9a-f-]{36})|[0-9a-f-]{36}):[0-9a-f-]{36}$/iu;
+const allowedKey = key => [GAME_KEY, FAMILY_KEY, STITCH_KEY, PIKACHU_KEY, 'puppy-local-reset-v1', 'puppy-local-album-floor-v1', `${FAMILY_KEY}-check`, `${FAMILY_KEY}-retry`, `${FAMILY_KEY}-creation-retry`, 'name-recording', 'learning-state'].includes(key) || trialKey.test(key) || awardKey.test(key) || /^ariel-play-v1:(detective|bridge|verbs|postcard)$/u.test(key);
 
 function profileId() {
   if (crypto.randomUUID) return crypto.randomUUID();
@@ -138,7 +139,10 @@ function profileStorage(storage, id) {
     return id === LEGACY_PROFILE_ID && key !== 'name-recording' ? key : `puppy-child-${id}:${key}`;
   };
   // Capture the ID so an in-flight upload always writes to its own profile.
-  return { getItem: key => storage.getItem(keyFor(key)), setItem: (key, value) => storage.setItem(keyFor(key), value), removeItem: key => storage.removeItem(keyFor(key)) };
+  const namespace = id === LEGACY_PROFILE_ID ? '' : `puppy-child-${id}:`;
+  const receiptKeys = prefix => Array.from({ length: storage.length || 0 }, (_, i) => storage.key(i))
+    .filter(key => key?.startsWith(namespace + prefix)).map(key => key.slice(namespace.length)).filter(key => awardKey.test(key));
+  return { getItem: key => storage.getItem(keyFor(key)), setItem: (key, value) => storage.setItem(keyFor(key), value), removeItem: key => storage.removeItem(keyFor(key)), receiptKeys };
 }
 
 // Use the original save when it exists. Devices first set up during the

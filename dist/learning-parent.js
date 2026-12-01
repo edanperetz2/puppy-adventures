@@ -10,6 +10,10 @@ import { isChapterAvailable, isPracticeAvailable } from './availability.js';
 import { THEATER_PROPS, THEATER_SETS, theaterRecall } from './theater.js';
 export function itemLabel(id){
   const parts=id.split(':'),last=parts.at(-1);
+  if(parts[0]==='detective')return 'בלשית הסיפורים · '+({position:'מקום',color:'צבע',object:'חפץ',animal:'חיה'}[last]||last);
+  if(parts[0]==='bridge')return 'הגשר של ראבל · '+last+' משבצות';
+  if(parts[0]==='movement')return 'אנגלית בתנועה · '+last;
+  if(parts[0]==='post-word')return 'כתיבה בגלויה · '+(WORDS.find(word=>word.id===last)?.he||last);
   if (parts[0] === 'word-form' && Object.hasOwn(WORD_FORM_WORDS, parts[1])) {
     const word = WORD_FORM_WORDS[parts[1]].find(entry => entry.id === last);
     return `התאמת מילים · ${word?.plain || last}`;

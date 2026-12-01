@@ -164,4 +164,5 @@ CLIPS['listen-pick-animal'] = {
   speech: 'hakʃˈivi lamilˈa. baχaʁˈi ʔˈet haχajˈa.',
 };
 Object.assign(CLIPS, STORY_CLUE_CLIPS, WORD_FORM_CLIPS, PICNIC_CLIPS, DELIVERY_CLIPS, BOATYARD_CLIPS, DAILY_CLIPS, THEATER_CLIPS);
-Object.assign(CLIPS, TRIAL_CLIPS);
+Object.assign(CLIPS, TRIAL_CLIPS, PLAY_CUES);
+import { PLAY_CUES } from './play-cues.js';

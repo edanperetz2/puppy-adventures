@@ -26290,6 +26290,149 @@
       "detected_ipa": "mˈa koʁˈe batmunˈa?",
       "phoneme_edit_ratio": 0,
       "seconds": 4
+    },
+    "detective-start": {
+      "sha256": "5084ac01227c444d7ccc75637fb0fc521acbdb17f8c9ddd29d18aca42b0b3223",
+      "expected_ipa": "kiʁʔˈi ʔet hamiʃpˈat. mˈa tsaʁˈiχ letakˈen batsijˈuʁ ʃel stˈitʃ?",
+      "detected_ipa": "kiʁʔˈi ʔˈet hamiʃpˈat. mˈa tsaʁˈiχ letakˈen batsijˈuʁ ʃˈel stˈitʃ?",
+      "phoneme_edit_ratio": 0.0,
+      "seconds": 0.98,
+      "encoder_frames": 500
+    },
+    "detective-move": {
+      "sha256": "66e90a1f68ac0f36f2886034df3e46b01d635fbefea47c57bb9e7deaac7d0ea9",
+      "expected_ipa": "nazˈiz ʔet haχˈefets lamakˈom hamatʔˈim.",
+      "detected_ipa": "nazˈiz ʔˈet haχˈefets lamakˈom hamatʔˈim.",
+      "phoneme_edit_ratio": 0.0,
+      "seconds": 0.88,
+      "encoder_frames": 500
+    },
+    "detective-color": {
+      "sha256": "782e3c013c220a02939050271e543b49a4fc63cd708a0d5ce8e7d7753d822a39",
+      "expected_ipa": "ʔˈejze tsˈeva katˈuv bamiʃpˈat?",
+      "detected_ipa": "ʔˈejze tsˈeva katˈuv bemiʃpˈat?",
+      "phoneme_edit_ratio": 0.0385,
+      "seconds": 0.94,
+      "encoder_frames": 500
+    },
+    "detective-object": {
+      "sha256": "74dd07557fd2802da4a9f3b9eda18b7e776285a91b8e691befdf2281ea3859b8",
+      "expected_ipa": "mˈa tsaʁˈiχ lihjˈot batsijˈuʁ?",
+      "detected_ipa": "mˈa tsaʁˈiχ lihjˈot betsijˈuʁ?",
+      "phoneme_edit_ratio": 0.04,
+      "seconds": 0.73,
+      "encoder_frames": 500
+    },
+    "bridge-build": {
+      "sha256": "c611081e5db0b1827f7019af24b781e7097c6c918386c6b5960cda6c3c607f71",
+      "expected_ipa": "baχʁˈi kˈeʁeʃ. nivnˈe ɡˈeʃeʁ leʁˈabel.",
+      "detected_ipa": "baχaʁˈi kˈeʁeʃ, nivnˈe ɡˈeʃeʁ leʁabˈel.",
+      "phoneme_edit_ratio": 0.0303,
+      "seconds": 0.94,
+      "encoder_frames": 500
+    },
+    "bridge-more": {
+      "sha256": "dbe95ab868525cd196e51f7f2609509d61b6fc3da20d573441d4d1694b27578f",
+      "expected_ipa": "niʃʔˈaʁ makˈom. baχʁˈi ʔˈod kˈeʁeʃ.",
+      "detected_ipa": "niʃʔˈaʁ makˈom, baχʁˈi ʔˈod kˈeʁeʃ.",
+      "phoneme_edit_ratio": 0.0,
+      "seconds": 0.84,
+      "encoder_frames": 500
+    },
+    "bridge-shorter": {
+      "sha256": "e7c41a647627995d384321d2616b5f7e41ce92228de858d82fcc3cf80ab5a8f1",
+      "expected_ipa": "hakˈeʁeʃ aʁˈoχ midˈaj. nenasˈe kˈeʁeʃ katsˈaʁ jotˈeʁ.",
+      "detected_ipa": "hakˈeʁeʃ ʔaʁˈoχ midˈaj, nenasˈe kˈeʁeʃ katsˈaʁ jotˈeʁ.",
+      "phoneme_edit_ratio": 0.0,
+      "seconds": 1.02,
+      "encoder_frames": 500
+    },
+    "bridge-cross": {
+      "sha256": "6d859ff698c7514f26351cee04f9619a7d288fce201cbf607448d196d2376d8b",
+      "expected_ipa": "haɡˈeʃeʁ muχˈan! ʁˈabel ʔovˈeʁ.",
+      "detected_ipa": "haɡˈeʃeʁ muχˈan, ʁabˈel ʔovˈeʁ.",
+      "phoneme_edit_ratio": 0.0,
+      "seconds": 0.98,
+      "encoder_frames": 500
+    },
+    "movement-listen": {
+      "sha256": "0f5bcee638a1ae1f48bf2348ec9228db214512a021995ac576267eca38ad4589",
+      "expected_ipa": "hakʃˈivi lamilˈa beʔanɡlˈit. baχʁˈi mˈa haχajˈa ʔosˈa.",
+      "detected_ipa": "hakʃˈivʔˈi lamilˈa beʔanɡlˈit. baχaʁˈi mˈa haχajˈa ʔosˈa.",
+      "phoneme_edit_ratio": 0.0227,
+      "seconds": 1.27,
+      "encoder_frames": 500
+    },
+    "post-recipient": {
+      "sha256": "8af07d06c39adf4b6a7dd46dbf96710c43756b9a84645f8063c9d78dbfc6f030",
+      "expected_ipa": "lemˈi niʃlˈaχ ɡlujˈa?",
+      "detected_ipa": "lemˈi niʃlˈaχ ɡlujˈa?",
+      "phoneme_edit_ratio": 0.0,
+      "seconds": 0.7,
+      "encoder_frames": 500
+    },
+    "post-picture": {
+      "sha256": "40637a1c1aca4ec53ca1ea23a384d1decc76a6fb280463f89ffb1e3e1fe267fa",
+      "expected_ipa": "baχʁˈi tmunˈa laɡlujˈa.",
+      "detected_ipa": "baχʁˈi tmunˈa laɡlujˈa",
+      "phoneme_edit_ratio": 0.0,
+      "seconds": 0.64,
+      "encoder_frames": 500
+    },
+    "post-sticker": {
+      "sha256": "733a6d1c12c3e71af52de3035276db2fe533d80a5c41993111ae018361c00499",
+      "expected_ipa": "baχʁˈi kiʃˈut laɡlujˈa.",
+      "detected_ipa": "baχʁˈi kiʃˈut laɡlujˈa",
+      "phoneme_edit_ratio": 0.0,
+      "seconds": 0.72,
+      "encoder_frames": 500
+    },
+    "post-mode": {
+      "sha256": "619334a1873ecd331a342a2d69c528c891fa286c4e4959c6afc00e053392732c",
+      "expected_ipa": "ʔˈeχ tiʁtsˈi liχtˈov?",
+      "detected_ipa": "ʔˈejχ tiʁtsˈi liχtˈov?",
+      "phoneme_edit_ratio": 0.0625,
+      "seconds": 0.69,
+      "encoder_frames": 500
+    },
+    "post-write": {
+      "sha256": "97e48ab321816caf97651b603c80618db34f6723617be9236c9794d8957c365f",
+      "expected_ipa": "kitvˈi ʔet hamilˈa.",
+      "detected_ipa": "kitvˈi ʔˈet hamilˈa",
+      "phoneme_edit_ratio": 0.0,
+      "seconds": 0.61,
+      "encoder_frames": 500
+    },
+    "post-send": {
+      "sha256": "59ccd426e2373e145225cc6ae2c75aebc231efc632225f84c94b966658ae399e",
+      "expected_ipa": "hadbˈiki bˈul veʃilχˈi ʔet haɡlujˈa.",
+      "detected_ipa": "hadbikˈi bˈul veʃilχˈi ʔˈet haɡnujˈa",
+      "phoneme_edit_ratio": 0.0323,
+      "seconds": 0.86,
+      "encoder_frames": 500
+    },
+    "post-arrived": {
+      "sha256": "2d782aeac7f0e62661b3606acfc782b287c98709d440eb4672d5213dccdeebb1",
+      "expected_ipa": "haɡlujˈa hiɡˈiʔa!",
+      "detected_ipa": "haɡlujˈa hiɡˈiʔa",
+      "phoneme_edit_ratio": 0.0,
+      "seconds": 0.61,
+      "encoder_frames": 500
+    },
+    "movement-watch": {
+      "sha256": "4be0574aeee34d97a2adebc7441073ef659075dc0a5507e0dc9ccb1f57410013",
+      "expected_ipa": "habˈiti baχajˈa vehakʃˈivi lamilˈa.",
+      "detected_ipa": "habˈiti beχajˈa vehakʃˈivi lamilˈa.",
+      "phoneme_edit_ratio": 0.0323,
+      "seconds": 0.83,
+      "encoder_frames": 500
+    },
+    "bridge-goal": {
+      "sha256": "e97d521daae445532228fdff61cfaa4189245287e469ac471362a88f2bc02ebf",
+      "expected_ipa": "kˈama miʃbetsˈot neχasˈe?",
+      "detected_ipa": "kˈama miʃbetsˈot neχasˈe?",
+      "phoneme_edit_ratio": 0.0,
+      "seconds": 3.42
     }
   }
 }

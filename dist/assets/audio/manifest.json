@@ -59112,6 +59112,304 @@
       "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
       "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
       "sha256": "088e90890a5ada25710b7a40bdb7dfb18ac1c2741a7fff48231fef71b7b81527"
+    },
+    "detective-start": {
+      "take": 0,
+      "segments": [
+        "kiʁʔˈi ʔet hamiʃpˈat. mˈa tsaʁˈiχ letakˈen batsijˈuʁ ʃel stˈitʃ?"
+      ],
+      "lang": "he-IL",
+      "speech": "kiʁʔˈi ʔet hamiʃpˈat. mˈa tsaʁˈiχ letakˈen batsijˈuʁ ʃel stˈitʃ?",
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "5084ac01227c444d7ccc75637fb0fc521acbdb17f8c9ddd29d18aca42b0b3223"
+    },
+    "detective-move": {
+      "lang": "he-IL",
+      "speech": "nazˈiz ʔet haχˈefets lamakˈom hamatʔˈim.",
+      "segments": [
+        "nazˈiz ʔet haχˈefets lamakˈom hamatʔˈim."
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 0,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "66e90a1f68ac0f36f2886034df3e46b01d635fbefea47c57bb9e7deaac7d0ea9"
+    },
+    "detective-color": {
+      "lang": "he-IL",
+      "speech": "ʔˈejze tsˈeva katˈuv bamiʃpˈat?",
+      "segments": [
+        "ʔˈejze tsˈeva katˈuv bamiʃpˈat?"
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 1,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "782e3c013c220a02939050271e543b49a4fc63cd708a0d5ce8e7d7753d822a39"
+    },
+    "detective-object": {
+      "take": 0,
+      "segments": [
+        "mˈa tsaʁˈiχ lihjˈot batsijˈuʁ?"
+      ],
+      "lang": "he-IL",
+      "speech": "mˈa tsaʁˈiχ lihjˈot batsijˈuʁ?",
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "74dd07557fd2802da4a9f3b9eda18b7e776285a91b8e691befdf2281ea3859b8"
+    },
+    "bridge-build": {
+      "lang": "he-IL",
+      "speech": "baχʁˈi kˈeʁeʃ. nivnˈe ɡˈeʃeʁ leʁˈabel.",
+      "segments": [
+        "baχʁˈi kˈeʁeʃ. nivnˈe ɡˈeʃeʁ leʁˈabel."
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 0,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "c611081e5db0b1827f7019af24b781e7097c6c918386c6b5960cda6c3c607f71"
+    },
+    "bridge-more": {
+      "lang": "he-IL",
+      "speech": "niʃʔˈaʁ makˈom. baχʁˈi ʔˈod kˈeʁeʃ.",
+      "segments": [
+        "niʃʔˈaʁ makˈom. baχʁˈi ʔˈod kˈeʁeʃ."
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 5,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "dbe95ab868525cd196e51f7f2609509d61b6fc3da20d573441d4d1694b27578f"
+    },
+    "bridge-shorter": {
+      "take": 0,
+      "segments": [
+        "hakˈeʁeʃ aʁˈoχ midˈaj. nenasˈe kˈeʁeʃ katsˈaʁ jotˈeʁ."
+      ],
+      "lang": "he-IL",
+      "speech": "hakˈeʁeʃ aʁˈoχ midˈaj. nenasˈe kˈeʁeʃ katsˈaʁ jotˈeʁ.",
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "e7c41a647627995d384321d2616b5f7e41ce92228de858d82fcc3cf80ab5a8f1"
+    },
+    "bridge-cross": {
+      "lang": "he-IL",
+      "speech": "haɡˈeʃeʁ muχˈan! ʁˈabel ʔovˈeʁ.",
+      "segments": [
+        "haɡˈeʃeʁ muχˈan! ʁˈabel ʔovˈeʁ."
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 4,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "6d859ff698c7514f26351cee04f9619a7d288fce201cbf607448d196d2376d8b"
+    },
+    "movement-listen": {
+      "lang": "he-IL",
+      "speech": "hakʃˈivi lamilˈa beʔanɡlˈit. baχʁˈi mˈa haχajˈa ʔosˈa.",
+      "segments": [
+        "hakʃˈivi lamilˈa beʔanɡlˈit. baχʁˈi mˈa haχajˈa ʔosˈa."
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 4,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "0f5bcee638a1ae1f48bf2348ec9228db214512a021995ac576267eca38ad4589"
+    },
+    "post-recipient": {
+      "take": 0,
+      "segments": [
+        "lemˈi niʃlˈaχ ɡlujˈa?"
+      ],
+      "lang": "he-IL",
+      "speech": "lemˈi niʃlˈaχ ɡlujˈa?",
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "8af07d06c39adf4b6a7dd46dbf96710c43756b9a84645f8063c9d78dbfc6f030"
+    },
+    "post-picture": {
+      "lang": "he-IL",
+      "speech": "baχʁˈi tmunˈa laɡlujˈa.",
+      "segments": [
+        "baχʁˈi tmunˈa laɡlujˈa."
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 3,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "40637a1c1aca4ec53ca1ea23a384d1decc76a6fb280463f89ffb1e3e1fe267fa"
+    },
+    "post-sticker": {
+      "lang": "he-IL",
+      "speech": "baχʁˈi kiʃˈut laɡlujˈa.",
+      "segments": [
+        "baχʁˈi kiʃˈut laɡlujˈa."
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 5,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "733a6d1c12c3e71af52de3035276db2fe533d80a5c41993111ae018361c00499"
+    },
+    "post-mode": {
+      "take": 0,
+      "segments": [
+        "ʔˈeχ tiʁtsˈi liχtˈov?"
+      ],
+      "lang": "he-IL",
+      "speech": "ʔˈeχ tiʁtsˈi liχtˈov?",
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "619334a1873ecd331a342a2d69c528c891fa286c4e4959c6afc00e053392732c"
+    },
+    "post-write": {
+      "take": 0,
+      "segments": [
+        "kitvˈi ʔet hamilˈa."
+      ],
+      "lang": "he-IL",
+      "speech": "kitvˈi ʔet hamilˈa.",
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "97e48ab321816caf97651b603c80618db34f6723617be9236c9794d8957c365f"
+    },
+    "post-send": {
+      "lang": "he-IL",
+      "speech": "hadbˈiki bˈul veʃilχˈi ʔet haɡlujˈa.",
+      "segments": [
+        "hadbˈiki bˈul veʃilχˈi ʔet haɡlujˈa."
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 5,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "59ccd426e2373e145225cc6ae2c75aebc231efc632225f84c94b966658ae399e"
+    },
+    "post-arrived": {
+      "take": 0,
+      "segments": [
+        "haɡlujˈa hiɡˈiʔa!"
+      ],
+      "lang": "he-IL",
+      "speech": "haɡlujˈa hiɡˈiʔa!",
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "2d782aeac7f0e62661b3606acfc782b287c98709d440eb4672d5213dccdeebb1"
+    },
+    "movement-watch": {
+      "lang": "he-IL",
+      "speech": "habˈiti baχajˈa vehakʃˈivi lamilˈa.",
+      "segments": [
+        "habˈiti baχajˈa vehakʃˈivi lamilˈa."
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 0,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "4be0574aeee34d97a2adebc7441073ef659075dc0a5507e0dc9ccb1f57410013"
+    },
+    "movement-en-eat": {
+      "lang": "en-US",
+      "speech": "eat",
+      "voice": "en-US-AvaNeural",
+      "rate": "-8%",
+      "sha256": "f920c9badd02536414b65193075acaa9526cef89d0a57914aa18c8da532d48d6"
+    },
+    "movement-en-jump": {
+      "lang": "en-US",
+      "speech": "jump",
+      "voice": "en-US-AvaNeural",
+      "rate": "-8%",
+      "sha256": "d4b77bf119324c887c7e430df57ea805dacf81f917a9d13a7f9ebd930f2e6de3"
+    },
+    "movement-en-sleep": {
+      "lang": "en-US",
+      "speech": "sleep",
+      "voice": "en-US-AvaNeural",
+      "rate": "-8%",
+      "sha256": "e153a2b8c668534a15e0c8be5a762eb20f2486e522794b31ba3b4d71ab499268"
+    },
+    "movement-en-swim": {
+      "lang": "en-US",
+      "speech": "swim",
+      "voice": "en-US-AvaNeural",
+      "rate": "-8%",
+      "sha256": "46e596478e1bbfe5c542829b10726bd1c2d49f5a97143eec1f2534b925d0f7dd"
+    },
+    "bridge-goal": {
+      "lang": "he-IL",
+      "speech": "kˈama miʃbetsˈot neχasˈe?",
+      "segments": [
+        "kˈama miʃbetsˈot neχasˈe?"
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 0,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "e97d521daae445532228fdff61cfaa4189245287e469ac471362a88f2bc02ebf"
     }
   }
 }
