@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { releasedRecording } from './fixtures/released-recording.mjs';
+import { releasedRecording, releasedScript } from './fixtures/released-recording.mjs';
 import { WORDS, CLIPS } from '../dist/content.js';
 import { PICTURE_PLACE_PASSAGES } from '../dist/reading-picture-places.js';
 import { PICTURE_SCENE_PASSAGES } from '../dist/reading-picture-scenes.js';
@@ -171,7 +171,7 @@ test('Every previous reading target and all 2114 historical voice records match 
   assert.equal(originalWords.length,baseline.wordCount);
   assert.equal(hash(originalWords),baseline.wordDigest);
   const previouslyReleased = ([key]) => !Object.hasOwn(TRIAL_CLIPS, key) && !Object.hasOwn(WORD_FORM_CLIPS, key) && !/^(?:picture-en-|he-picture-|he-story-(?:animal|action)-|he-nature-|he-moment-|reading-caption-|characters-(?:menu|level)-together|character-(?:pikachu|stitch)$|story-clue-|picnic-|delivery-|boatyard-|daily-|theater-|listen-pick-animal$|profile-good-luck|journey-give-|journey-apples-left$|journey-story-(?:grandma-letter|garden-concert|treasure-map)-|number-workshop-|science-|act-out(?:-jump|-feed|-move-animal|-water|-door)?$)/u.test(key);
-  const originalClips=Object.fromEntries(Object.entries(CLIPS).filter(previouslyReleased));
+  const originalClips=Object.fromEntries(Object.entries(CLIPS).filter(previouslyReleased).map(releasedScript));
   assert.equal(Object.keys(originalClips).length,baseline.clipCount);
   assert.equal(hash(originalClips),baseline.clipDigest);
   const recordings=JSON.parse(await readFile(new URL('../dist/assets/audio/manifest.json',import.meta.url),'utf8')).clips;

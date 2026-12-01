@@ -36,7 +36,7 @@ for (const [key, clip] of Object.entries(CLIPS)) {
   }
   if (recording.sha256 !== createHash('sha256').update(bytes).digest('hex')) throw new Error(`Recording does not match its manifest: ${key}`);
   if (clip.lang === 'he-IL' && (recording.engine !== 'BlueTTS phonemes' || recording.style_sha256 !== voiceStyle)) throw new Error(`Hebrew recording needs the reviewed voice pipeline: ${key}`);
-  if (clip.lang === 'he-IL' && recording.take !== (reviewedTakes[key] || 0)) throw new Error(`Hebrew recording needs its reviewed take: ${key}`);
+  if (clip.lang === 'he-IL' && JSON.stringify(recording.take) !== JSON.stringify(reviewedTakes[key] || 0)) throw new Error(`Hebrew recording needs its reviewed take: ${key}`);
   if (clip.lang === 'he-IL') {
     const segments = namePauses.includes(key) ? clip.speech.match(/^(\S+) (.+)$/u)?.slice(1)
       : clip.speech.length > 140 ? clip.speech.split(/(?<=[.!?])\s+/u) : [clip.speech];

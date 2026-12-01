@@ -1,5 +1,6 @@
 import { rewardSticker } from './playable-stickers.js';
 import { DELIVERY, DELIVERY_MISSIONS, MY_JOURNEY } from './activities.js';
+import { paintedReadingObject } from './reading-scenes.js';
 import { art, pup, uiIcon } from './art.js';
 import { chapterMissions, chapterText } from './chapter-ui.js';
 import { ANIMALS, CLIPS, COLORS } from './content.js';
@@ -9,7 +10,7 @@ import { recordingPreloader } from './offline-audio.js';
 
 const pairTitle = 'מַקְשִׁיבוֹת לִשְׁתֵּי מִלִּים';
 const palette = { blue: '#3685ca', red: '#d75758', yellow: '#f4c73f', green: '#43a16a', pink: '#ed83a6', purple: '#a47aca', orange: '#ed913f' };
-const objects = { parcel: 'חבילה', bucket: 'דלי', ball: 'כדור', boat: 'סירה', gift: 'מתנה', apple: 'תפוח' };
+const objects = { parcel: 'חבילה', bucket: 'דלי', ball: 'כדור', boat: 'סירה', gift: 'מתנה', car: 'מכונית', door: 'דלת', star: 'כוכב', apple: 'תפוח' };
 const names = Object.fromEntries([...ANIMALS, ...COLORS].map(({ id, he }) => [id, he]));
 const clipLabel = key => CLIPS[key].text;
 
@@ -28,7 +29,7 @@ function choicePicture(q, value) {
   if (q.kind === 'color') return coloredObject(q.art, value);
   if (q.kind === 'pair') {
     const [color, object] = value.split('-');
-    return coloredObject(object, color);
+    return ['boat', 'ball', 'bucket', 'gift'].includes(object) ? coloredObject(object, color) : paintedReadingObject(object, color, art(object));
   }
   return art(value);
 }
@@ -140,7 +141,7 @@ export function mountDeliveryRound(root, { round, nikud, motion, play, onSave, o
       <div class="delivery-choices" role="group" aria-label="${label('בְּחִירָה')}">${cards}</div>
       ${route ? `<div class="delivery-landing">
         <button class="delivery-parcel" data-delivery-source aria-label="הזזת החבילה" ${done ? 'disabled' : ''}>${art('gift')}</button>
-        </div>` : `<div class="delivery-landing"><div class="delivery-drop" data-delivery-target aria-label="${destination}">
+        </div>` : `<div class="delivery-landing"><div class="delivery-drop" data-delivery-target role="group" aria-label="${destination}">
         ${dropArt}${done ? `<span class="delivery-given">${choicePicture(q, q.answer)}</span>` : ''}
       </div></div>`}
     </div>`;

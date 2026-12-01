@@ -6,6 +6,7 @@ import { CHARACTERS, CHARACTER_COLLECTIONS, CHARACTER_LEVELS, CHARACTER_MODES, c
 import { CHARACTER_DESCRIPTIONS, characterMenu, characterPictureQuestion, characterAnswer, characterName } from '../dist/characters-view.js';
 import { classicReadingHeading } from '../dist/classic-reading-heading.js';
 import { CLIPS, MISSION_IDS, MISSIONS } from '../dist/content.js';
+import { hebrewSpeech } from '../dist/hebrew-pronunciation.js';
 import { createSession, DEFAULT_SETTINGS, freshProgress, finishSession, sanitizeProgress, sanitizeSettings } from '../dist/engine.js';
 import { compactContribution, withPending } from '../dist/sync.js';
 
@@ -19,7 +20,9 @@ test('All three collections have consistent pointed Hebrew names, portraits and 
   assert.equal(new Set(CHARACTERS.map(c => c.id)).size, 17);
   for (const c of CHARACTERS) {
     assert.equal(plain(c.pointed), c.he);
-    assert.equal(CLIPS[c.clip].lang, 'he-IL'); assert.match(CLIPS[c.clip].speech, /haʃˈem/u);
+    assert.equal(CLIPS[c.clip].lang, 'he-IL');
+    const spokenName = c.id === 'auntie' ? c.pointed + '!' : 'הַשֵּׁם הוּא ' + c.pointed + '.';
+    assert.equal(CLIPS[c.clip].speech, hebrewSpeech(spokenName), c.id);
     for (const collection of Object.keys(c.tiers)) {
       const art = characterArtwork(c, collection), [x, y, width, height] = art.portrait;
       assert.ok(x >= 0 && y >= 0 && x + width <= art.width && y + height <= art.height);

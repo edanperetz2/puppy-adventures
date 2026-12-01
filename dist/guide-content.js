@@ -30,6 +30,8 @@ export const GUIDE_ITEMS = [
   }] : []),
   { icon: 'dog', he: ['חֲבֵרִים מֵהַמָּסָךְ', 'מִשֵּׁם לִתְמוּנָה וּמִתְּמוּנָה לְשֵׁם. נְשַׂחֵק עִם רַאבֶּל וְהַבַּנָּאִים, מִפְרַץ הַהַרְפַּתְקָאוֹת, פִּיקָאצ׳וּ וְסְטִיץ׳.'],
     en: ['Screen Friends', 'Match names and pictures both ways. Play with either puppy crew or choose All Together to include Pikachu and Stitch.'] },
+  { icon: 'lab', he: ['נִסָּיוֹן', 'אַרְבָּע סַדְנָאוֹת לְנַסּוֹת: מַדָּע, סִירוֹת, תֵּאַטְרוֹן וּמִסְפָּרִים.'],
+    en: ['Try It Out', 'Explore four workshops: science, boats, theater and numbers.'] },
   { icon: 'pikachu', he: ['מְחַפְּשׂוֹת עִם פִּיקָאצ׳וּ', 'מַתְאִימוֹת מִלִּים וּתְמוּנוֹת, מַקְפִּיצוֹת חַיּוֹת וְשׁוֹמְעוֹת אֶת פִּיקָאצ׳וּ.'],
     en: ['Searching with Pikachu', 'Match Hebrew words to pictures, make animals hop, and tap Pikachu to hear his greeting.'] },
   { icon: 'stitch', he: ['מְחַפְּשׂוֹת עִם סְטִיץ׳', 'קוֹרְאוֹת רֶמֶז קָצָר וּבוֹחֲרוֹת אֶת הַתְּמוּנָה הַמַּתְאִימָה. נוֹגְעוֹת בִּסְטִיץ׳ וְהוּא רוֹקֵד.'],

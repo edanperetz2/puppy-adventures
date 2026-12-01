@@ -1,9 +1,10 @@
+import { hebrewText } from './hebrew-display.js';
 import { choiceCount, SESSION_LENGTH } from './adventure.js?v=2.2.2-six';
 import { answerShuffler, shuffle } from './answer-order.js';
 import { art, uiIcon } from './art.js';
 import { WORDS } from './reading.js';
 import { seeded } from './journey.js';
-import { STITCH_KEY } from './profiles.js';
+import { STITCH_KEY, PIKACHU_KEY } from './profiles.js';
 import { pikachuImage, stitchImage } from './companion-stickers.js';
 export { PIKACHU_CALL_URL } from './companion-stickers.js';
 
@@ -55,18 +56,26 @@ export function stitchQuestions(rng = Math.random, previous = []) {
 
 // The companion keeps one tiny, device-local bookmark, separate from album and learning data.
 export function openStitchRound(storage) {
+  return openCompanionRound(storage, 'stitch');
+}
+
+export function openCompanionRound(storage, companion) {
+  const storageKey = companion === 'stitch' ? STITCH_KEY : PIKACHU_KEY;
+  const buildQuestions = companion === 'stitch' ? stitchQuestions : pikachuQuestions;
   let saved;
-  try { saved = JSON.parse(storage.getItem(STITCH_KEY)); } catch { /* Local play also works without storage. */ }
+  try { saved = JSON.parse(storage.getItem(storageKey)); } catch { /* Local play also works without storage. */ }
   const valid = Number.isInteger(saved?.seed) && saved.seed >= 0 && saved.seed <= 0xffff_ffff &&
     Number.isInteger(saved.index) && saved.index >= 0 && saved.index <= SESSION_LENGTH &&
     Array.isArray(saved.previous) && saved.previous.length <= SESSION_LENGTH && saved.previous.every(id => words.has(id));
   const state = valid ? saved : { seed: Math.floor(Math.random() * 2 ** 32), previous: [], index: 0, solved: false };
-  const generate = () => stitchQuestions(seeded(state.seed), state.previous.map(target => ({ target })));
+  const generate = () => buildQuestions(seeded(state.seed), state.previous.map(target => ({ target })));
   let questions = generate();
-  const save = (index, solved) => {
+  const save = (index, solved, hops = 0, tried = []) => {
     state.index = index;
     state.solved = solved;
-    try { storage.setItem(STITCH_KEY, JSON.stringify(state)); } catch { /* Keep the current round playable. */ }
+    state.hops = hops;
+    state.tried = [...tried];
+    try { storage.setItem(storageKey, JSON.stringify(state)); } catch { /* Keep the current round playable. */ }
   };
   const restart = () => {
     state.previous = questions.map(q => q.target);
@@ -76,25 +85,31 @@ export function openStitchRound(storage) {
     return questions;
   };
   if (state.index === SESSION_LENGTH) restart();
-  else save(state.index, state.solved === true);
-  return { questions, index: state.index, solved: state.solved, save, restart };
+  else {
+    const q = questions[state.index];
+    const solved = state.solved === true;
+    const hops = solved && q.animal && Number.isInteger(state.hops) ? Math.max(0, Math.min(state.hops, HOPS_TO_FINISH)) : 0;
+    const tried = q.choices.filter(id => id !== q.target && Array.isArray(state.tried) && state.tried.includes(id));
+    save(state.index, solved, hops, tried);
+  }
+  return { questions, index: state.index, solved: state.solved, hops: state.hops, tried: state.tried, save, restart };
 }
 
 export function mountPictureMatch(root, { nikud, motion, sound, companion, storage, greet }) {
   const stitch = companion === 'stitch';
   const characterName = stitch ? 'סטיץ׳' : 'פיקאצ׳ו';
-  const bookmark = stitch ? openStitchRound(storage) : null;
+  const bookmark = openCompanionRound(storage, companion);
   const events = new AbortController();
   const animations = new Set();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const allowMotion = () => motion() && !reducedMotion.matches && typeof Element.prototype.animate === 'function';
-  let questions = bookmark?.questions ?? pikachuQuestions(), index = bookmark?.index ?? 0;
-  let finished = false, solved = bookmark?.solved ?? false, feedback = solved ? 'כָּל הַכָּבוֹד!' : '', hops = 0;
-  const tried = new Set();
+  let questions = bookmark.questions, index = bookmark.index;
+  let finished = false, solved = bookmark.solved, feedback = solved ? 'כָּל הַכָּבוֹד!' : '', hops = bookmark.hops;
+  const tried = new Set(bookmark.tried);
   const question = () => questions[index];
   const onTrail = () => question().animal && solved && !finished;
   const canHop = () => onTrail() && hops < HOPS_TO_FINISH;
-  const label = text => nikud() ? text : text.replace(/[\u0591-\u05bd\u05bf-\u05c7]/gu, '');
+  const label = text => hebrewText(text, nikud());
 
   root.innerHTML = `<div class="pika-top">
     <button type="button" class="text-button" data-action="home">${uiIcon('home')} לַבַּיִת</button>
@@ -216,6 +231,7 @@ export function mountPictureMatch(root, { nikud, motion, sound, companion, stora
     const before = animate ? animalButton.getBoundingClientRect().left : 0;
     if (animate) for (const animation of animalButton.getAnimations()) animation.cancel();
     hops++;
+    bookmark.save(index, true, hops, tried);
     if (canHop()) updateTrail();
     else {
       feedback = 'כָּל הַכָּבוֹד!';
@@ -279,6 +295,7 @@ export function mountPictureMatch(root, { nikud, motion, sound, companion, stora
       const id = button.dataset.pikaChoice;
       if (id !== question().target) {
         tried.add(id);
+        bookmark.save(index, false, hops, tried);
         feedback = 'נַסִּי שׁוּב';
         render();
         choices.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
@@ -286,7 +303,7 @@ export function mountPictureMatch(root, { nikud, motion, sound, companion, stora
       }
       flyPicture(button, id);
       solved = true; feedback = question().animal ? '' : 'כָּל הַכָּבוֹד!';
-      bookmark?.save(index, true);
+      bookmark.save(index, true, hops, tried);
       render(); hop(true);
       (canHop() ? animalButton : next).focus({ preventScroll: true });
       return;
@@ -300,18 +317,18 @@ export function mountPictureMatch(root, { nikud, motion, sound, companion, stora
       clearMotion();
       if (index === SESSION_LENGTH - 1) {
         finished = true;
-        bookmark?.save(SESSION_LENGTH, false);
+        bookmark.save(SESSION_LENGTH, false);
         render(); hop(true);
         title.focus({ preventScroll: true });
       } else {
         index++; solved = false; feedback = ''; hops = 0; tried.clear();
-        bookmark?.save(index, false);
+        bookmark.save(index, false);
         render();
         title.focus({ preventScroll: true });
       }
     } else if (button.dataset.pika === 'again' && finished) {
       clearMotion();
-      questions = bookmark ? bookmark.restart() : pikachuQuestions(Math.random, questions);
+      questions = bookmark.restart();
       index = hops = 0; finished = solved = false; feedback = ''; tried.clear();
       render();
       title.focus({ preventScroll: true });

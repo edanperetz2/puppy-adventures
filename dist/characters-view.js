@@ -43,4 +43,4 @@ export function characterAnswer(q, option, nikud) {
 }
 
 export function characterAnswerLabel(q, option) { return q.direction === 'picture-name' ? option.he : descriptions[option.id]; }
-export function characterMissionArt() { return `<div class="character-mission-faces" aria-hidden="true">${['rubble', 'mix', 'chase'].map(id => characterPortrait(CHARACTERS.find(c => c.id === id), '')).join('')}</div>`; }
+export function characterMissionArt() { return `<div class="character-mission-faces" aria-hidden="true">${['rubble', 'mix', 'chase'].map(id => `<img class="character-portrait" src="./assets/home-${id}.webp" alt="" width="192" height="192" loading="lazy" decoding="async">`).join('')}</div>`; }

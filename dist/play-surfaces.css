@@ -144,13 +144,13 @@
   content: "";
   position: absolute; inset: 0; z-index: -1;
   pointer-events: none; border-radius: inherit;
-  background-image: linear-gradient(to top, #faefcd61, transparent 65%), url("./assets/discovery-worlds.webp");
+  background-image: linear-gradient(to top, #faefcd61, transparent 65%), var(--discovery-art);
   background-repeat: no-repeat;
   background-size: 100% 100%, 200% auto;
   background-position: center, left calc(50% + 33.333cqi);
 }
 .stitch-match .pika-stage::before {
-  background-image: linear-gradient(to top, #e9f7fa45, transparent 65%), url("./assets/discovery-worlds.webp");
+  background-image: linear-gradient(to top, #e9f7fa45, transparent 65%), var(--discovery-art);
   background-position: center, right calc(50% + 33.333cqi);
 }
 .pikachu-page .pika-shadow { background: #263c342e; }
@@ -274,3 +274,25 @@
   }
   .game-page .question-heading .section-kicker { margin-block-end: 1px; }
 }
+
+/* Secondary labels share the same reading contrast as their activity controls. */
+.letter-lesson-page button[data-language] bdi,
+.letter-lesson-page .letter-path-card,
+.letter-lesson-page .letter-path-card small,
+.letter-lesson-page .letter-path-card p,
+.letter-lesson-page .letter-path-go,
+.character-menu-page [data-collection] b,
+.character-menu-page .character-mode-tabs button,
+.character-menu-page .character-mode-symbol,
+.album-page .text-button[data-action="parents"],
+#parent-dialog .section-kicker,
+#parent-dialog > p,
+#parent-dialog .setting-toggle small,
+#parent-dialog .parent-note,
+#parent-progress-summary,
+#parent-dialog th,
+.character-start .section-kicker,
+.character-start p,
+.letter-lesson-page button[data-mode="recognition"],
+.letter-lesson-page button[data-action="word-form-start"] { color: #55455d; }
+.character-mission-faces img { object-fit: cover; }

@@ -4681,11 +4681,11 @@
       "seconds": 4.75
     },
     "character-auntie": {
-      "sha256": "3d592fdf17a2dd4ba3ff719f337de179118d03fc33268c838334bf02939555fd",
-      "expected_ipa": "haʃˈem hˈu dodˈa, kʁˈejn.",
-      "detected_ipa": "haʃˈem hˈu dodˈa, kʁˈen.",
-      "phoneme_edit_ratio": 0.05,
-      "seconds": 4.39
+      "sha256": "65ced8114366688ae85551a4d2a46eefdbf7b495d067923a400c5e2aa364d052",
+      "expected_ipa": "dodˈa kʁˈejn!",
+      "detected_ipa": "dodˈa kʁˈejn",
+      "phoneme_edit_ratio": 0.0,
+      "seconds": 4.05
     },
     "character-grandpa": {
       "sha256": "404879259e425fcfbc4af9672844b0c37505dbf2b2bf19625efef228e68b7faf",

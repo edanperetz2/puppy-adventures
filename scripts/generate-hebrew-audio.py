@@ -54,7 +54,10 @@ def main():
     takes = json.loads(args.takes.read_text(encoding='utf-8'))
     name_pauses = json.loads(Path(__file__).with_name('hebrew-name-pauses.json').read_text(encoding='utf-8'))
     for key, take in takes.items():
-        if key not in clips or clips[key]['lang'] != 'he-IL' or type(take) is not int or take < 0:
+        numbered = type(take) is int and take >= 0
+        seeded = (isinstance(take, dict) and set(take) == {'seed'}
+                  and type(take['seed']) is int and 0 <= take['seed'] < 2 ** 32)
+        if key not in clips or clips[key]['lang'] != 'he-IL' or not (numbered or seeded):
             parser.error(f'Invalid reviewed take: {key}')
     args.output.mkdir(parents=True, exist_ok=True)
     manifest_path = args.output / 'manifest.json'
@@ -91,11 +94,14 @@ def main():
         if tts is None:
             tts = BlueTTS(onnx_dir=str(args.model_dir), style_json=str(args.style))
         start = time.monotonic()
-        seed_text = key if take == 0 else f'{key}:take-{take}'
+        # A take selected in a listening comparison can carry its original random seed.
+        explicit_seed = take.get('seed') if isinstance(take, dict) else None
+        seed_text = key if take == 0 else f'{key}:take-{explicit_seed if explicit_seed is not None else take}'
         parts = []
         for index, segment in enumerate(segments):
             segment_seed = seed_text if index == 0 else f'{seed_text}:part-{index}'
-            np.random.seed(int(hashlib.sha256(segment_seed.encode('utf-8')).hexdigest()[:8], 16))
+            seed = int(hashlib.sha256(segment_seed.encode('utf-8')).hexdigest()[:8], 16)
+            np.random.seed(explicit_seed if index == 0 and explicit_seed is not None else seed)
             part, sample_rate = tts.synthesize(segment, lang='he', total_step=args.steps, speed=args.speed, silence_duration=0.18, text_is_phonemes=True, normalize_text=False)
             if index:
                 parts.append(np.zeros(round(sample_rate * .22), dtype=np.float32))

@@ -1,3 +1,4 @@
+import { hebrewText, applyHebrewText } from './hebrew-display.js';
 import { rewardSticker } from './playable-stickers.js';
 import { art, pup, uiIcon } from './art.js';
 import { CLIPS } from './content.js?v=2.5.0-play';
@@ -7,7 +8,7 @@ import { NUMBER_DICTATION_TITLE } from './number-dictation.js?v=2.3.3-dictation'
 import { FRUIT_CUTTING_TITLE } from './fruit-cutting.js?v=2.5.0-play';
 
 export const NUMBER_WORKSHOP_TITLE = 'סַדְנַת הַמִּסְפָּרִים';
-const labelFor = (key, nikud) => nikud ? CLIPS[key].text : CLIPS[key].text.replace(/[\u0591-\u05bd\u05bf-\u05c7]/gu, '');
+const labelFor = (key, nikud) => hebrewText(CLIPS[key].text, nikud);
 
 export function numberMenu(drafts) {
   return `<main id="main" class="number-workshop">
@@ -174,6 +175,7 @@ export function mountNumberRound(root, {
       </div>
       <p id="audio-notice" class="audio-notice" role="status" hidden></p>
     </section>`;
+    applyHebrewText(root, nikud);
     showHeading(round.resolved ? q.answer : null);
     animate = false;
   }
@@ -191,7 +193,7 @@ export function mountNumberRound(root, {
     const hint = root.querySelector('[data-number-step="hint"]');
     if (hint) {
       hint.disabled = false;
-      hint.innerHTML = `${uiIcon('hint')} נִרְאֶה אֶת הָרֶמֶז שׁוּב`;
+      hint.innerHTML = `${uiIcon('hint')} ${hebrewText('נִרְאֶה אֶת הָרֶמֶז שׁוּב', nikud)}`;
     }
   }
 

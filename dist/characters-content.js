@@ -18,7 +18,7 @@ export const CHARACTER_SCRIPTS = Object.freeze({
   'characters-level-paw-team': 'שָׁלָב שֵׁנִי. גַּם רַאבֶּל, רוֹקִי וְזוּמָה מִצְטָרְפִים.',
   'characters-level-paw-all': 'שָׁלָב שְׁלִישִׁי. כָּל הַחֲבוּרָה! גַּם אֶוֶורֶסְט, לִיבֶּרְטִי וְרַייְדֶר.',
   ...Object.fromEntries(CHARACTERS.map(character => [character.clip, `הַשֵּׁם הוּא ${character.pointed}.`])),
-  'character-auntie': 'הַשֵּׁם הוּא דּוֹדָה, קְרֵיין.',
+  'character-auntie': 'דּוֹדָה קְרֵיין!',
 });
 
 // Proper names and prefixed forms are explicit, so Hebrew spelling never has

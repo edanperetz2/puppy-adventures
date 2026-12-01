@@ -32,7 +32,7 @@
   min-width: 176px;
   aspect-ratio: 1.5;
   transform: translateY(-50%);
-  background: var(--cover) url("./assets/discovery-worlds.webp") var(--scene) / 200% 200% no-repeat;
+  background: var(--cover) var(--discovery-art) var(--scene) / 200% 200% no-repeat;
   -webkit-mask-image: linear-gradient(90deg, #000 0 65%, transparent);
   mask-image: linear-gradient(90deg, #000 0 65%, transparent);
   pointer-events: none;

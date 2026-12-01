@@ -1,3 +1,4 @@
+import { hebrewText } from './hebrew-display.js';
 import { art, pup, uiIcon } from './art.js';
 
 const actions = {
@@ -174,7 +175,7 @@ export function saveTrialShow(memory) {
 export function mountTrialStudio(root, { state, save, say, exit, nikud = true, motion = true, sound = true, enableSound }) {
   const memory = readTrialStudio(state), events = new AbortController();
   const on = value => typeof value === 'function' ? value() : value;
-  const title = text => on(nikud) ? text : text.replace(/[\u0591-\u05bd\u05bf-\u05c7]/gu, '');
+  const title = text => hebrewText(text, on(nikud));
   const tell = text => on(sound) ? Promise.resolve(say?.(text)).catch(() => {}) : Promise.resolve();
   let frame = -1, showing = false, reorder = false, firstSlot = -1, speech = '', status = '', timer, generation = 0;
   const draft = () => memory.draft;

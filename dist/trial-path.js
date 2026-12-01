@@ -1,3 +1,4 @@
+import { hebrewText } from './hebrew-display.js';
 import { art, uiIcon } from './art.js';
 import { trialRecording } from './trial-voice.js';
 import { scienceGames } from './trial-science.js';
@@ -14,7 +15,7 @@ export const TRIAL_AREAS = [
   { id:'numbers', title:'מִסְפָּרִים עִם חֲבֵרִים', icon:'apple', games:numberGames },
 ];
 export const TRIAL_CUES = { hub:'מָה תִּרְצִי לְנַסּוֹת?', area:'בַּחֲרִי מִשְׂחָק.', finish:'סִיַּמְתְּ! כָּל הַכָּבוֹד!', retry:'נַסִּי שׁוּב.' };
-const strip = text => text.normalize('NFD').replace(/[\u0591-\u05bd\u05bf-\u05c7]/gu,'').normalize('NFC');
+const strip = text => hebrewText(text, false);
 
 const stepsFor = (game, variant) => variant ? game.variants[variant - 1] : game.steps;
 function randomSeed() { return crypto.getRandomValues(new Uint32Array(1))[0]; }

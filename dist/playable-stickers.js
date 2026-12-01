@@ -5,7 +5,7 @@ import { STICKER_SOUNDS } from './sticker-sounds.js';
 
 function stickerButton(id, definition, className, number = null) {
   const { motion } = stickerReactions[definition.motif];
-  const label = number ? `הפעלה של מדבקה ${number}, ${definition.name}` : `הפעלה של המדבקה, ${definition.name}`;
+  const label = number ? `הפעלה של מדבקה ${String(number).padStart(3, '0')}, ${definition.name}` : `הפעלה של המדבקה, ${definition.name}`;
   return `<button type="button" class="playable-sticker ${className}" data-action="sticker-play" data-sticker="${id}" data-motion="${motion}" aria-label="${label}">
     <span class="sticker-picture" aria-hidden="true">${art(id)}</span><span class="sticker-effect" aria-hidden="true"></span>
     ${number ? numberLabel(number) : ''}

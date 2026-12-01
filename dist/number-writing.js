@@ -1,3 +1,4 @@
+import { hebrewText, applyHebrewText } from './hebrew-display.js';
 import { uiIcon } from './art.js';
 import { mountLetterPad } from './letter-pad.js?v=2.3.1-number-writing';
 import { numberClip, spokenNumber } from './number-workshop.js?v=2.3.0-numbers';
@@ -65,9 +66,9 @@ export function numberWritingPad(number) {
   </svg>`;
 }
 
-export function mountNumberWriting(root, { getItems, motion, speak, onPractice }) {
+export function mountNumberWriting(root, { nikud = true, getItems, motion, speak, onPractice }) {
   const events = new AbortController();
-  const demoCaption = () => motion() ? 'הַרְאִי לִי אֵיךְ' : 'קַו אַחַר קַו';
+  const demoCaption = () => hebrewText(motion() ? 'הַרְאִי לִי אֵיךְ' : 'קַו אַחַר קַו', nikud);
   let number = nextWritingNumber(getItems());
   let pad, recorded, showedDemo, lastHint;
 
@@ -105,6 +106,7 @@ export function mountNumberWriting(root, { getItems, motion, speak, onPractice }
     <p id="audio-notice" class="audio-notice" role="status" hidden></p>
   </section>`;
 
+  applyHebrewText(root, nikud);
   const surface = root.querySelector('.number-writing-surface');
   const title = root.querySelector('#number-writing-title');
   const next = root.querySelector('[data-number-writing="next"]');
@@ -137,7 +139,7 @@ export function mountNumberWriting(root, { getItems, motion, speak, onPractice }
       button.setAttribute('aria-label', `תרגול המספר ${value}${practiced ? ', כבר תורגל' : ''}`);
       button.querySelector('.number-writing-check').hidden = !practiced;
     }
-    count.textContent = `תִּרְגַּלְתְּ ${practicedCount} מִתּוֹךְ ${WRITING_NUMBERS.length} מִסְפָּרִים`;
+    count.textContent = hebrewText(`תִּרְגַּלְתְּ ${practicedCount} מִתּוֹךְ ${WRITING_NUMBERS.length} מִסְפָּרִים`, nikud);
   }
 
   function selectNumber(value) {
@@ -150,7 +152,7 @@ export function mountNumberWriting(root, { getItems, motion, speak, onPractice }
     surface.innerHTML = `${numberWritingPad(number)}<p class="letter-pad-caption" role="status"></p>`;
     pad = mountLetterPad(surface, {
       motion,
-      completeMessage: 'כָּל הַכָּבוֹד! כָּתַבְתְּ אֶת הַמִּסְפָּר.',
+      completeMessage: hebrewText('כָּל הַכָּבוֹד! כָּתַבְתְּ אֶת הַמִּסְפָּר.', nikud),
       onDemoComplete: () => { lastHint = Date.now(); void speak(traceCue()); },
       onStartNeeded: () => {
         if (Date.now() - lastHint < 5000) return;

@@ -114,10 +114,10 @@ test('the optional blue boat prompt requires separate-day independent results fo
   assert.equal(deliveryPairReady(items), false);
   assert.equal(deliveryPairReady(applyObservations(items, [event('boat', now)])), true);
   assert.equal(deliveryPairReady(), false);
-  const bonus = createDeliveryBonus(() => .5);
+  const bonus = createDeliveryBonus(() => .5, items);
   assert.equal(bonus.questions.length, 1);
   assert.equal(CLIPS[bonus.questions[0].clip].text, 'blue boat');
-  assert.ok(bonus.questions[0].choices.includes('blue-gift'));
+  assert.ok(bonus.questions[0].choices.some(choice => choice.startsWith('blue-') && choice !== 'blue-boat'));
   for (const choice of bonus.questions[0].choices.filter(value => value !== 'blue-boat')) {
     const [color, object] = choice.split('-');
     assert.ok(color === 'blue' ? distinctSpokenWords('boat', object) : object === 'boat' && distinctSpokenWords('blue', color));

@@ -1,9 +1,10 @@
+import { hebrewText } from './hebrew-display.js';
 import { art, uiIcon } from './art.js?v=2.7.0-science';
 import { shuffle } from './answer-order.js';
 import { dropTargetAt } from './drag.js';
 import { SCIENCE_TITLE, SCIENCE_EXPERIMENTS, SCIENCE_ACTIONS, SCIENCE_CLIPS, scienceClip } from './science-content.js?v=2.7.1-pepper';
 
-const localText = (text, nikud) => nikud ? text : text.replace(/[\u0591-\u05bd\u05bf-\u05c7]/gu, '');
+const localText = (text, nikud) => hebrewText(text, nikud);
 const clipText = key => SCIENCE_CLIPS[scienceClip(key)].text;
 const pictures = {
   layers: '<i class="lab-layer-symbol"></i>',

@@ -97,5 +97,5 @@ export function uiIcon(name) {
 }
 
 export function scene() {
-  return '<img class="clubhouse-scene" src="./assets/clubhouse-welcome.webp" width="1152" height="768" fetchpriority="high" alt="לולי, בובי וטופי מסתכלים יחד במפה ליד בית החברים">';
+  return '<img class="clubhouse-scene" src="./assets/clubhouse-welcome.webp" srcset="./assets/clubhouse-small.webp 672w, ./assets/clubhouse-welcome.webp 1152w" sizes="(max-width: 700px) 100vw, 580px" width="1152" height="768" fetchpriority="high" alt="לולי, בובי וטופי מסתכלים יחד במפה ליד בית החברים">';
 }

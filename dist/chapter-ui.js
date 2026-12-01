@@ -1,6 +1,7 @@
+import { hebrewText } from './hebrew-display.js';
 import { art, uiIcon } from './art.js';
 
-export const chapterText = nikud => text => nikud ? text : text.replace(/\p{M}/gu, '');
+export const chapterText = nikud => text => hebrewText(text, nikud);
 
 export function chapterMissions(missions, { drafts, finished }, action, theme, label) {
   const cards = Object.entries(missions).map(([path, mission]) => {

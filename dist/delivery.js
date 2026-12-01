@@ -1,3 +1,4 @@
+import { colorClip } from './english-picture-content.js';
 import { DELIVERY, DELIVERY_MISSIONS } from './activities.js';
 import { answerShuffler, repairListeningChoices, shuffle } from './answer-order.js';
 import { distinctSpokenWords } from './english-listening-contrast.js';
@@ -14,9 +15,18 @@ const pick = (list, rng) => list[Math.floor(rng() * list.length)];
 const key = id => `english:single:${id}`;
 const wordClip = id => id === 'boat' ? 'delivery-en-boat' : `en-${id}`;
 
+const bonusColors = ['red', 'blue', 'green', 'yellow'];
+const bonusObjects = ['boat', 'ball', 'bucket', 'gift', 'car', 'door', 'star'];
+const bonusPhrases = [
+  { id: 'blue-boat', color: 'blue', noun: 'boat', clip: 'delivery-en-blue-boat' },
+  ...['ball', 'bucket'].flatMap(noun => bonusColors.map(color => ({
+    id: `${color}-${noun}`, color, noun, clip: colorClip(color, noun),
+  }))),
+];
+
 export const DELIVERY_AUDIO = [...animals.map(wordClip), ...colors.map(wordClip), wordClip('boat'),
   'delivery-welcome', ...new Set(Object.values(DELIVERY_MISSIONS).map(mission => mission.prompt)),
-  'delivery-finish', 'delivery-pair', 'delivery-en-blue-boat'];
+  'delivery-finish', 'delivery-pair', ...bonusPhrases.map(phrase => phrase.clip)];
 
 export function deliveryPairReady(items = {}) {
   return ['blue', 'boat'].every(word => items[key(word)]?.independent >= 2 && learningStage(items[key(word)]) === 'remembered');
@@ -81,11 +91,19 @@ export function createDeliveryRound(path, items = {}, { rng = Math.random, now =
   return { ...plan, questions: questionsFor(plan), index: 0, state: startState(), resolved: false, helped: [0], at: 0 };
 }
 
-export function createDeliveryBonus(rng = Math.random) {
-  const answer = 'blue-boat';
-  const choices = shuffle([answer, 'blue-gift', `${pick(['red', 'yellow', 'green'], rng)}-boat`], rng);
+export function createDeliveryBonus(rng = Math.random, items = {}) {
+  // Prefer an unseen phrase built from familiar words. After all have been heard, revisit the oldest.
+  const visited = phrase => items[`english:pair:${phrase.id}`]?.last || 0;
+  const familiar = phrase => Number(Boolean(items[key(phrase.color)]?.independent)) + Number(Boolean(items[key(phrase.noun)]?.independent));
+  const target = shuffle(bonusPhrases, rng)
+    .sort((a, b) => visited(a) - visited(b) || familiar(b) - familiar(a))[0];
+  const otherNouns = bonusObjects.filter(noun => distinctSpokenWords(noun, target.noun));
+  const otherColors = bonusColors.filter(color => distinctSpokenWords(color, target.color));
+  const sameColor = `${target.color}-${pick(otherNouns, rng)}`;
+  const sameNoun = `${pick(otherColors, rng)}-${target.noun}`;
   return { id: crypto.randomUUID(), path: 'pair', index: 0, helped: [], resolved: false, state: startState(),
-    questions: [{ answer, choices, scene: 'cove', clip: 'delivery-en-blue-boat', kind: 'pair' }] };
+    questions: [{ answer: target.id, choices: shuffle([target.id, sameColor, sameNoun], rng),
+      scene: 'cove', clip: target.clip, kind: 'pair' }] };
 }
 
 export function advanceDelivery(round) {

@@ -32,7 +32,9 @@
   "he-cube": 1,
   "he-color-flower-blue": 1,
   "he-mountain": 2,
-  "character-auntie": 1,
+  "character-auntie": {
+    "seed": 255392542
+  },
   "characters-level-paw-friends": 1,
   "character-marshall": 1,
   "character-everest": 1,

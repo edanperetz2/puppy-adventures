@@ -1,3 +1,4 @@
+import { hebrewText, applyHebrewText } from './hebrew-display.js';
 import { LearningStore } from './learning-sync.js?v=2.2.2-six';
 import { questionLearning } from './learning.js';
 import { packRound, unpackRound, cleanDrafts, roundKey } from './session-state.js?v=2.7.1-pepper';
@@ -32,7 +33,7 @@ import { classicReadingHeading } from './classic-reading-heading.js';
 import { letterExampleCards } from './letter-examples.js';
 import { WRITING_WORDS, mountWritingWord, savedWritingWord, wordPicker } from './letter-words.js';
 import { wordFormMenuArt, wordFormOption, differingGlyph, markedWord, wordGlyphs } from './word-form-view.js';
-import { ARIEL, openAriel, readArielInvitation, GAME_KEY, STITCH_KEY } from './profiles.js?v=2.2.3-ariel';
+import { ARIEL, openAriel, readArielInvitation, GAME_KEY, STITCH_KEY, PIKACHU_KEY } from './profiles.js?v=2.2.3-ariel';
 import { profileSpeech } from './profile-speech.js?v=2.2.0-voices';
 import { openGameGuide, GUIDE_ICON } from './guide.js?v=2.2.3-ariel';
 import { NUMBER_PATHS, cleanNumberRound, newNumberRound, numberClip } from './number-workshop.js?v=2.3.0-numbers';
@@ -254,7 +255,7 @@ function header() {
     <button class="brand" data-action="home" aria-label="חבורת ההרפתקאות — הביתה"><span class="brand-mark">${art('paw')}</span><span>חבורת<br><strong>ההרפתקאות</strong></span></button>
     <nav class="top-actions" aria-label="ניווט ראשי">
       <button class="nav-button guide-nav" data-action="guide" aria-label="מדריך המשחק בעברית ובאנגלית">${GUIDE_ICON}<span>מדריך</span></button>
-      <button class="nav-button album-nav" data-action="album" aria-label="המדבקות שלי${progress.stickers.length ? ` ${progress.stickers.length}` : ''}">${uiIcon('album')}<span>המדבקות שלי</span>${progress.stickers.length ? `<b class="nav-count">${progress.stickers.length}</b>` : ''}</button>
+      <button class="nav-button album-nav" data-action="album">${uiIcon('album')}<span>המדבקות שלי</span>${progress.stickers.length ? `<b class="nav-count">${progress.stickers.length}</b>` : ''}</button>
       <button class="circle-button sound-toggle" data-action="sound" aria-label="${settings.sound ? 'כיבוי הקול' : 'הפעלת הקול'}" aria-pressed="${settings.sound}">${uiIcon(settings.sound ? 'sound' : 'muted')}</button>
       <button class="parent-button" data-action="parents" aria-label="להורים">${uiIcon('settings')}<span>להורים</span></button>
     </nav>
@@ -408,9 +409,9 @@ function renderLetterLesson() {
   const title = hiddenModel => letterHeading(letter, { id: 'writing-letter-title', hiddenModel });
   app.innerHTML = `${header()}<main id="main" class="letter-lesson-page" dir="rtl" lang="he" data-letter-language="${language}" data-writing-form="${letterDemo.form}">${letterNavigation('writing')}
     <section class="letter-lesson-card${covered ? ' memory-model-hidden' : ''}"><div class="question-heading"><div><span class="section-kicker">${language === 'hebrew' ? `כותבות ${main ? 'בדפוס' : 'בכתב יד'}` : `כותבות אותיות ${main ? 'גדולות' : 'קטנות'}`}</span>${title(covered)}</div><button class="circle-button" data-action="letter-sound" aria-label="שמיעת שם האות">${uiIcon('sound')}</button></div>
-      ${letterFormTabs()}<div class="writing-steps" role="group" aria-label="דרך תרגול הכתיבה">${Object.entries(WRITING_STEPS).map(([id,label])=>`<button data-action="writing-step" data-step="${id}" aria-pressed="${writingPractice.mode===id}">${label}</button>`).join('')}</div>
+      ${letterFormTabs()}<div class="writing-steps" role="group" aria-label="דרך תרגול הכתיבה">${Object.entries(WRITING_STEPS).map(([id,label])=>`<button data-action="writing-step" data-step="${id}" aria-pressed="${writingPractice.mode===id}">${hebrewText(label, settings.nikud)}</button>`).join('')}</div>
       <p class="letter-route-progress" id="letter-writing-progress">כתבת ${writingCount(language,letterDemo.form)} מתוך ${letters.length} אותיות</p>
-      <div class="letter-lesson-layout" dir="rtl"><div><div class="letter-pair" dir="${direction}"><div class="letter-form-card"><small dir="rtl">${language === 'hebrew' ? 'האות שאת מכירה · דפוס' : 'האות שאת מכירה · גדולה'}</small>${familiarGlyph(letter)}</div><span class="letter-pair-arrow" dir="ltr" aria-hidden="true">${language === 'hebrew' ? '←' : '→'}</span><div class="letter-form-card new-form"><small dir="rtl">${main ? language === 'hebrew' ? 'כך כותבים · דפוס' : 'כך כותבים · גדולה' : language === 'hebrew' ? 'אותה אות · כתב יד' : 'אותה אות · קטנה'}</small>${letterShape(letter)}</div></div>
+      <div class="letter-lesson-layout" dir="rtl"><div><div class="letter-pair" dir="${direction}"><div class="letter-form-card"><small dir="rtl">${language === 'hebrew' ? 'האות שאת מכירה · דפוס' : 'האות שאת מכירה · גדולה'}</small>${familiarGlyph(letter)}</div><span class="letter-pair-arrow" dir="ltr" aria-hidden="true">${language === 'hebrew' ? '←' : '→'}</span><div class="letter-form-card new-form"><small dir="rtl">${main ? language === 'hebrew' ? 'כך כותבות · דפוס' : 'כך כותבות · גדולה' : language === 'hebrew' ? 'אותה אות · כתב יד' : 'אותה אות · קטנה'}</small>${letterShape(letter)}</div></div>
       ${language === 'hebrew' ? `<div class="letter-name-row"><span>${letter.name}</span></div>` : ''}
       ${!main && language === 'english' && ['a', 'g'].includes(letter.small) ? `<p class="letter-book-note">בספרים אפשר לראות גם כך: <bdi class="letter-book-form">${letter.small}</bdi></p>` : ''}
       ${letter.final ? '<p class="letter-final-note">אות סופית · מופיעה בסוף מילה</p>' : ''}
@@ -422,11 +423,12 @@ function renderLetterLesson() {
       <div class="name-writing"><span>אוֹתִיּוֹת הַשֵּׁם שֶׁלִּי:</span>${nameLetterButtons(language)}</div>${wordPicker(letter, letterDemo.form, settings.nikud, writingPractice.words)}
       ${letterExampleCards(letter,settings.nikud)}${letterLibrary(language, mode)}<p id="audio-notice" class="audio-notice" role="status" hidden></p>
     </section></main>${footer()}`;
+  applyHebrewText(app.querySelector('main'), settings.nikud);
   if (writingPractice.mode !== 'trace') {
     const host=document.querySelector('#letter-writing-pad'), key=writingKey();
     if(writingPractice.drafts[key]?.done)letterDemo.recorded=true;
     document.querySelector('.letter-pad-controls').hidden=true;
-    freeWriting=mountFreeWriting(host,{letter,mode:writingPractice.mode,saved:draft,speak:keys=>announcements.say(keys),
+    freeWriting=mountFreeWriting(host,{letter,nikud:settings.nikud,mode:writingPractice.mode,saved:draft,speak:keys=>announcements.say(keys),
       onCoverChange:hidden=>{
         document.getElementById('writing-letter-title').outerHTML = title(hidden);
         host.closest('.letter-lesson-card').classList.toggle('memory-model-hidden', hidden);
@@ -475,7 +477,7 @@ function nameLetterButtons(language) {
 function updateWritingStatus() {
   const language = letterDemo.language, mode = writingMode(letterDemo.form);
   const status = document.querySelector('#letter-writing-progress');
-  if (status) status.textContent = `${WRITING_STEPS[writingPractice.mode]} · תרגלנו ${writingCount(language,letterDemo.form)} מתוך ${LETTERS[language].length} אותיות`;
+  if (status) status.textContent = `${hebrewText(WRITING_STEPS[writingPractice.mode], settings.nikud)} · תרגלנו ${writingCount(language,letterDemo.form)} מתוך ${LETTERS[language].length} אותיות`;
   const next = document.querySelector('[data-action="letter-writing-continue"]');
   if (next) next.disabled = !letterDemo.recorded;
   for (const button of document.querySelectorAll(`[data-action="letter-select"][data-mode="${mode}"]`)) {
@@ -566,7 +568,7 @@ function homeDailyContent() {
 }
 
 function renderHome() {
-  const cards = Object.values(MISSIONS).filter(m => isPracticeAvailable(m.id)).map(m => `<button class="mission-card ${m.color}" data-action="mission" data-mission="${m.id}" aria-label="${m.name} — ${m.description}">
+  const cards = Object.values(MISSIONS).filter(m => isPracticeAvailable(m.id)).map(m => `<button class="mission-card ${m.color}" data-action="mission" data-mission="${m.id}">
     <div class="mission-art" aria-hidden="true">${m.id === 'characters' ? characterMissionArt() : ['hebrew', 'english', 'letters', 'math'].includes(m.id) ? '<span class="location-picture"></span>' : art(m.icon, 'mission-object') + pup(m.pup, 'mission-pup')}</div>
     <div class="mission-body"><span class="subject-tag" ${m.id === 'english' ? 'lang="en" dir="ltr"' : ''}>${m.subject}</span><h3>${m.name}</h3><p>${m.subtitle}</p><span class="mission-go" aria-hidden="true">${uiIcon('arrow')}</span></div>
     ${activityCount(m.id) ? `<span class="mission-done" aria-label="כבר סיימת ${activityCount(m.id)} הרפתקאות">${uiIcon('check')}</span>` : ''}
@@ -640,10 +642,10 @@ function answerVisual(q, option) {
 
 function answerLabel(q, option) {
   if (q.type === 'word-form') return q.word.language === 'english' ? option.plain.toLowerCase() : option.plain;
-  if (q.type === 'character') return characterAnswerLabel(q, option);
+  if (q.type === 'character') return q.direction === 'picture-name' ? characterName(option, settings.nikud) : characterAnswerLabel(q, option);
   if (q.type === 'letter') return `${option.name} ${letterFormName(option.language, q.direction === 'to-main' ? 'main' : 'alternate')}`;
   if (q.type === 'clock') return `השעה ${option.he}, ${option.digital}`;
-  if (q.type === 'read') return option.he;
+  if (q.type === 'read') return wordText(option);
   if (typeof option.number === 'number') return String(option.number);
   return option.he;
 }
@@ -806,12 +808,18 @@ function render() {
     });
   }
   else if (view === 'learning-hub') renderLearningHub();
-  else if (view === 'number-menu') app.innerHTML = header() + numberMenu(numberDrafts) + footer();
+  else if (view === 'number-menu') {
+    app.innerHTML = header() + numberMenu(numberDrafts) + footer();
+    applyHebrewText(app.querySelector('main'), settings.nikud);
+  }
   else if (view === 'number-round') renderNumberRound();
   else if (view === 'number-writing') renderNumberWriting();
   else if (view === 'number-dictation') renderNumberDictation();
   else if (view === 'fruit-cutting') renderFruitCutting();
-  else if (view === 'number-complete') app.innerHTML = header() + numberComplete(numberRound, numberSticker) + footer();
+  else if (view === 'number-complete') {
+    app.innerHTML = header() + numberComplete(numberRound, numberSticker) + footer();
+    applyHebrewText(app.querySelector('main'), settings.nikud);
+  }
   else if (view === 'pikachu' || view === 'stitch') renderCompanion();
   else if (view === 'science-menu') app.innerHTML = header() + scienceMenu(scienceDrafts, settings.nikud) + footer();
   else if (view === 'science-round') renderScience();
@@ -1198,6 +1206,8 @@ function openDialog(content) {
   dialog.innerHTML = `<button class="dialog-close circle-button" aria-label="סגירה" data-dialog="close">${uiIcon('close')}</button>${companionStickers()}${content}`;
   dialog.querySelector('[data-dialog="close"]').onclick = closeDialog;
   if (!dialog.open) dialog.showModal();
+  const heading = dialog.querySelector('#parent-title');
+  if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
 }
 
 function closeDialog(updatePreferences = false) {
@@ -1265,7 +1275,7 @@ function renderSettings() {
     dialog.querySelector('[data-dialog="cancel-reset"]').onclick = renderSettings;
     dialog.querySelector('[data-dialog="confirm-reset"]').onclick = () => {
       try { clearTrialSaves(gameStorage); } catch { /* A blocked browser store cannot be cleared. */ }
-      try { gameStorage.removeItem(STITCH_KEY); } catch { /* Storage may be unavailable. */ }
+      try { gameStorage.removeItem(STITCH_KEY); gameStorage.removeItem(PIKACHU_KEY); } catch { /* Storage may be unavailable. */ }
       if (album.linked) album.disconnect(); learner.reset(); drafts={};journeyDrafts={};numberDrafts={};numberRound=null;scienceDrafts={};picnicController?.destroy({discard:true});picnicController=null;picnic=cleanPicnic(null);picnicRound=null;delivery=cleanDelivery(null);deliveryRound=null;boatyard=cleanBoatyard(null);boatRound=null;dailyController?.destroy({discard:true});dailyController=null;daily=cleanDaily(null);dailyRound=null;theater=cleanTheater(null);theaterRound=null;awardedRounds=[];writingPractice={mode:'trace',drafts:{}}; progress = freshProgress(); readingPractice = sanitizeReadingPractice(null); characterPractice = sanitizeCharacterPractice(null); save(); round = null; view = 'home'; render(); renderSettings(); };
   };
 }
@@ -1401,6 +1411,7 @@ function openNumberWriting() {
 function renderNumberWriting() {
   app.innerHTML = `${header()}<main id="main" class="number-workshop"><div id="number-writing-root"></div></main>${footer()}`;
   numberController = mountNumberWriting(document.querySelector('#number-writing-root'), {
+    nikud: settings.nikud,
     getItems: () => learner.items, motion: motionEnabled, speak: clips => announcements.say(clips),
     onPractice: number => {
       learner.record({ item: numberWritingKey(number), domain: 'math' }, 'practice', 'trace');
@@ -1418,6 +1429,7 @@ function openNumberDictation() {
 function renderNumberDictation() {
   app.innerHTML = `${header()}<main id="main" class="number-workshop"><div id="number-dictation-root"></div></main>${footer()}`;
   numberController = mountNumberDictation(document.querySelector('#number-dictation-root'), {
+    nikud: settings.nikud,
     getItems: () => learner.items, speak: clips => announcements.say(clips),
     questionPicture,
     onPractice: number => learner.record({ item: numberDictationKey(number), domain: 'math' }, 'practice', 'dictation'),
@@ -1505,7 +1517,7 @@ function startDeliveryRound(path) {
   const bonus = path === 'pair';
   if (bonus ? !deliveryPairReady(learner.items) : !Object.hasOwn(DELIVERY_MISSIONS, path)) return;
   checkpoint(); narrator.stop(); round = null; journeyPlan = null;
-  deliveryRound = bonus ? createDeliveryBonus() : cleanDeliveryRound(path, delivery.drafts[path]) || createDeliveryRound(path, learner.items);
+  deliveryRound = bonus ? createDeliveryBonus(Math.random, learner.items) : cleanDeliveryRound(path, delivery.drafts[path]) || createDeliveryRound(path, learner.items);
   view = 'delivery-round'; render(); focusTitle();
   prepareDeliveryAudio();
 }

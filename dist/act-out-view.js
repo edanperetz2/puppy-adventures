@@ -1,3 +1,4 @@
+import { hebrewText } from './hebrew-display.js';
 import { art, uiIcon } from './art.js?v=2.7.0-science';
 import { CLIPS, COLORS, WORDS } from './content.js?v=2.7.1-pepper';
 import { paintedReadingObject, sleepingReadingAnimal } from './reading-scenes.js?v=2.7.0-science';
@@ -53,7 +54,7 @@ export function mountActOut(root, { word, roundId, moves, resolved, nikud, motio
     if (travel) return travelPoints[plan.destinations.indexOf(destination)];
     return points[spec.anchor][destination];
   };
-  const label = text => nikud ? text : text.replace(/[\u0591-\u05bd\u05bf-\u05c7]/gu, '');
+  const label = text => hebrewText(text, nikud);
   let selected = null, drag = null, suppressClick = null;
   let flight = null;
   const played = [...moves];

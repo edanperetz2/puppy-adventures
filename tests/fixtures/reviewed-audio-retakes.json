@@ -168,5 +168,16 @@
     0,
     "78f85dc922f5ab8167d768afc9c78b02994c10daa57747d36248f3be56746516",
     "4e66706cd34d39a4ce3b7c2174e9480d242477d204a209334762418f76d0dea0"
+  ],
+  "character-auntie": [
+    1,
+    "3d592fdf17a2dd4ba3ff719f337de179118d03fc33268c838334bf02939555fd",
+    "65ced8114366688ae85551a4d2a46eefdbf7b495d067923a400c5e2aa364d052",
+    {
+      "speech": "haʃˈem hˈu dodˈa, kʁˈejn.",
+      "segments": [
+        "haʃˈem hˈu dodˈa, kʁˈejn."
+      ]
+    }
   ]
 }

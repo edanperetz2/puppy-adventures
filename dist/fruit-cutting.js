@@ -1,3 +1,4 @@
+import { hebrewText } from './hebrew-display.js';
 import { art, uiIcon } from './art.js';
 import { shuffle } from './answer-order.js';
 import { numberClip } from './number-workshop.js?v=2.3.0-numbers';
@@ -17,7 +18,7 @@ const stages = [
 
 export function mountFruitCutting(root, { nikud, speak }) {
   const events = new AbortController();
-  const label = text => nikud ? text : text.replace(/[\u0591-\u05bd\u05bf-\u05c7]/gu, '');
+  const label = text => hebrewText(text, nikud);
   let index = 0, halves = 0, finished = false, swipe = null;
   const stage = () => stages[index];
 

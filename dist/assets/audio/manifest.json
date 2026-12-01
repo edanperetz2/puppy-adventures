@@ -10494,18 +10494,20 @@
     },
     "character-auntie": {
       "lang": "he-IL",
-      "speech": "haʃˈem hˈu dodˈa, kʁˈejn.",
+      "speech": "dodˈa kʁˈejn!",
       "segments": [
-        "haʃˈem hˈu dodˈa, kʁˈejn."
+        "dodˈa kʁˈejn!"
       ],
       "voice": "Ava reference",
       "engine": "BlueTTS phonemes",
       "rate": 0.95,
       "steps": 16,
-      "take": 1,
+      "take": {
+        "seed": 255392542
+      },
       "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
       "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
-      "sha256": "3d592fdf17a2dd4ba3ff719f337de179118d03fc33268c838334bf02939555fd"
+      "sha256": "65ced8114366688ae85551a4d2a46eefdbf7b495d067923a400c5e2aa364d052"
     },
     "character-grandpa": {
       "take": 0,

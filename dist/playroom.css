@@ -1,3 +1,5 @@
+:root { --discovery-art: url('./assets/discovery-worlds.webp'); }
+@media (max-width: 700px) { :root { --discovery-art: url('./assets/discovery-small.webp'); } }
 /* The playroom shares ink, paper and tactile controls. Lesson objects keep
    their own colors, outlines and proportions: many are part of the question. */
 :root {
@@ -151,7 +153,7 @@ body { background: linear-gradient(165deg, #f0f5ec 0, var(--paper) 310px, #faf6e
 }
 .home-page .mission-art::after { display: none; }
 .location-picture {
-  position: absolute; inset: 0; background-image: url('./assets/discovery-worlds.webp');
+  position: absolute; inset: 0; background-image: var(--discovery-art);
   background-size: 200% 200%; background-repeat: no-repeat; background-position: left top;
 }
 [data-mission=english] .location-picture { background-position: right top; }

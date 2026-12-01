@@ -1,3 +1,4 @@
+import { applyHebrewText } from './hebrew-display.js';
 import { uiIcon } from './art.js';
 import { shuffle } from './answer-order.js';
 import { mountInkPad } from './ink-pad.js?v=2.3.3-dictation';
@@ -32,7 +33,7 @@ export function numberDictationDraw(rng = Math.random, range = 'all', getItems =
   };
 }
 
-export function mountNumberDictation(root, { speak, getItems, onPractice, questionPicture }) {
+export function mountNumberDictation(root, { nikud = true, speak, getItems, onPractice, questionPicture }) {
   const events = new AbortController();
   let drawNumber = numberDictationDraw(Math.random, 'all', getItems);
   let number = drawNumber(), revealed = false, practiced = false;
@@ -70,6 +71,7 @@ export function mountNumberDictation(root, { speak, getItems, onPractice, questi
     <p id="audio-notice" class="audio-notice" role="status" hidden></p>
   </section>`;
 
+  applyHebrewText(root, nikud);
   const svg = root.querySelector('.number-dictation-pad');
   const range = root.querySelector('[data-dictation="range"]');
   const listen = root.querySelector('[data-action="replay"]');

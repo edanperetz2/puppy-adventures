@@ -20,3 +20,10 @@ export function releasedRecording([id, recording]) {
   assert.equal(recording.sha256, reviewedHash, id);
   return [id, { ...recording, take, sha256, ...originalFields }];
 }
+
+// Compare the original release digests while pinning the shorter character hint as well.
+export function releasedScript([id, clip]) {
+  if (id !== 'character-auntie') return [id, clip];
+  assert.deepEqual(clip, { lang: 'he-IL', text: 'דּוֹדָה קְרֵיין!', speech: 'dodˈa kʁˈejn!' });
+  return [id, {"lang": "he-IL", "text": "הַשֵּׁם הוּא דּוֹדָה, קְרֵיין.", "speech": "haʃˈem hˈu dodˈa, kʁˈejn."}];
+}
