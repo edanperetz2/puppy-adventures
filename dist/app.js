@@ -31,12 +31,12 @@ import { characterMenu, characterPictureQuestion, characterAnswer, characterAnsw
 import { classicReadingHeading } from './classic-reading-heading.js';
 import { letterExampleCards } from './letter-examples.js';
 import { WRITING_WORDS, mountWritingWord, savedWritingWord, wordPicker } from './letter-words.js';
-import { wordFormMenuArt, wordFormOption } from './word-form-view.js';
+import { wordFormMenuArt, wordFormOption, differingGlyph, markedWord, wordGlyphs } from './word-form-view.js';
 import { ARIEL, openAriel, readArielInvitation, GAME_KEY, STITCH_KEY } from './profiles.js?v=2.2.3-ariel';
 import { profileSpeech } from './profile-speech.js?v=2.2.0-voices';
 import { openGameGuide, GUIDE_ICON } from './guide.js?v=2.2.3-ariel';
 import { NUMBER_PATHS, cleanNumberRound, newNumberRound, numberClip } from './number-workshop.js?v=2.3.0-numbers';
-import { numberMenu, mountNumberRound, numberComplete } from './number-workshop-view.js?v=2.5.0-play';
+import { numberMenu, mountNumberRound, numberComplete, questionPicture } from './number-workshop-view.js?v=2.5.0-play';
 import { numberWritingKey, mountNumberWriting } from './number-writing.js?v=2.3.3-dictation';
 import { mountNumberDictation, numberDictationKey } from './number-dictation.js?v=2.3.3-dictation';
 import { mountFruitCutting } from './fruit-cutting.js?v=2.5.0-play';
@@ -50,7 +50,8 @@ import { mountOfflineAudio, registerOffline } from './offline-audio.js';
 import { AVAILABLE_PICNIC_MISSIONS, BOATYARD, BOATYARD_MISSIONS, DELIVERY, DELIVERY_MISSIONS, ENGLISH_LISTENING, LITTLE_STORIES, PICNIC, PICNIC_MISSIONS, THEATER, THEATER_SHOWS, isPicnicReady } from './activities.js';
 import { CLOCK_ACTIVITIES_ENABLED, isChapterAvailable, isPracticeAvailable } from './availability.js';
 import { latestPlayedDraft, readingActivity, recommendAdventure } from './home-adventure.js';
-import { firstStoryClue, pictureClue, storyClue, storyReviewQuestion } from './story-practice.js';
+import { addDirectorTurn, directStory, directorView, animateDirectorMove } from './story-director.js';
+import { relationSkill, revisitCaption, firstStoryClue, pictureClue, storyClue, storyReviewQuestion } from './story-practice.js';
 import { awardLocalRound, checkpointScoredRound, finishScoredRound } from './round-lifecycle.js';
 import { cleanPicnic, cleanPicnicRound, createPicnicRound, packPicnicRound, picnicItem } from './picnic.js';
 import { mountPicnicRound, picnicComplete, picnicMap, picnicPrompt } from './picnic-view.js';
@@ -119,7 +120,7 @@ try {
     settings=sanitizeSettings(saved.settings);progress=sanitizeProgress(saved.progress);
     readingPractice=sanitizeReadingPractice(saved.readingPractice);clockSchoolPosition=sanitizeClockPosition(saved.clockSchoolPosition);characterPractice=sanitizeCharacterPractice(saved.characterPractice);
     drafts=cleanDrafts(saved.drafts);
-    journeyDrafts=Object.fromEntries(Object.values(saved.journeyDrafts||{}).slice(0,40).map(cleanJourney).filter(Boolean).map(p=>[`${p.mode}:${p.level}`,p]));
+    journeyDrafts=Object.fromEntries(Object.values(saved.journeyDrafts||{}).slice(0,40).map(cleanJourney).filter(Boolean).map(p=>[journeyKey(p),p]));
     numberDrafts = Object.fromEntries(Object.keys(NUMBER_PATHS).flatMap(path => {
       const savedRound = cleanNumberRound(saved.numberDrafts?.[path]);
       return savedRound?.path === path ? [[path, savedRound]] : [];
@@ -658,7 +659,7 @@ function renderGame() {
   const wordQuestion = q.word?.language === 'english'
     ? (settings.nikud ? 'אֵיפֹה אוֹתָהּ מִלָּה בְּאוֹתִיּוֹת קְטַנּוֹת?' : 'איפה אותה מילה באותיות קטנות?')
     : (settings.nikud ? 'אֵיפֹה אוֹתָהּ מִלָּה בִּכְתַב יָד?' : 'איפה אותה מילה בכתב יד?');
-  const kicker = wordMatch ? wordQuestion : readingHeading?.instruction ?? ADVENTURE_PHASES[q.phase];
+  const kicker = q.director ? (settings.nikud ? 'אַתְּ בּוֹחֶרֶת אֵיפֹה!' : 'את בוחרת איפה!') : wordMatch ? wordQuestion : readingHeading?.instruction ?? ADVENTURE_PHASES[q.phase];
   const title = q.direction === 'picture-sentence' ? (settings.nikud ? CLIPS[q.prompt].text : 'איזה משפט מתאים לתמונה?') : q.type === 'character' ? 'מה השם של הדמות?' : q.type === 'clock' ? 'מה השעה בשעון?' : q.type === 'listen' ? 'מה שמעת באנגלית?' : q.type === 'add' ? 'כמה יש ביחד?' : 'כמה יש בסל?';
   const stage = q.type === 'read' ? round.reading === 'all' ? Object.values(READING_LEVELS).find(level => level.level === q.word.level) : READING_LEVELS[round.reading] : null;
   app.innerHTML = `${header()}<main id="main" class="game-page ${mission.color} ${wordMatch ? 'word-form-game' : q.type === 'character' ? 'character-game' : q.type === 'clock' ? 'clock-game' : q.type === 'letter' ? 'letter-game' : q.type === 'read' ? 'reading-game' : ''}${q.actOut ? ' act-out-game' : ''}">
@@ -668,7 +669,7 @@ function renderGame() {
       ${readingHeading?.html ?? `<h1 id="question-title" tabindex="-1">${title}</h1>`}</div>
       <button class="circle-button replay-button" ${readingHeading ? `data-action="${headingAction}" data-clip="${readingHeading.clip}" aria-label="${readingHeading.speakerLabel}"` : 'data-action="replay" aria-label="שמיעת ההוראות שוב"'}>${uiIcon('sound')}</button></div>
       ${q.type === 'letter' ? letterRecognitionModel(q) : readingHeading ? '' : `<div class="question-visual">${questionVisual(q)}</div>`}
-      ${q.actOut ? '<div id="act-out-root"></div>' : `<div class="answer-grid ${q.options.length === 2 ? 'two-options' : ''} ${q.type === 'character' ? q.direction === 'picture-name' ? 'character-names' : 'character-pictures' : ''} ${q.direction === 'picture-sentence' ? 'caption-options' : q.type === 'read' && q.word.scene ? 'scene-options' : ''} ${q.type === 'count' || q.type === 'add' || q.kind === 'number' ? 'numeric-options' : ''}" ${wordMatch ? `dir="${q.word.language === 'hebrew' ? 'rtl' : 'ltr'}"` : q.type === 'letter' ? `dir="${q.letter.language === 'hebrew' ? 'rtl' : 'ltr'}"` : ''} role="group" aria-label="בחירת תשובה">${q.options.map(option => `${q.type === 'clock' ? '<div class="clock-choice">' : ''}<button class="answer-button ${round.attempted.has(option.id) ? 'try-again' : ''}" data-action="answer" data-answer="${option.id}" ${wordMatch ? `lang="${q.word.language === 'english' ? 'en' : 'he'}"` : ''} aria-label="${answerLabel(q, option)}" ${round.attempted.has(option.id) ? 'disabled' : ''}>${answerVisual(q, option)}<span class="answer-check">${uiIcon('check')}</span></button>${q.type === 'clock' ? `<button class="clock-option-sound" data-action="clock-option-audio" data-clips="${option.clips.join(' ')}" aria-label="שמיעת האפשרות ${option.he}">${uiIcon('sound')}</button></div>` : ''}`).join('')}</div>`}
+      ${q.director ? directorView(q, settings.nikud) : q.actOut ? '<div id="act-out-root"></div>' : `<div class="answer-grid ${q.options.length === 2 ? 'two-options' : ''} ${q.type === 'character' ? q.direction === 'picture-name' ? 'character-names' : 'character-pictures' : ''} ${q.direction === 'picture-sentence' ? 'caption-options' : q.type === 'read' && q.word.scene ? 'scene-options' : ''} ${q.type === 'count' || q.type === 'add' || q.kind === 'number' ? 'numeric-options' : ''}" ${wordMatch ? `dir="${q.word.language === 'hebrew' ? 'rtl' : 'ltr'}"` : q.type === 'letter' ? `dir="${q.letter.language === 'hebrew' ? 'rtl' : 'ltr'}"` : ''} role="group" aria-label="בחירת תשובה">${q.options.map(option => `${q.type === 'clock' ? '<div class="clock-choice">' : ''}<button class="answer-button ${round.attempted.has(option.id) ? 'try-again' : ''}" data-action="answer" data-answer="${option.id}" ${wordMatch ? `lang="${q.word.language === 'english' ? 'en' : 'he'}"` : ''} aria-label="${answerLabel(q, option)}" ${round.attempted.has(option.id) ? 'disabled' : ''}>${answerVisual(q, option)}<span class="answer-check">${uiIcon('check')}</span></button>${q.type === 'clock' ? `<button class="clock-option-sound" data-action="clock-option-audio" data-clips="${option.clips.join(' ')}" aria-label="שמיעת האפשרות ${option.he}">${uiIcon('sound')}</button></div>` : ''}`).join('')}</div>`}
       <div class="feedback-row"><div class="feedback" id="feedback" role="status" aria-live="polite">קחי את הזמן. החברים כאן איתך ♡</div><button class="hint-button" data-action="hint">${uiIcon('hint')} רמז קטן</button><button class="primary-button next-button" data-action="next" hidden>ממשיכות ${uiIcon('arrow')}</button></div>
       <div id="letter-success-examples">${round.resolved && q.type==='letter' ? letterExampleCards(q.letter,settings.nikud) : ''}</div><p id="audio-notice" class="audio-notice" role="status" hidden></p>
     </section><div class="buddy-bar">${pup(mission.pup)}<span id="buddy-message">${{ luli: 'לולי', bobi: 'בובי', tofi: 'טופי' }[mission.pup]} כאן לעזור לך!</span><span class="buddy-hearts">♡ ♡ ♡</span></div>
@@ -873,6 +874,9 @@ function startMission(mission, skipLesson = false, letterMode = 'recognition') {
       const question = questions[index];
       Object.assign(question, { actOut: true, prompt: actOutPrompt(question.word) });
     }
+    addDirectorTurn(questions, readingPractice.recent[settings.reading]);
+  } else if (mission === 'hebrew' && settings.reading === 'captions') {
+    revisitCaption(questions, readingPractice.recent.captions || [], learner.items);
   }
   round = { id:crypto.randomUUID(), key, observed:new Set(), mission, questions, letterIds, letterLanguage: settings.letterLanguage, reading: settings.reading, clockLevel: settings.clockLevel, characterLevel: settings.characterLevel, characterMode: settings.characterMode, index: 0, resolved: false, attempted: new Set(), counted: new Set(), helped: new Set(questions.flatMap((q, i) => q.showModel ? [i] : [])), sticker: null, awarded: false };
   view = 'game'; checkpoint();
@@ -941,13 +945,27 @@ function inLittleStories() {
   return round?.mission === 'hebrew' && round.reading === LITTLE_STORIES.route.level;
 }
 
+function storyHintRound() { return inLittleStories() || current()?.direction === 'picture-sentence'; }
+function storyHintClip(field, original) {
+  if (current().direction !== 'picture-sentence') return original;
+  return ({color:'story-clue-look-color',count:'story-clue-look-count',action:'story-clue-look-action'})[field] || original;
+}
 function paintStoryClue() {
   const clue = storyClue(current().word, round.storyClue);
   if (!clue) return;
   document.querySelectorAll('#question-title .reading-token').forEach((token, index) => {
     token.classList.toggle('story-clue-token', index >= clue.start && index < clue.end);
   });
-  const { text, plain } = CLIPS[clue.clip];
+  if (current().direction === 'picture-sentence') {
+    const picture = document.querySelector('.caption-picture');
+    picture?.classList.add('inspect-scene');
+    for (const button of document.querySelectorAll('.caption-options [data-answer]')) {
+      const option = current().options.find(w => w.id === button.dataset.answer);
+      const range = storyClue(option, round.storyClue);
+      if (range) button.querySelector('.caption-text').innerHTML = wordText(option).split(' ').map((token,i) => i >= range.start && i < range.end ? '<u>'+token+'</u>' : token).join(' ');
+    }
+  }
+  const { text, plain } = CLIPS[storyHintClip(round.storyClue,clue.clip)];
   const feedback = document.querySelector('#feedback');
   feedback.textContent = settings.nikud ? text : plain;
   feedback.classList.add('story-clue-feedback');
@@ -955,10 +973,12 @@ function paintStoryClue() {
 }
 
 function guideStory(field) {
-  if (!inLittleStories()) return false;
+  if (!storyHintRound() || current().director) return false;
   const clue = storyClue(current().word, field);
   if (!clue) return false;
   round.storyClue = field;
+  const skill = relationSkill(current());
+  if (field === 'position' && skill) learner.record({item:skill,domain:'hebrew',eventId:`${round.id}:place:${round.index}`},'helped');
   round.helped.add(round.index);
   if (round.storyReview === undefined) {
     const review = storyReviewQuestion(round.questions, round.index, field);
@@ -970,35 +990,88 @@ function guideStory(field) {
   checkpoint();
   paintStoryClue();
   document.querySelector('.story-clue-token')?.scrollIntoView({ block: 'nearest' });
-  announcements.say(clue.clip);
+  announcements.say(storyHintClip(field,clue.clip));
+  return true;
+}
+
+function paintLetterClue(compare = false) {
+  const q = current(), names = q.type === 'character';
+  if (!names && q.type !== 'word-form') return false;
+  const label = word => names ? characterName(word, settings.nikud) : word.plain;
+  const target = label(names ? q.character : q.word);
+  const other = q.options.find(o => o.id === round.letterClue);
+  if (!other) return false;
+  const at = differingGlyph(target,label(other));
+  for (const option of q.options) {
+    const button = document.querySelector('[data-answer="'+option.id+'"]');
+    if (!button) continue;
+    const mark = option.id === other.id ? differingGlyph(label(other),target) : Math.min(at,wordGlyphs(label(option)).length-1);
+    if (!names) {
+      button.firstElementChild.outerHTML = wordFormOption(option,q.word.language,mark);
+    } else {
+      let name = button.querySelector('.character-answer-name');
+      if (!name) {
+        name = document.createElement('bdi'); name.className='character-answer-name'; name.dir='rtl';
+        button.append(name);
+      }
+      name.innerHTML = markedWord(label(option),mark);
+    }
+  }
+  const heading = document.querySelector('#question-title');
+  if (q.type === 'word-form' || q.direction === 'name-picture') {
+    const source = names ? target : q.word.language === 'english' ? target.toUpperCase() : wordText({pointed:q.word.pointed,he:target});
+    // Pointed Hebrew may omit a mater lectionis used in the plain spelling.
+    const glyph = wordGlyphs(target)[at].normalize('NFD').replace(/\p{M}/gu,'');
+    const glyphs = wordGlyphs(source);
+    const positions = glyphs.map((g,i) => g.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase() === glyph.toLowerCase() ? i : -1).filter(i=>i>=0);
+    const nearest = positions.sort((a,b)=>Math.abs(a-at)-Math.abs(b-at))[0];
+    heading.innerHTML = markedWord(source,nearest);
+  }
+  const feedback = document.querySelector('#feedback');
+  feedback.textContent = settings.nikud ? CLIPS['story-clue-letters'].text : CLIPS['story-clue-letters'].plain;
+  document.querySelector('.hint-button').innerHTML = uiIcon('hint')+' עוֹד רֶמֶז';
+  if (compare && names) feedback.textContent = characterName(q.character,settings.nikud);
+  if (compare && !names) {
+    const letter = wordGlyphs(q.word.plain)[at];
+    const dir = q.word.language === 'english' ? 'ltr' : 'rtl';
+    feedback.innerHTML = '<span class="letter-clue-model" dir="'+dir+'"><bdi>'+letter.toUpperCase()+'</bdi>'+wordFormOption({plain:letter},q.word.language)+'</span>';
+  }
+  return true;
+}
+function letterClue(other) {
+  if (!other) return false;
+  round.letterClue = other.id; delete round.letterModelShown; round.helped.add(round.index);
+  paintLetterClue(); checkpoint(); announcements.say('story-clue-letters');
   return true;
 }
 
 function hint() {
   if (round.resolved) return;
   const q = current();
-  if (inLittleStories()) {
+  if (q.director) { announcements.say(q.prompt); return; }
+  if (storyHintRound()) {
     if (round.storyClue) {
       announcements.say(`he-${q.word.id}`, { slow: true });
       return;
     }
     if (guideStory(firstStoryClue(q))) return;
   }
+  if (q.type === 'word-form' || q.type === 'character') {
+    if (!round.letterClue) {
+      const target = q.word?.plain || characterName(q.character,settings.nikud);
+      const alternate = q.options.filter(o=>o.id!==q.answer).sort((a,b)=>differingGlyph(target,b.plain || characterName(b,settings.nikud))-differingGlyph(target,a.plain || characterName(a,settings.nikud)))[0];
+      if (letterClue(alternate)) return;
+    } else {
+      round.letterModelShown = true;
+      paintLetterClue(true); checkpoint(); announcements.say(q.word?.clip || q.character.clip,{slow:true}); return;
+    }
+  }
   if (q.type === 'letter') q.visualHintShown = true;
   round.helped.add(round.index); checkpoint();
-  if (q.type === 'word-form') {
-    document.querySelector('#feedback').textContent = settings.nikud ? CLIPS[q.hint].text : CLIPS[q.hint].text.replace(/\p{M}/gu, '');
-    announcements.say(q.hint, { slow: true });
-    return;
-  }
   if (q.direction === 'picture-sentence') {
     document.querySelector('#feedback').textContent = settings.nikud ? CLIPS[q.hint].text : 'בואי נשמע מה רואים בתמונה.';
     announcements.say([q.hint, `he-${q.word.id}`], { slow: true });
     return;
-  }
-  if (q.type === 'character') {
-    document.querySelector('#feedback').textContent = 'נשמע את השם ביחד, ונמשיך לנסות ♡';
-    announcements.say([q.hint, q.character.clip]); return;
   }
   if (q.type === 'letter') {
     document.querySelector('#letter-recognition-model').hidden = false;
@@ -1034,7 +1107,8 @@ function answer(button) {
     round.helped.add(round.index);
     button.classList.add('try-again');
     button.disabled = true;
-    if (inLittleStories() && guideStory(pictureClue(q.word, q.options.find(option => option.id === button.dataset.answer)))) return;
+    if ((q.type === 'word-form' || q.type === 'character') && letterClue(q.options.find(o => o.id === button.dataset.answer))) return;
+    if (storyHintRound() && guideStory(pictureClue(q.word, q.options.find(option => option.id === button.dataset.answer)))) return;
     document.querySelector('#feedback').textContent = 'נסי שוב, אריאל. אני כאן איתך ♡';
     checkpoint(); announcements.say('try-again');
     return;
@@ -1045,6 +1119,10 @@ function answer(button) {
 function resolveAnswer(q, button = null) {
   const feedback = document.querySelector('#feedback');
   round.resolved = true;
+  const skill = relationSkill(q);
+  if (skill && !round.helped.has(round.index) && q.options.some(o=>o.id !== q.answer && pictureClue(q.word,o) === 'position')) {
+    learner.record({item:skill,domain:'hebrew',eventId:`${round.id}:place:${round.index}`},'independent');
+  }
   if (!round.observed.has(round.index)) { learner.record({...questionLearning(q),eventId:`${round.id}:${round.index}`},round.helped.has(round.index)?'helped':'independent'); round.observed.add(round.index); }
   checkpoint();
   button?.classList.add('correct');
@@ -1080,6 +1158,8 @@ function nextQuestion() {
   round.counted = new Set();
   delete round.actOutMoves;
   delete round.storyClue;
+  delete round.letterClue;
+  delete round.letterModelShown;
   checkpoint(); render(); focusTitle();
   document.querySelector('.game-board')?.classList.add('step-enter');
   const q = current();
@@ -1203,7 +1283,7 @@ function updateParentProgress() {
 
 function checkpoint(){
   if (view === 'game' && round) checkpointScoredRound(round, drafts, round.key, packRound);
-  if(view==='journey'&&journeyPlan)journeyDrafts[`${journeyPlan.mode}:${journeyPlan.level}`]=journeyPlan;
+  if(view==='journey'&&journeyPlan)journeyDrafts[journeyKey(journeyPlan)]=journeyPlan;
   picnicController?.flush();
   dailyController?.flush();
   save();
@@ -1281,8 +1361,15 @@ function restoreQuestionState(){
   for(const b of document.querySelectorAll('[data-action="tally"]')){
     if(round.counted.has(b.dataset.token)){b.classList.add('counted');b.setAttribute('aria-disabled','true');b.querySelector('.count-bubble').textContent=[...round.counted].indexOf(b.dataset.token)+1;}
   }
+  if (q.director) {
+    document.querySelector('.hint-button').hidden=true;
+    document.querySelector('.next-button').hidden=!round.resolved;
+    document.querySelector('#feedback').textContent = settings.nikud ? CLIPS[q.prompt].text : CLIPS[q.prompt].plain;
+    return;
+  }
   if (!round.resolved) {
-    if (inLittleStories() && round.storyClue) paintStoryClue();
+    if (storyHintRound() && round.storyClue) paintStoryClue();
+    if (round.letterClue) paintLetterClue(round.letterModelShown);
     return;
   }
   for(const b of document.querySelectorAll('.answer-button')){b.disabled=true;if(b.dataset.answer===q.answer)b.classList.add('correct');}
@@ -1332,6 +1419,7 @@ function renderNumberDictation() {
   app.innerHTML = `${header()}<main id="main" class="number-workshop"><div id="number-dictation-root"></div></main>${footer()}`;
   numberController = mountNumberDictation(document.querySelector('#number-dictation-root'), {
     getItems: () => learner.items, speak: clips => announcements.say(clips),
+    questionPicture,
     onPractice: number => learner.record({ item: numberDictationKey(number), domain: 'math' }, 'practice', 'dictation'),
   });
 }
@@ -1648,9 +1736,10 @@ function openLearningHub(subject) {
   view = 'learning-hub'; render(); focusTitle();
   announcements.say('choose-activity');
 }
-function journeyChoice(mode,level,label,description,icon,tag=''){
-  const saved=journeyDrafts[`${mode}:${level}`];
-  return `<button class="learning-path-card" data-action="journey-start" data-journey="${mode}" data-level="${level}"><span class="learning-path-art">${art(icon)}</span>${tag?`<small class="learning-path-tag">${tag}</small>`:''}<h3>${label}</h3><p>${description}</p>${saved ? `<strong>מַמְשִׁיכוֹת מִצַּעַד ${saved.index+1} ${uiIcon('arrow')}</strong>` : ''}</button>`;
+function journeyKey({mode,level,challenge}) { return `${mode}:${level}${challenge ? ':challenge' : ''}`; }
+function journeyChoice(mode,level,label,description,icon,tag='',challenge=false){
+  const saved=journeyDrafts[journeyKey({mode,level,challenge})];
+  return `<button class="learning-path-card" data-action="journey-start" data-journey="${mode}" data-level="${level}" ${challenge ? 'data-challenge="true"' : ''}><span class="learning-path-art">${art(icon)}</span>${tag?`<small class="learning-path-tag">${tag}</small>`:''}<h3>${label}</h3><p>${description}</p>${saved ? `<strong>מַמְשִׁיכוֹת מִצַּעַד ${saved.index+1} ${uiIcon('arrow')}</strong>` : ''}</button>`;
 }
 function renderLearningHub(){
   const group = (title, cards) => `<section class="learning-group"><h2 class="learning-group-title">${title}</h2><div class="learning-paths">${cards}</div></section>`;
@@ -1675,25 +1764,26 @@ function renderLearningHub(){
     const sounds = journeyChoice('sounds', 'sounds', 'מְגַלּוֹת צְלִילִים', 'אוֹת גְּדוֹלָה, אוֹת קְטַנָּה וְצָלִיל בִּתְחִלַּת מִלָּה.', 'bird')
       + journeyChoice('sounds', 'blend', 'מְחַבְּרוֹת צְלִילִים', 'קוֹרְאוֹת מִלִּים קְצָרוֹת מִצְּלִילִים מֻכָּרִים.', 'fish');
     const matching = Object.entries(MATCH_LEVELS).map(([level, path]) => journeyChoice('english', level, path.title, path.description, path.icon)).join('');
-    sections = group('מַתְחִילוֹת בְּהַקְשָׁבָה', listening) + group('מִלִּים וּתְמוּנוֹת', matching)
+    const harder = '<details class="english-challenge"><summary>אֶתְגָּר · מִלִּים וּמִשְׁפָּטִים</summary><div class="learning-paths">'+Object.entries(MATCH_LEVELS).map(([level,path]) => journeyChoice('english',level,path.title,path.description,path.icon,'',true)).join('')+'</div></details>';
+    sections = group('מַתְחִילוֹת בְּהַקְשָׁבָה', listening) + group('מִלִּים וּתְמוּנוֹת', matching) + harder
       + group('שְׁתֵּי מִלִּים בְּיַחַד', pairs) + group('צְלִילִים וּקְרִיאָה', sounds);
   }
   app.innerHTML = `${header()}<main id="main" class="learning-hub" data-hub="${hub}"><button class="text-button back-button" data-action="home">${uiIcon('home')} לְבֵית הַחֲבֵרִים</button><section class="learning-hub-heading"><h1 tabindex="-1">${hebrew ? 'עִבְרִית' : 'מִפְרַץ הָאַנְגְּלִית'}</h1>${pup(hebrew ? 'luli' : 'bobi')}</section>${sections}</main>${footer()}`;
 }
-function startJourney(mode,level){
+function startJourney(mode,level,challenge=false){
   if(!JOURNEYS[mode])return;checkpoint();narrator.stop();round=null;
-  const key=`${mode}:${level}`;journeyPlan=resumeJourney(journeyDrafts[key])||newJourney(mode,level,learner.items,{mathMax:settings.mathMax});view='journey';checkpoint();render();focusTitle();
+  const key=journeyKey({mode,level,challenge});journeyPlan=resumeJourney(journeyDrafts[key])||newJourney(mode,level,learner.items,{mathMax:settings.mathMax,challenge});view='journey';checkpoint();render();focusTitle();
   if(mode!=='stories'||adventurePhase(journeyPlan.index, journeyLength(journeyPlan))==='warmup')journeyController.replay(false, journeyPlan.index === 0);
 }
 function renderJourney(){
   app.innerHTML=`${header()}<main id="main" class="journey-page"><div id="journey-root"></div></main>${footer()}`;
   journeyController=mountJourney(document.querySelector('#journey-root'),{plan:journeyPlan,nikud:settings.nikud,speak:(keys,explicit=false)=>explicit?clockSpeak(keys):announcements.say(keys),
-    onSave:plan=>{journeyDrafts[`${plan.mode}:${plan.level}`]=plan;save();},
+    onSave:plan=>{journeyDrafts[journeyKey(plan)]=plan;save();},
     onObservation:(info,kind)=>learner.record({...info,eventId:`${journeyPlan.id}:${info.exposure?'seen:':''}${journeyPlan.index}`},kind),
     onHome:()=>{checkpoint();view='home';journeyPlan=null;render();focusTitle();},
     onComplete:plan=>{
       const result=awardRound(JOURNEYS[plan.mode].domain,plan.helped.length,null,plan.id,journeyLength(plan));
-      progress=result.progress;plan.sticker=result.sticker;delete journeyDrafts[`${plan.mode}:${plan.level}`];view='journey-complete';save();render();focusTitle();revealWin('.journey-complete-art');announcements.say(plan.sticker ? 'complete' : 'complete-all');
+      progress=result.progress;plan.sticker=result.sticker;delete journeyDrafts[journeyKey(plan)];view='journey-complete';save();render();focusTitle();revealWin('.journey-complete-art');announcements.say(plan.sticker ? 'complete' : 'complete-all');
     }
   });
 }
@@ -1744,7 +1834,17 @@ app.addEventListener('click', event => {
     case 'theater-studio': openTheaterStudio(); break;
     case 'garden': openReadingLevels(); break;
     case 'mission-direct': startMission(button.dataset.mission,true); break;
-    case 'journey-start': startJourney(button.dataset.journey,button.dataset.level); break;
+    case 'direct-story': {
+      const old = document.querySelector('.director-scene .scene-movable');
+      if (!round || !directStory(round.questions,round.index,button.dataset.word)) break;
+      if (!round.resolved) learner.record({...questionLearning(current()),eventId:`${round.id}:${round.index}`},'practice');
+      round.resolved = true;
+      narrator.stop(); checkpoint(); render();
+      if (motionEnabled()) animateDirectorMove(old,document.querySelector('.director-scene .scene-movable'));
+      document.querySelector('[data-word="'+button.dataset.word+'"]')?.focus({preventScroll:true});
+      break;
+    }
+    case 'journey-start': startJourney(button.dataset.journey,button.dataset.level,button.dataset.challenge === 'true'); break;
     case 'resume': resumeLatest(); break;
     case 'park': checkpoint();round=null;journeyPlan=null;view='park';render();focusTitle();break;
     case 'writing-step': if(Object.hasOwn(WRITING_STEPS,button.dataset.step)){writingPractice.mode=button.dataset.step;letterDemo.recorded=false;save();render();if(writingPractice.mode!=='trace')announcements.say(writingPractice.mode==='paper'?'journey-paper':writingPractice.mode==='copy'?'journey-copy-letters':'journey-memory-letters');}break;

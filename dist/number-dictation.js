@@ -32,10 +32,10 @@ export function numberDictationDraw(rng = Math.random, range = 'all', getItems =
   };
 }
 
-export function mountNumberDictation(root, { speak, getItems, onPractice }) {
+export function mountNumberDictation(root, { speak, getItems, onPractice, questionPicture }) {
   const events = new AbortController();
   let drawNumber = numberDictationDraw(Math.random, 'all', getItems);
-  let number = drawNumber(), revealed = false;
+  let number = drawNumber(), revealed = false, practiced = false;
 
   root.innerHTML = `<div class="number-round-top">
     <button type="button" class="text-button" data-action="number-menu">${uiIcon('arrow')} לַסַּדְנָה</button>
@@ -58,7 +58,10 @@ export function mountNumberDictation(root, { speak, getItems, onPractice }) {
         <span>הַמִּסְפָּר שֶׁשָּׁמַעְתְּ</span>
         <bdi dir="ltr"></bdi>
       </div>
+      <div class="dictation-clue" hidden></div>
       <div class="number-dictation-controls">
+        <button type="button" class="text-button" data-dictation="clue" aria-expanded="false">${uiIcon('hint')} רֶמֶז בִּקְבוּצוֹת</button>
+        <button type="button" class="secondary-button" data-dictation="retry" hidden>${uiIcon('again')} לְנַסּוֹת שׁוּב</button>
         <button type="button" class="text-button" data-dictation="clear" disabled>${uiIcon('again')} מוֹחֲקוֹת</button>
         <button type="button" class="primary-button" data-dictation="reveal" disabled>בּוֹדְקוֹת ${uiIcon('check')}</button>
         <button type="button" class="primary-button" data-dictation="next" hidden>מִסְפָּר חָדָשׁ ${uiIcon('arrow')}</button>
@@ -74,6 +77,9 @@ export function mountNumberDictation(root, { speak, getItems, onPractice }) {
   const reveal = root.querySelector('[data-dictation="reveal"]');
   const next = root.querySelector('[data-dictation="next"]');
   const answer = root.querySelector('.number-dictation-answer');
+  const retry = root.querySelector('[data-dictation="retry"]');
+  const clue = root.querySelector('[data-dictation="clue"]');
+  const diagram = root.querySelector('.dictation-clue');
   const answerNumber = answer.querySelector('bdi');
   const pad = mountInkPad(svg, { canDraw: () => !revealed, onChange: updateControls });
   const numberAudio = () => dictationNumberClips(number);
@@ -86,18 +92,37 @@ export function mountNumberDictation(root, { speak, getItems, onPractice }) {
     clear.hidden = revealed;
     reveal.hidden = revealed;
     next.hidden = !revealed;
+    retry.hidden = !revealed;
     answer.hidden = !revealed;
     svg.classList.toggle('is-locked', revealed);
   }
 
-  function newNumber() {
-    number = drawNumber();
+  function resetAttempt() {
+    diagram.hidden = true;
+    diagram.replaceChildren();
+    clue.setAttribute('aria-expanded', 'false');
     revealed = false;
     answerNumber.textContent = '';
     pad.clear();
     listen.focus();
     void replay();
   }
+
+  function newNumber() {
+    number = drawNumber();
+    practiced = false;
+    resetAttempt();
+  }
+  retry.addEventListener('click', resetAttempt, { signal: events.signal });
+  clue.addEventListener('click', () => {
+    diagram.hidden = !diagram.hidden;
+    clue.setAttribute('aria-expanded', String(!diagram.hidden));
+    if (diagram.hidden) return;
+    diagram.innerHTML = number < 10
+      ? questionPicture('count', { total:number, item:'star', layout:'frame' }, false, false)
+      : questionPicture('tens', { total:number, part:number % 10, item:'star' }, false, false);
+    void speak(number < 10 ? numberClip('count-hint') : numberClip('tens-hint'));
+  }, { signal: events.signal });
 
   range.addEventListener('change', () => {
     drawNumber = numberDictationDraw(Math.random, range.value, getItems);
@@ -114,7 +139,8 @@ export function mountNumberDictation(root, { speak, getItems, onPractice }) {
     answerNumber.textContent = number;
     updateControls();
     answer.focus();
-    onPractice(number);
+    if (!practiced) onPractice(number);
+    practiced = true;
     void speak([numberClip('dictation-compare'), ...numberAudio()]);
   }, { signal: events.signal });
   next.addEventListener('click', () => {

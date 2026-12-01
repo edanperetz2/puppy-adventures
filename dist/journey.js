@@ -145,8 +145,8 @@ export function newJourney(mode,level,items={},options={}) {
   // newly learned words also get a turn as the easy opening questions.
   const english = (mode === 'english' && cleanLevel === 'single' ? mix(warm, rng) : warm).concat(fresh);
   const pictureTargets = mode === 'english' && Object.hasOwn(MATCH_LEVELS, cleanLevel)
-    ? chooseEnglishPictureTargets(ENGLISH_PICTURES, cleanLevel, items, rng) : null;
-  const pictureRound = pictureTargets ? { pictureTargets, pictureChoices: englishPictureChoices(ENGLISH_PICTURES, pictureTargets, seeded(seed)) } : {};
+    ? chooseEnglishPictureTargets(ENGLISH_PICTURES, cleanLevel, items, rng, options.challenge) : null;
+  const pictureRound = pictureTargets ? { ...(options.challenge ? {challenge:true} : {}), pictureTargets, pictureChoices: englishPictureChoices(ENGLISH_PICTURES, pictureTargets, seeded(seed), options.challenge ? null : {items, level:cleanLevel}) } : {};
   return {id:globalThis.crypto.randomUUID(),revision:2,length:SESSION_LENGTH,shuffleAnswers:true,varietyFrom:0,...pictureRound,...(distinctReview ? { distinctReview } : {}),...(storyRoute !== undefined ? { storyRoute } : {}),introducing:Boolean(newWord),mode,level:cleanLevel,seed,words,soundIds,blendWords,pairColors,examples:mode==='objects'?objectExamples(cleanLevel,max,items,rng):[],english,max,index:0,state:{},helped:[],observed:[],at:Date.now()};
 }
 export function cleanJourney(raw) {
@@ -160,7 +160,7 @@ export function cleanJourney(raw) {
     if (length !== SESSION_LENGTH || !Array.isArray(raw.pictureTargets) || raw.pictureTargets.length !== length ||
         !raw.pictureTargets.every(id => ENGLISH_PICTURES.byId.has(id)) || new Set(raw.pictureTargets).size !== length) return null;
     if (!validEnglishPictureChoices(ENGLISH_PICTURES, raw.pictureTargets, raw.pictureChoices)) return null;
-    pictureRound = { pictureTargets: [...raw.pictureTargets], pictureChoices: restoreEnglishPictureChoices(ENGLISH_PICTURES, raw.pictureTargets, raw.pictureChoices, seeded(raw.seed)) };
+    pictureRound = { ...(raw.challenge === true ? {challenge:true} : {}), pictureTargets: [...raw.pictureTargets], pictureChoices: restoreEnglishPictureChoices(ENGLISH_PICTURES, raw.pictureTargets, raw.pictureChoices, seeded(raw.seed)) };
   }
   const routes = raw.mode === 'stories' && length === SESSION_LENGTH ? STORIES.find(story => story.id === raw.level).routes : undefined;
   const storyRoute = Number.isInteger(raw.storyRoute) && raw.storyRoute >= 0 && raw.storyRoute < routes?.length ? raw.storyRoute : undefined;

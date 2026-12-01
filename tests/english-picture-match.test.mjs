@@ -18,7 +18,8 @@ test('each English picture has an unambiguous label and a whole recording that s
   assert.equal(entries.length, bank.byId.size);
   assert.equal(new Set(entries.map(e => e.text)).size, entries.length);
   for (const entry of entries) {
-    assert.ok(hasArt(entry.noun), entry.id);
+    if (entry.swatch) assert.ok(englishMatchPicture(entry).includes(entry.swatch));
+    else assert.ok(hasArt(entry.noun), entry.id);
     assert.equal(CLIPS[entry.clip]?.lang, 'en-US', entry.id);
     assert.equal(CLIPS[entry.clip].text.toLowerCase(), entry.text.toLowerCase(), entry.id);
   }
@@ -54,11 +55,11 @@ test('the new English vocabulary and whole sentences use their reviewed Ava voic
   }
 });
 
-test('both directions progress in six distinct steps, save the target and choices, and vary on later rounds', () => {
+test('the optional challenge in both directions progresses in six distinct steps, save the target and choices, and vary on later rounds', () => {
   for (const level of Object.keys(MATCH_LEVELS)) {
     const items = {}, seen = new Set(), slots = new Set();
     for (let seed = 1; seed <= 60; seed++) {
-      const plan = newJourney('english', level, items, { rng: seeded(seed) });
+      const plan = newJourney('english', level, items, { rng: seeded(seed), challenge:true });
       const round = journeyQuestions(plan);
       assert.equal(round.length, 6);
       assert.equal(new Set(round.map(q => q.target.noun)).size, 6);

@@ -50,7 +50,10 @@ export function readingScene(id, baseArt) {
     return paintedReadingObject(object, color, body);
   };
   const place = (body, x, y, size, cls = '') => `<g transform="translate(${x} ${y}) scale(${size / 200})"><g class="${cls}">${body}</g></g>`;
-  const at = (object, x, y, size, color, cls) => place(raw(object, color), x, y, size, cls);
+  const at = (object, x, y, size, color, cls = '') => {
+    const role = object === spec.object ? 'scene-subject' : object === spec.anchor ? 'scene-landmark' : '';
+    return place(raw(object, color), x, y, size, [cls,role].filter(Boolean).join(' '));
+  };
   if (spec.kind === 'moment') return readingMomentArt(spec, at);
   const actor = (object, asleep) => {
     if (object === 'cat' || object === 'rabbit') {

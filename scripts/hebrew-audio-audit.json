@@ -26255,6 +26255,41 @@
       "phoneme_edit_ratio": 0,
       "seconds": 0.98,
       "encoder_frames": 500
+    },
+    "story-clue-direct": {
+      "sha256": "ba31457eb6f737de81447b395860c4ee897c9b4091fa3bb21a664b8dbc830f95",
+      "expected_ipa": "baχʁˈi ʔˈejfo lasˈim ʔet haχˈefets. ʔefʃˈaʁ leʃanˈot ʃˈuv.",
+      "detected_ipa": "baχʁˈi ʔejfˈo lasˈim ʔˈet haχˈefets. ʔefʃˈaʁ leʃanˈot ʃˈuv.",
+      "phoneme_edit_ratio": 0,
+      "seconds": 4.36
+    },
+    "story-clue-letters": {
+      "sha256": "7827ece4b55d6e77a7b299bbbb59748eae472f9ffef37cd190ad94b95b602daf",
+      "expected_ipa": "ʔˈejzo ʔˈot ʃonˈa?",
+      "detected_ipa": "ʔˈejzo ʔˈot ʃonˈa?",
+      "phoneme_edit_ratio": 0,
+      "seconds": 4.08
+    },
+    "story-clue-look-color": {
+      "sha256": "1b166c6fbacb9ff4cd4d7c6fc312c18a2e55cc287852ce63d5ddbf8b42df212a",
+      "expected_ipa": "ʔˈejze tsˈeva ʁoʔˈim batmunˈa?",
+      "detected_ipa": "ʔˈejze tsˈeva ʁoʔˈim batmunˈa?",
+      "phoneme_edit_ratio": 0,
+      "seconds": 4.12
+    },
+    "story-clue-look-count": {
+      "sha256": "aa50524a429deb18820dc3ee29ed6843d08b0d61d28b705e4e51ad04254e569f",
+      "expected_ipa": "kˈama jˈeʃ batmunˈa?",
+      "detected_ipa": "kˈama jˈeʃ batmunˈa?",
+      "phoneme_edit_ratio": 0,
+      "seconds": 4.05
+    },
+    "story-clue-look-action": {
+      "sha256": "088e90890a5ada25710b7a40bdb7dfb18ac1c2741a7fff48231fef71b7b81527",
+      "expected_ipa": "mˈa koʁˈe batmunˈa?",
+      "detected_ipa": "mˈa koʁˈe batmunˈa?",
+      "phoneme_edit_ratio": 0,
+      "seconds": 4
     }
   }
 }

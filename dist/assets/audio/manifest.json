@@ -59035,6 +59035,81 @@
       "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
       "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
       "sha256": "50cb67eea0085eaf94468896529720dedde66ba5d86a8b81242da9c9128ce4c9"
+    },
+    "story-clue-direct": {
+      "lang": "he-IL",
+      "speech": "baχʁˈi ʔˈejfo lasˈim ʔet haχˈefets. ʔefʃˈaʁ leʃanˈot ʃˈuv.",
+      "segments": [
+        "baχʁˈi ʔˈejfo lasˈim ʔet haχˈefets. ʔefʃˈaʁ leʃanˈot ʃˈuv."
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 0,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "ba31457eb6f737de81447b395860c4ee897c9b4091fa3bb21a664b8dbc830f95"
+    },
+    "story-clue-letters": {
+      "lang": "he-IL",
+      "speech": "ʔˈejzo ʔˈot ʃonˈa?",
+      "segments": [
+        "ʔˈejzo ʔˈot ʃonˈa?"
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 0,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "7827ece4b55d6e77a7b299bbbb59748eae472f9ffef37cd190ad94b95b602daf"
+    },
+    "story-clue-look-color": {
+      "lang": "he-IL",
+      "speech": "ʔˈejze tsˈeva ʁoʔˈim batmunˈa?",
+      "segments": [
+        "ʔˈejze tsˈeva ʁoʔˈim batmunˈa?"
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 0,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "1b166c6fbacb9ff4cd4d7c6fc312c18a2e55cc287852ce63d5ddbf8b42df212a"
+    },
+    "story-clue-look-count": {
+      "lang": "he-IL",
+      "speech": "kˈama jˈeʃ batmunˈa?",
+      "segments": [
+        "kˈama jˈeʃ batmunˈa?"
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 0,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "aa50524a429deb18820dc3ee29ed6843d08b0d61d28b705e4e51ad04254e569f"
+    },
+    "story-clue-look-action": {
+      "lang": "he-IL",
+      "speech": "mˈa koʁˈe batmunˈa?",
+      "segments": [
+        "mˈa koʁˈe batmunˈa?"
+      ],
+      "voice": "Ava reference",
+      "engine": "BlueTTS phonemes",
+      "rate": 0.95,
+      "steps": 16,
+      "take": 0,
+      "style_sha256": "a34580da7904b20abbcd4527ce30f840615df18ded6121856666dfd5f6fa4c3d",
+      "model_sha256": "48a6eed8ebfba831739d30b4f14399fd8ee7df89ef28a28e4fa041a647fcb6c7",
+      "sha256": "088e90890a5ada25710b7a40bdb7dfb18ac1c2741a7fff48231fef71b7b81527"
     }
   }
 }

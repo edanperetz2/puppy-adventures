@@ -26,3 +26,17 @@
   .reading-game .caption-picture .reading-scene { height: 140px; }
   .reading-game .caption-options .answer-button { min-height: 48px; padding-inline: 23px; }
 }
+.director-scene { margin: .3rem auto; width: min(16rem, 64vw); aspect-ratio: 1.35; border-radius: 1.8rem; background: linear-gradient(160deg,#fff9e7,#e6f5ef); }
+.director-scene > svg { width: 100%; height: 100%; }
+.director-options { display:flex; justify-content:center; gap:.55rem; flex-wrap:wrap; }
+.director-options button { min-height:48px; font-size:clamp(1rem,3.5vw,1.35rem); padding:.5rem .85rem; }
+.director-options [aria-pressed=true] { background:#275e57; color:white; border-color:#275e57; }
+.caption-picture.inspect-scene { outline:3px solid #488578; outline-offset:2px; background:#f4fbf7; }
+.inspect-scene .scene-subject, .inspect-scene .scene-landmark, .inspect-scene .scene-movable { filter:drop-shadow(0 1px 2px #397c6f); }
+.caption-options u, .letter-clue { text-decoration:underline solid #975715 .15em; text-underline-offset:.16em; }
+.letter-clue-line { stroke:#975715; stroke-width:7; }
+.letter-clue-model { display:inline-flex; gap:.6rem; align-items:center; font-size:2rem; }
+.letter-clue-model .word-handwriting { width:2.8rem; height:3rem; }
+.english-color-swatch { display:inline-block; width:clamp(3rem,10vw,5rem); aspect-ratio:1; border-radius:50%; border:3px solid #0002; }
+.english-challenge summary { cursor:pointer; padding:1rem; font-weight:700; }
+.dictation-clue { width:min(100%,25rem); margin:auto; }

@@ -38,6 +38,29 @@ export function storyClue(word, field) {
   return { start, end: end ?? start + 1, clip: `story-clue-${clips[field] || 'detail'}` };
 }
 
+export function relationSkill(q) {
+  const position = q.word?.scene?.position;
+  if (!position || q.director) return null;
+  return `story-place:${q.direction === 'picture-sentence' ? 'caption' : 'read'}:${position}`;
+}
+
+// Revisit one previously difficult position with a fresh picture on another day.
+export function revisitCaption(questions, recent, items, rng = Math.random, today = Date.now()) {
+  const due = Object.entries(items).filter(([id,item]) => id.startsWith('story-place:caption:') && item.helped > 0 &&
+    item.last && new Date(item.last).toDateString() !== new Date(today).toDateString() && (!item.success || item.success < item.last));
+  if (!due.length) return;
+  const [, , position] = shuffle(due,rng)[0][0].split(':');
+  const used = new Set([...recent,...questions.flatMap(q=>q.options.map(w=>w.id))]);
+  const pool = shuffle(stories.filter(w=>w.scene.position===position && !w.playOnly && !used.has(w.id)),rng);
+  for (const word of pool) {
+    const slot = questions.length-2, previous=questions[slot];
+    const options = reviewChoices(word,'position',previous.options.length,false,rng);
+    if (!options) continue;
+    questions[slot]={...previous,word,answer:word.id,options};
+    break;
+  }
+}
+
 const differences = (word, other) => fields.filter(field => word.scene[field] !== other.scene[field]);
 
 export function pictureClue(word, wrong) {
@@ -74,19 +97,19 @@ export function storyReviewQuestion(questions, index, field, rng = Math.random) 
   if (!storyClue(source, field)) return null;
   const unshown = questions
     .map((question, slot) => ({ question, slot }))
-    .filter(({ slot }) => slot > index)
+    .filter(({ question, slot }) => slot > index && !question.director && !question.followDirector && question.direction === questions[index].direction)
     .reverse()
     .sort((a, b) => Number(Boolean(a.question.actOut)) - Number(Boolean(b.question.actOut)));
   const acts = questions.filter(question => question.actOut).length;
   const slots = unshown.map(slot => ({ ...slot, actOut: Boolean(slot.question.actOut) }));
   // A missing detail can need a different interaction. Keep one or two
   // acted scenes in the round when switching a future question's format.
-  slots.push(...unshown.filter(({ question }) => question.actOut ? acts > 1 : acts < 2)
+  if (questions[index].direction !== 'picture-sentence') slots.push(...unshown.filter(({ question }) => question.actOut ? acts > 1 : acts < 2)
     .map(slot => ({ ...slot, actOut: !slot.question.actOut })));
   const existing = new Set(questions.map(q => q.word.id));
   const shownChoices = new Set(questions.slice(0, index + 1).flatMap(q => q.options.map(word => word.id)));
   const candidates = shuffle(stories.filter(word => !existing.has(word.id) && !shownChoices.has(word.id)
-    && storyClue(word, field)), rng);
+    && storyClue(word, field) && (questions[index].direction !== 'picture-sentence' || !word.playOnly)), rng);
 
   // Try the same detail in a new setting first. Some action and object clues
   // have very few exact examples, so a different example of that skill works too.
@@ -98,7 +121,7 @@ export function storyReviewQuestion(questions, index, field, rng = Math.random) 
     for (const word of matching) {
       const options = reviewChoices(word, field, question.options.length, actOut, rng);
       if (options) return { slot, question: { ...question, word, options, answer: word.id, actOut,
-        prompt: actOut ? actOutPrompt(word) : 'reading-phrase' } };
+        prompt: question.direction === 'picture-sentence' ? question.prompt : actOut ? actOutPrompt(word) : 'reading-phrase' } };
     }
   }
   return null;

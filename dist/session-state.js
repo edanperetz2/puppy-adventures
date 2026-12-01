@@ -5,6 +5,7 @@ import { CHARACTERS, CHARACTER_COLLECTIONS, CHARACTER_LEVELS, CHARACTER_MODES } 
 import { adventurePhase, isSessionLength, SESSION_LENGTH } from './adventure.js?v=2.2.2-six';
 import { actOutPrompt, canActOut, cleanActOutMoves } from './act-out.js?v=2.7.0-science';
 import { LITTLE_STORIES } from './activities.js';
+import { isDirectorStage } from './story-director.js';
 import { storyClue } from './story-practice.js';
 import { restoreWordFormQuestion } from './word-form-match.js';
 import { clearListeningOptions } from './english-listening-contrast.js';
@@ -43,7 +44,7 @@ export function unpackRound(raw) {
         if (!q.word) throw Error();
         pool = WORDS;
         q.answer = q.word.id;
-        if (raw.reading === 'captions' && raw.mission === 'hebrew') {
+        if ((raw.reading === 'captions' || d.followDirector && raw.reading === LITTLE_STORIES.route.level) && raw.mission === 'hebrew') {
           if (q.word.level !== 10 || q.word.playOnly || d.direction !== 'picture-sentence') throw Error();
           q.direction = d.direction;
           pool = WORDS.filter(word => word.family === q.word.family && !word.playOnly);
@@ -70,6 +71,11 @@ export function unpackRound(raw) {
       else if(['count','add'].includes(d.type)){if(![d.a,d.b,d.total].every(n=>Number.isInteger(n)&&n>=0&&n<=20)||d.a+d.b!==d.total||!['apple','flower','berry','ball','star','heart'].includes(d.item))throw Error();Object.assign(q,{a:d.a,b:d.b,total:d.total,item:d.item,answer:String(d.total)});pool=Array.from({length:21},(_,number)=>({id:String(number),number}));}
       else throw Error();
       q.options=d.options.map(id=>pool.find(o=>o.id===id));if(q.options.some(o=>!o)||new Set(d.options).size!==d.options.length||!d.options.includes(q.answer))throw Error();
+      if (raw.reading === LITTLE_STORIES.route.level && (d.director || d.followDirector)) {
+        if (q.type !== 'read' || q.actOut || !isDirectorStage(q.word,q.options)) throw Error();
+        q.director = d.director === true;
+        q.followDirector = !q.director;
+      }
       if (q.type === 'listen') {
         const cap = q.kind === 'number' ? [5, 10, 20].find(limit => q.options.every(o => o.number <= limit)) : null;
         q.options = clearListeningOptions(q.options, q.target, cap ? pool.slice(0, cap + 1) : pool);
@@ -79,8 +85,10 @@ export function unpackRound(raw) {
     const ints=value=>new Set((Array.isArray(value)?value:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<questions.length));
     const restored = {id:raw.id,key:typeof raw.key==='string'&&/^[a-z0-9:_-]{1,96}$/.test(raw.key)?raw.key:`${raw.mission}:default`,mission:raw.mission,questions,index:raw.index,resolved:raw.resolved===true,attempted:new Set((raw.attempted||[]).filter(id=>questions[raw.index].options.some(o=>o.id===id))),counted:new Set((raw.counted||[]).filter(n=>/^(\d{1,2})$/.test(String(n))&&Number(n)<40).map(String)),helped:ints(raw.helped),observed:ints(raw.observed),letterIds:Array.isArray(raw.letterIds)?raw.letterIds.filter(id=>LETTERS[raw.letterLanguage]?.some(l=>l.id===id)).slice(0,3):null,letterLanguage:raw.letterLanguage==='english'?'english':'hebrew',reading:Object.hasOwn(READING_LEVELS,raw.reading)?raw.reading:'short',clockLevel:Object.hasOwn(CLOCK_LEVELS,raw.clockLevel)?raw.clockLevel:'hours',characterLevel:Object.hasOwn(CHARACTER_LEVELS,raw.characterLevel)?raw.characterLevel:'friends',characterMode:Object.hasOwn(CHARACTER_MODES,raw.characterMode)?raw.characterMode:'mixed',sticker:null,awarded:false,at:Number.isSafeInteger(raw.at)?raw.at:0};
     const current = questions[restored.index];
+    if (!restored.resolved && restored.helped.has(restored.index) && ['word-form','character'].includes(current.type) && current.options.some(o=>o.id === raw.letterClue && o.id !== current.answer)) restored.letterClue = raw.letterClue;
+    if (restored.letterClue && raw.letterModelShown === true) restored.letterModelShown = true;
     if (current.actOut) restored.actOutMoves = cleanActOutMoves(current.word, restored.id, raw.actOutMoves, restored.resolved);
-    if (restored.mission === 'hebrew' && restored.reading === LITTLE_STORIES.route.level) {
+    if (restored.mission === 'hebrew' && [LITTLE_STORIES.route.level,'captions'].includes(restored.reading)) {
       if (!restored.resolved && restored.helped.has(restored.index) && storyClue(current.word, raw.storyClue)) {
         restored.storyClue = raw.storyClue;
       }

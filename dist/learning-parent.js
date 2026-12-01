@@ -13,6 +13,9 @@ export function itemLabel(id){
     const word = WORD_FORM_WORDS[parts[1]].find(entry => entry.id === last);
     return `התאמת מילים · ${word?.plain || last}`;
   }
+  if (parts[0] === 'caption') return 'מתמונה למשפט · '+(WORDS.find(w=>w.id===last)?.pointed || last);
+  if (id === 'story:direct:position') return 'סיפורים קטנים · בחירת מקום';
+  if (parts[0] === 'story-place') return 'מילות מקום · '+({under:'מתחת',on:'על',near:'ליד',in:'בתוך',above:'מעל'}[last] || last);
   if(['read','workshop'].includes(parts[0]))return `${parts[0]==='workshop'?'בניית מילה':'קריאה'} · ${WORDS.find(w=>w.id===parts[1])?.pointed||parts[1]}`;
   if(parts[0]==='character')return `שמות · ${CHARACTERS.find(c=>c.id===parts[1])?.he||parts[1]}`;
   if(parts[0]==='letter'){const letter=LETTERS[parts[1]]?.find(l=>l.id===parts[2]);return `אות ${letter?.familiar||parts[2]} · ${last==='recognition'?'זיהוי':parts.includes('main')?'כתיבת דפוס / גדולה':'כתיבה'}`;}
@@ -55,6 +58,6 @@ export function parentLearning(learner){
       ${animal?`<li>זיהתה את המילה <bdi lang="en" dir="ltr">${esc(animal.en.toLowerCase())}</bdi> במשימת הבריכה.</li>`:''}
       ${performed?'<li>סידרה פעולות בסדר הנכון בתיאטרון, בשתי סצנות ובימים שונים.</li>':''}</ul>`:''}
     ${review.length?`<h4>מה כדאי לפגוש שוב?</h4><ul>${review.map(([id,v])=>`<li>${esc(itemLabel(id))} <small>· ${v.helped>=v.independent?'חיזוק בעזרת דוגמה':'חזרה קצרה כדי לזכור'}</small></li>`).join('')}</ul>`:'<p>כמה משחקים קצרים יתחילו לבנות המלצות אישיות. אין צורך למהר.</p>'}
-    ${recently.length?`<details><summary>מה תרגלנו לאחרונה?</summary><ul>${recently.map(([id,v])=>`<li>${esc(itemLabel(id))} · ${v.independent} ללא רמז, ${v.helped} עם עזרה${v.practice?`, ${v.practice} תרגולי כתיבה`:''}</li>`).join('')}</ul></details>`:''}
+    ${recently.length?`<details><summary>מה תרגלנו לאחרונה?</summary><ul>${recently.map(([id,v])=>`<li>${esc(itemLabel(id))} · ${v.independent} ללא רמז, ${v.helped} עם עזרה${v.practice?`, ${v.practice} התנסויות`:''}</li>`).join('')}</ul></details>`:''}
     <p class="parent-note">כתיבה חופשית ועל נייר נרשמת כהתנסות בלבד; צורת הציור אינה נבדקת. אפשר להסתכל יחד על האות ולבחור צעד קטן נוסף. ההרפתקה האחרונה נשמרת להמשך באותו מכשיר.</p><button class="secondary-button" type="button" data-learning-refresh>בדיקת שמירה ועדכונים</button></section>`;
 }

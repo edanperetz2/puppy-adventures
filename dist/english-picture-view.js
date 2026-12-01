@@ -2,6 +2,7 @@ import { art, uiIcon } from './art.js';
 import { paintedReadingObject } from './reading-scenes.js?v=2.7.0-science';
 
 export function englishMatchPicture(entry) {
+  if (entry.swatch) return `<span class="english-color-swatch" style="background:${entry.swatch}" aria-hidden="true"></span>`;
   if (entry.scene) return art(entry.scene);
   if (entry.count) {
     const object = art(entry.noun);

@@ -41,7 +41,7 @@ function chooseReadingWords(pool, settings, count, rng) {
   if (!settings.learning || Object.keys(settings.learning).length === 0) return readingTargets(pool, recent, count, rng);
   const justPlayed = new Set(recent.slice(-SESSION_LENGTH));
   const fresh = pool.filter(word => !justPlayed.has(word.id));
-  return choosePractice(fresh.length >= count ? fresh : pool, settings.learning, word => `read:${word.id}`, count, Date.now(), rng);
+  return choosePractice(fresh.length >= count ? fresh : pool, settings.learning, word => `${settings.reading === 'captions' ? 'caption' : 'read'}:${word.id}`, count, Date.now(), rng);
 }
 
 const playableStoryIds = new Set(PLAYABLE_STORIES.map(word => word.id));

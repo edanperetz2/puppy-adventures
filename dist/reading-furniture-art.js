@@ -30,5 +30,5 @@ export function furnitureScene({ anchor, position, object }, objectArt) {
     under: [94, 177, 60, 48],
     near: [1, 177, 49, 57],
   }[position];
-  return frame + `<svg x="${x}" y="${bottom - height}" width="${width}" height="${height}" viewBox="${objectBounds[object]}" preserveAspectRatio="xMidYMax meet">${objectArt}</svg>`;
+  return `<g class="scene-landmark">${frame}</g><svg class="scene-movable" x="${x}" y="${bottom - height}" width="${width}" height="${height}" viewBox="${objectBounds[object]}" preserveAspectRatio="xMidYMax meet">${objectArt}</svg>`;
 }

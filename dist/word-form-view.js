@@ -13,7 +13,19 @@ const edges = {
 };
 const penLetters = new Map(LETTERS.hebrew.map(letter => [letter.familiar, letter.strokes]));
 
-function handwrittenWord(word) {
+export const wordGlyphs = text => text.normalize('NFC').match(/[^\p{M}]\p{M}*/gu) || [];
+
+export function differingGlyph(left, right) {
+  const letters = text => wordGlyphs(text).map(g => g.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase());
+  const a = letters(left), b = letters(right);
+  const first = a.findIndex((g,i) => g !== b[i]);
+  return first < 0 ? Math.max(0,a.length-1) : first;
+}
+export function markedWord(text,index) {
+  return wordGlyphs(text).map((g,i) => i === index ? '<u class="letter-clue">'+escapeHtml(g)+'</u>' : escapeHtml(g)).join('');
+}
+
+function handwrittenWord(word, mark = -1) {
   // The first logical letter starts at the right edge. Shift each group only
   // horizontally to retain the raised yod and the long final-letter strokes.
   const letters = [...word];
@@ -23,20 +35,21 @@ function handwrittenWord(word) {
   const width = letters.reduce((total, letter) => total + edges[letter][1] - edges[letter][0] + gap,
     leftMargin + rightMargin - gap);
   let cursor = width - rightMargin;
-  const ink = letters.map(letter => {
+  const ink = letters.map((letter,index) => {
     const [left, right] = edges[letter];
     const x = cursor - right;
     cursor = x + left - gap;
-    return `<g transform="translate(${x} 0)">${penLetters.get(letter).map(path => `<path d="${path}"/>`).join('')}</g>`;
+    const underline = index === mark ? `<path class="letter-clue-line" d="M${left} 227 H${right}"/>` : '';
+    return `<g transform="translate(${x} 0)">${underline}${penLetters.get(letter).map(path => `<path d="${path}"/>`).join('')}</g>`;
   }).join('');
   return `<svg class="word-handwriting" role="img" aria-label="${escapeHtml(word)}" lang="he" dir="rtl" viewBox="0 46 ${width} 190" xmlns="http://www.w3.org/2000/svg">
     <g stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none">${ink}</g>
   </svg>`;
 }
 
-export function wordFormOption(word, language) {
-  return language === 'hebrew' ? handwrittenWord(word.plain)
-    : `<bdi class="word-form-lowercase" lang="en" dir="ltr">${escapeHtml(word.plain.toLowerCase())}</bdi>`;
+export function wordFormOption(word, language, mark = -1) {
+  return language === 'hebrew' ? handwrittenWord(word.plain, mark)
+    : `<bdi class="word-form-lowercase" lang="en" dir="ltr">${markedWord(word.plain.toLowerCase(), mark)}</bdi>`;
 }
 
 export function wordFormMenuArt(language, nikud = true) {

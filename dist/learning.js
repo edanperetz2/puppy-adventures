@@ -77,6 +77,8 @@ export function englishPairsReady(items) {
 }
 export function questionLearning(q) {
   if(q.type==='word-form')return {item:`word-form:${q.word.language}:${q.word.id}`,domain:'letters'};
+  if(q.director)return {item:'story:direct:position',domain:'hebrew'};
+  if(q.direction==='picture-sentence')return {item:`caption:${q.word.id}`,domain:'hebrew'};
   if(q.type==='read')return {item:`read:${q.word.id}`,domain:'hebrew'};
   if(q.type==='listen')return {item:`english:single:${q.target.id}`,domain:'english'};
   if(q.type==='letter')return {item:`letter:${q.letter.language}:${q.letter.id}:recognition`,domain:'letters'};
