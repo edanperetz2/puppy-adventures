@@ -3,7 +3,6 @@ import { uiIcon } from './art.js';
 import { rewardSticker } from './playable-stickers.js';
 import { escapeHtml } from './profiles.js';
 import { hebrewText } from './hebrew-display.js';
-import { mountTouchControls, suppressFollowupClick } from './drag.js';
 
 export const playKey = kind => 'ariel-play-v1:' + kind;
 export function readPlay(storage, game) {
@@ -65,7 +64,23 @@ export function mountPlay(root,game,round,options) {
   const focusTitle=()=>{root.querySelector('h1')?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'});};
   const replay=()=>round.done?say('correct-1'):say(game.cue(context()));
   const shellButtons='[data-next-play],[data-repeat-play],[data-return-play],[data-again-play]';
-  mountTouchControls(root,shellButtons,b=>{suppressFollowupClick(root);b.click();},events.signal);
+  // A browser may omit the native click on the first tap after a drag. Commit a
+  // stationary tap at touchend, before WebKit can redirect focus to the old step.
+  let navigationTouch;
+  root.addEventListener('touchstart',event=>{
+    const button=event.target.closest(shellButtons);
+    navigationTouch=button && !button.disabled && event.touches.length===1
+      ? {button,start:event.touches[0]} : null;
+  },{passive:true,signal:events.signal});
+  root.addEventListener('touchcancel',()=>{navigationTouch=null;},{signal:events.signal});
+  root.addEventListener('touchend',event=>{
+    const touch=navigationTouch, end=event.changedTouches[0];
+    navigationTouch=null;
+    if(!touch || !end || !event.cancelable || event.touches.length || !root.contains(touch.button) ||
+      end.identifier!==touch.start.identifier || Math.hypot(end.clientX-touch.start.clientX,end.clientY-touch.start.clientY)>=12)return;
+    event.preventDefault();
+    touch.button.click();
+  },{passive:false,signal:events.signal});
   root.addEventListener('click',event=>{
     const b=event.target.closest('button');
     if(!b||b.disabled||!root.contains(b))return;
