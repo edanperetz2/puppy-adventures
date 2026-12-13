@@ -1,3 +1,5 @@
+import { mountLab } from './interactive-labs.js';
+import { newLab } from './lab-model.js';
 import { hebrewText } from './hebrew-display.js';
 import { art, uiIcon } from './art.js';
 import { trialRecording } from './trial-voice.js';
@@ -6,7 +8,7 @@ import { boatyardGames } from './trial-boatyard.js';
 import { numberGames } from './trial-numbers.js';
 import { theaterGames, mountTrialStudio } from './trial-theater.js';
 import { escapeHtml } from './profiles.js';
-import { mountDrag, mountTouchControls } from './drag.js';
+import { mountDrag, mountTouchControls, suppressFollowupClick } from './drag.js';
 
 export const TRIAL_AREAS = [
   { id:'science', title:'מַעְבֶּדֶת הַמַּדָּע', icon:'cup', games:scienceGames },
@@ -48,9 +50,9 @@ export function clearTrialSaves(storage) {
   for(const area of TRIAL_AREAS) for(const game of area.games) storage.removeItem(keyFor(area.id,game.id));
 }
 
-export function mountTrialPath(root, {storage,route,nikud,motion,sound,enableSound,say,stop,home}) {
+export function mountTrialPath(root, {storage,route,nikud,motion,sound,enableSound,say,stop,home,playInstrument=()=>{}}) {
   const text = value => escapeHtml(nikud ? value : strip(value));
-  let studio, draft, retry = '', lastLine = '', storageProblem = false;
+  let lab, studio, draft, retry = '', lastLine = '', storageProblem = false;
   let area, game, soundEffect, speechSequence=0;
   const read = (areaId,gameId) => {
     try { return JSON.parse(storage.getItem(keyFor(areaId,gameId))); } catch { return null; }
@@ -86,6 +88,18 @@ export function mountTrialPath(root, {storage,route,nikud,motion,sound,enableSou
       <span class="trial-art" aria-hidden="true">${areaId ? areaPicture(areaId) : art(icon)}</span><span><strong>${text(title)}</strong>${status?`<small>${text(status)}</small>`:''}</span>${uiIcon('arrow')}</button>
       ${listen('שמיעה · '+title,'data-trial-name="'+id+'"')}</div>`;
   }
+  function labButton() {
+    return `<button type="button" class="lab-open" data-lab-open><span aria-hidden="true">✦</span> ${text('מִשְׂחָק חָפְשִׁי')}</button>`;
+  }
+  function showLab() {
+    silenceEffect(); stop();
+    const answers = [...draft.answers, ...(draft.selected ? [draft.selected] : [])];
+    lab = mountLab(root, { game, answers, nikud, say, stop, playInstrument, exit() {
+      lab.destroy(); lab=null; stop(); draw(); scrollUp();
+      root.querySelector('[data-lab-open]')?.focus({preventScroll:true});
+    }});
+    scrollUp();
+  }
   function draw() {
     area=TRIAL_AREAS.find(item=>item.id===route.area);
     game=area?.games.find(item=>item.id===route.game);
@@ -106,8 +120,9 @@ export function mountTrialPath(root, {storage,route,nikud,motion,sound,enableSou
       studio=mountTrialStudio(root,{state:read(area.id,game.id)||{},save,say:speak,exit:()=>navigate(area.id),nikud,motion,sound,enableSound});
       return;
     }
+    const navigation = newLab(game.id) ? `<div class="lab-nav">${back(area.title)}${labButton()}</div>` : back(area.title);
     if(draft.finished) {
-      root.innerHTML=back(area.title)+`<section class="trial-finish">${art(game.icon)}${heading(TRIAL_CUES.finish)}
+      root.innerHTML=navigation+`<section class="trial-finish">${art(game.icon)}${heading(TRIAL_CUES.finish)}
       <button class="primary-button" data-trial-back>${text('לְעוֹד מִשְׂחָק')} ${uiIcon('arrow')}</button>
       <button class="secondary-button" data-trial-again>${uiIcon('again')} ${text('שׁוּב מֵהַהַתְחָלָה')}</button></section>`;
       lastLine=TRIAL_CUES.finish; return;
@@ -117,7 +132,7 @@ export function mountTrialPath(root, {storage,route,nikud,motion,sound,enableSou
     const scene=typeof step.scene==='function'?step.scene(draft.answers,selected,draft.seed):step.scene;
     const renderedScene = nikud ? scene : strip(scene);
     const feedback=selected ? result(step) : retry;
-    root.innerHTML=back(area.title)+`<div class="trial-counter">${text(game.title)} · ${index+1}/6<progress class="orbit-only" aria-label="צעדים שהושלמו" max="6" value="${index + (selected ? 1 : 0)}"></progress></div>${heading(step.prompt)}
+    root.innerHTML=navigation+`<div class="trial-counter">${text(game.title)} · ${index+1}/6<progress class="orbit-only" aria-label="צעדים שהושלמו" max="6" value="${index + (selected ? 1 : 0)}"></progress></div>${heading(step.prompt)}
       <section class="trial-stage">${renderedScene}</section>
       ${step.direct?'':`<div class="trial-options">${choices.map(c=>{
         const picture=c.art?.startsWith('<')?c.art:c.art?art(c.art):'';
@@ -164,7 +179,11 @@ export function mountTrialPath(root, {storage,route,nikud,motion,sound,enableSou
   const events=new AbortController();
   // Touch browsers can omit the first compatibility click following a drop.
   // Trigger the tapped control on release, and let keyboard/mouse clicks work normally.
-  const touchControls=mountTouchControls(root,'button:not([data-trial-drag])',button=>button.click(),events.signal);
+  const touchControls=mountTouchControls(root,'button:not([data-trial-drag]):not([data-lab-drag])',button=>{
+    // Returning from a scrolled scene can put a header link under the same finger.
+    if (lab || button.hasAttribute('data-lab-open')) suppressFollowupClick(root);
+    button.click();
+  },events.signal);
   root.addEventListener('click',event=>{
     if(touchControls.accepts(event))return;
     event.preventDefault();event.stopImmediatePropagation();
@@ -179,6 +198,7 @@ export function mountTrialPath(root, {storage,route,nikud,motion,sound,enableSou
   function click(event){
     const b=event.target.closest('button');
     if(!b||!root.contains(b)||b.disabled||!allowClick(event,b))return;
+    if (b.hasAttribute('data-lab-open')) { showLab(); return; }
     if(b.hasAttribute('data-trial-back')) { if(game)navigate(area.id);else if(area)navigate();else home();return; }
     if(b.dataset.trialName){
       silenceEffect(); enableSound();
@@ -197,12 +217,13 @@ export function mountTrialPath(root, {storage,route,nikud,motion,sound,enableSou
   root.addEventListener('click',click,{signal:events.signal});draw();
   return {
     replay() {
+      if(lab)return lab.replay();
       if(studio)return studio.replay();
       if(game && !draft.finished && !draft.selected)return speak(prompt().prompt);
       return speak(lastLine);
     },
-    pause(){silenceEffect();studio?.pause();},
-    destroy(){silenceEffect();cleanupStudio();events.abort();},
+    pause(){silenceEffect();lab?.pause();studio?.pause();},
+    destroy(){silenceEffect();lab?.destroy();cleanupStudio();events.abort();},
   };
 }
 

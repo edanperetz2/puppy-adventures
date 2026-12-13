@@ -266,21 +266,25 @@ function vessel({choice, selected, label, aria, cue, state, size, thaw, pouring,
 
 // Move each visible grain along a ray from the contact point to the rim.
 // A clean touch can ripple the surface while leaving the grains distributed.
-function dishSurface(sprinkled, scattered, touchX, animated) {
+function dishSurface(sprinkled, scattered, touchX, animated, touchY = 50) {
   const grains = [];
   if (sprinkled) for (let i = 0; i < 39; i++) {
     const angle = i * 2.39996 + 0.3;
     const radius = 42 * Math.sqrt((i + 0.4) / 39);
     const x = 50 + radius * Math.cos(angle), y = 50 + radius * Math.sin(angle);
-    const dx = x - touchX, dy = y - 50, length = Math.hypot(dx,dy) || 1;
-    const ux = dx / length, uy = dy / length;
-    const fromCenter = touchX - 50, rim = 40 + i % 6;
-    const ray = Math.sqrt(rim * rim - fromCenter * fromCenter * uy * uy) - fromCenter * ux;
-    const endX = scattered ? touchX + ray * ux : x, endY = scattered ? 50 + ray * uy : y;
+    const dx = x - touchX, dy = y - touchY, length = Math.hypot(dx,dy);
+    const ux = length ? dx / length : 1, uy = length ? dy / length : 0;
+    const offsetX = touchX - 50, offsetY = touchY - 50;
+    const rim = Math.max(radius + .5, 40 + i % 6);
+    const cross = offsetX * uy - offsetY * ux;
+    const ray = Math.sqrt(rim * rim - cross * cross) - (offsetX * ux + offsetY * uy);
+    const endX = scattered ? touchX + ray * ux : x, endY = scattered ? touchY + ray * uy : y;
     grains.push(`<i style="--gx:${x.toFixed(2)}%;--gy:${y.toFixed(2)}%;--ex:${endX.toFixed(2)}%;--ey:${endY.toFixed(2)}%;--r:${i * 31}deg;--s:${2.9 + i % 3}px"></i>`);
   }
-  return `<div class="tsc-dish" data-wave="${animated}" data-move="${animated && scattered}" style="--touch:${touchX}%"><div class="tsc-surface">${grains.join('')}${animated ? '<span class="tsc-ripple"></span>' : ''}</div></div>`;
+  return `<div class="tsc-dish" data-wave="${animated}" data-move="${animated && scattered}" style="--touch:${touchX}%;--touch-y:${touchY}%"><div class="tsc-surface">${grains.join('')}${animated ? '<span class="tsc-ripple"></span>' : ''}</div></div>`;
 }
+
+export { icon as scienceIcon, puppet, dishSurface, vessel };
 
 const actors = {
   duck: '<path d="M8 35q10 1 15-8-2-5 0-11 3-8 12-8 10 0 12 11l10 4-10 5q0 15-14 19C21 51 8 47 6 40Z"/>',

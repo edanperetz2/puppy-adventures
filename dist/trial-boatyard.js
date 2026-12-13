@@ -1,6 +1,6 @@
 import { waterTrial } from './boatyard.js';
 
-const hullName = { ball: 'כַּדּוּר', narrow: 'סִירָה צָרָה', wide: 'סִירָה רְחָבָה', roomy: 'סִירָה גְּדוֹלָה' };
+export const hullName = { ball: 'כַּדּוּר', narrow: 'סִירָה צָרָה', wide: 'סִירָה רְחָבָה', roomy: 'סִירָה גְּדוֹלָה' };
 const halfWidth = { narrow: 46, wide: 70, roomy: 92 };
 const cargo = count => Array(count).fill(5);
 const shore = '<path d="M0 79Q37 60 55 68T100 64Q145 38 187 62T268 61Q312 59 342 69T420 66Q457 53 502 64T560 65V105H0Z" fill="#b1c7b6"/><path d="M0 77Q64 61 111 77T217 72Q255 57 311 73T419 75Q486 57 560 70V101H0Z" fill="#87ad9c"/><path d="M0 86Q90 75 162 87T289 83T422 87Q492 75 560 80V113H0Z" fill="#6d9d95"/>';
@@ -17,10 +17,11 @@ function parcel(x, y, size = 20) {
 function clay(shape, count = 0, flooded = false) {
   if (shape === 'ball') return '<g><circle r="18" fill="#b95842" stroke="#8a4339" stroke-width="2.5"/><circle cx="-3" cy="-4" r="12" fill="#d77556"/><path d="M-11 -4q2 -8 9 -8" fill="none" stroke="#f3b191" stroke-linecap="round" stroke-width="3.2"/></g>';
   const w = halfWidth[shape];
-  const first = Math.min(count, 4);
+  const first = Math.min(count, count > 8 ? 5 : 4);
   const boxes = Array.from({ length: count }, (_, i) => {
     const upper = i >= first, inRow = upper ? count - first : first;
-    return parcel(((upper ? i - first : i) - (inRow - 1) / 2) * 17, upper ? -17 : -2);
+    const spacing = inRow > 4 && shape === 'narrow' ? 15 : 17;
+    return parcel(((upper ? i - first : i) - (inRow - 1) / 2) * spacing, upper ? -17 : -2, spacing === 15 ? 17 : 20);
   }).join('');
   return `<g>
     <path d="M${-w} -7Q0 14 ${w} -7Q${w - 8} 38 19 42Q0 45 -19 42Q${-w + 8} 38 ${-w} -7Z" fill="#bb6047" stroke="#874538" stroke-width="3"/>
@@ -40,7 +41,7 @@ function height(hull, count, wet) {
   return outcome.result === 'float' ? 123 - (1 - outcome.draft) * 65 : 150;
 }
 
-function waterWorld({ hull, count = 0, wet = true, motion = '', beforeCount, sent = false, onShore = false, hideHull = false }) {
+export function waterWorld({ hull, count = 0, wet = true, motion = '', beforeCount, sent = false, onShore = false, hideHull = false }) {
   const outcome = wet ? waterTrial(hull, cargo(count)).result : 'dry';
   const y = height(hull, count, wet);
   const x = sent ? 431 : 254;
@@ -66,7 +67,7 @@ function tank(options) {
   return `<div class="tw-boat-world">${waterWorld(options)}</div>`;
 }
 
-function boatArt(hull, count, wet) {
+export function boatArt(hull, count, wet) {
   // Close-up for choice cards. The lip and surface must be legible on phones.
   const liquid = wet ? '<path d="M1 37Q16 34 32 37T63 37T96 37T127 37V70H1Z" fill="#84d0d0"/>' : '';
   const outcome = wet && waterTrial(hull, cargo(count)).result;

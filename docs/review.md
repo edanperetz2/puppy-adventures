@@ -42,12 +42,27 @@ Timing compares three fresh visits per version on the same 390-pixel phone emula
 | 3 · Interactive stickers | Turn a tap on any earned sticker into a large, illustrated play space. Let Ariel move it, gather three objects, celebrate and play again. | 2.30.0 confirmed live in the app |
 | 4 · Game guide | Browse topics, find a game in Hebrew or English, hear a sample and start it directly. Show which games earn stickers. | 2.31.0 deployed from main |
 | 5 · Story and shadows | Carry a personal stamp through a story. Explore how a moving puppet changes the size of its shadow. | 2.32.0 deployed from main |
-| 6 · Personalized learning | Keep Continue first and offer Luli’s suggested practice, review and next steps in English, Hebrew and math. | 2.33.0 private preview |
-| 7 · Living stories | Carry earlier choices into the other ten stories. | 2.34.0 private preview |
-| 8 · Interactive laboratories | Expand hands-on experiments, boats and theatre. | Planned |
+| 6 · Personalized learning | Keep Continue first and offer Luli’s suggested practice, review and next steps in English, Hebrew and math. | Included in 2.34.0 on main |
+| 7 · Living stories | Carry earlier choices into the other ten stories. | 2.34.0 deployed from main |
+| 8 · Interactive laboratories | Add free play to five experiments, three boat activities and two puppet shows. Save scenery in the studio. | 2.35.0 private preview |
 | 9 · Ariel’s world | Add interactive park decorations, discoveries and sticker milestones. | Planned |
 | 10 · Parent dashboard | Visualize progress and make suggestions for practice easier to find. | Planned |
 | 11 · Performance and reliability | Review startup, offline behavior, narration and accessibility on devices. | Planned |
+
+### Reviewing interactive laboratories
+
+Use the isolated test album. Open **ניסיון**, select a guided science, boat or theatre activity, and answer one question. Choose **משחק חופשי**, try the controls, then choose **חזרה למשחק**. The result and **ממשיכות** button should still be there. Finish all six steps and try free play again from the finish screen. Check that all the original sticker IDs are unchanged.
+
+| Activity links | What to try |
+| --- | --- |
+| `#play/trial-floating` | Tap or drag five items into the tank. Three float and two sink. Tap an object in the tank to remove it. |
+| `#play/trial-liquids`, `#play/trial-pepper` | Stir with soap in one glass and then neither. Compare water and soap drops near the edge of the pepper dish. |
+| `#play/trial-melting`, `#play/trial-shadow` | Drag time back and forth. Compare the same puppet near the lamp and near the screen, then turn the lamp off. Try the end buttons without dragging. |
+| `#play/trial-boat-shape`, `#play/trial-boat-load`, `#play/trial-boat-delivery` | Launch the clay ball and reshape it. Flood a narrow boat with three packages, lift it and remove one. Deliver three, six and two packages with different boats. |
+| `#play/trial-visit`, `#play/trial-concert` | Pass the ball three times. Swap guests, arrange up to six sounds, undo one, play the score and stop midway. Check with sound off and motion reduced. |
+| `#play/trial-studio` | Save a garden show and a night show. Reload, open each and replay it. Older shows still use the theatre curtains. |
+
+Free play keeps its state in memory until exit. Guided rounds and the studio keep their existing per-browser keys. A saved show can include an optional garden or night background. The album, family sync and sticker rules are unchanged.
 
 ### Reviewing living stories
 
@@ -95,5 +110,5 @@ The game list in `dist/activity-catalog.js` uses stable IDs for public links, sh
 ## Recommended order for the next changes
 
 1. **Share the round lifecycle, then split by subject.** The main entry currently owns routing, rendering, settings, draft management and reward decisions. Scored games need one contract for starting, checkpointing, resuming and awarding exactly once. Clock lessons and open-ended play can keep their own completion rules. Keep the existing save keys and identifiers while moving one game at a time, beginning with a scored path. Test old rounds, reload, a second tab, and delayed sync before migrating the next path.
-2. **Review the child’s next step.** In the Phase 6 preview, check whether a child can resume, hear a suggestion and find another activity independently. Watch for suggestions that repeat too often. Continue offering optional English reading after listening. [What Works Clearinghouse guide to early math progression](https://ies.ed.gov/ncee/WWC/PracticeGuide/18)
+2. **Review the child’s next step.** On the home screen, check whether a child can resume, hear a suggestion and find another activity independently. Watch for suggestions that repeat too often. Continue offering optional English reading after listening. [What Works Clearinghouse guide to early math progression](https://ies.ed.gov/ncee/WWC/PracticeGuide/18)
 3. **Load each subject when chosen and sharpen its feedback.** Once catalog and save contracts are in place, split the larger story and reading banks behind their activity entry points. Measure first screen and first round separately. Use an animation to explain a change, such as a hand moving one tick or soap moving the pepper. Give movable objects large targets and a tap-select/tap-place option. [W3C guidance on alternatives to dragging](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements)

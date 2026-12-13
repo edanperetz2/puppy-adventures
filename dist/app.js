@@ -1091,6 +1091,7 @@ function render() {
   else if (view === 'trial') {
     app.innerHTML = header() + '<main id="main" class="trial-page" dir="rtl"></main>' + footer();
     trialController = mountTrialPath(app.querySelector('main'), {
+      playInstrument:id=>narrator.playInstrument(id),
       storage:gameStorage, route:trialRoute, nikud:settings.nikud, motion:motionEnabled(), sound:()=>settings.sound, enableSound,
       say:key=>key ? announcements.say(key) : Promise.resolve(false), stop:()=>narrator.stop(), home:()=>leaveTo('home'),
     });

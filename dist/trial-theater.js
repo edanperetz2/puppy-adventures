@@ -89,9 +89,20 @@ function stageItem(css, html, control) {
   return `<span class="tt-piece ${css}" aria-hidden="true">${html}</span>`;
 }
 
-function stageShell(type, decor, body, description) {
+const sets = {
+  theater: ['תֵּאַטְרוֹן','door'],
+  garden: ['גִּנָּה','sun'],
+  night: ['לַיְלָה','moon'],
+};
+function scenery(set) {
+  if (set === 'garden') return `<span class="tt-land tt-meadow" aria-hidden="true">${art('sun')}${art('tree')}${art('butterfly')}${art('sunflower')}</span>`;
+  if (set === 'night') return `<span class="tt-land tt-night" aria-hidden="true">${art('moon')}${art('star')}${art('star')}${art('star')}</span>`;
+  return '<img class="tt-backdrop" aria-hidden="true" alt="" src="./assets/theater-stage.webp" width="1120" height="630">';
+}
+
+function stageShell(type, decor, body, description, set) {
   return `<div class="tt-stage tt-set-${type} ${decor}" role="group" aria-label="${description}">
-    <img class="tt-backdrop" aria-hidden="true" alt="" src="./assets/theater-stage.webp" width="1120" height="630">
+    ${scenery(set)}
     <span class="tt-floor" aria-hidden="true"></span>${body}</div>`;
 }
 
@@ -150,6 +161,7 @@ const newShow = () => ({ id: null, actor: '', script: [] });
 function cleanShow(raw) {
   if (!Object.hasOwn(cast, raw?.actor)) return newShow();
   return { id: showId(raw.id) ? raw.id : null, actor: raw.actor,
+    ...(['garden','night'].includes(raw.set) ? { set:raw.set } : {}),
     script: Array.isArray(raw.script) ? raw.script.filter(key => typeof key === 'string' && Object.hasOwn(actions, key)).slice(0, 3) : [] };
 }
 
@@ -193,16 +205,19 @@ export function mountTrialStudio(root, { state, save, say, exit, nikud = true, m
   function shelf() {
     if (!memory.shows.length || showing || reorder) return '';
     return `<details class="tt-shelf"><summary>${title('הַהַצָּגוֹת שֶׁשָּׁמַרְתִּי')} <b>${memory.shows.length}</b></summary><div>${memory.shows.map((show, i) =>
-      button('load', cast[show.actor], show.id, { picture: pup(show.actor) + `<i>${show.script.map(id => mark(id)).join('')}</i>`, extra: `aria-label="הצגה ${memory.shows.length - i}, ${title(cast[show.actor])}, ${show.script.map(id => title(actions[id].label)).join(', ')}"` })).join('')}</div></details>`;
+      button('load', cast[show.actor] + ' · ' + sets[show.set || 'theater'][0], show.id, { picture: pup(show.actor) + `<i>${show.script.map(id => mark(id)).join('')}</i>`, extra: `aria-label="הצגה ${memory.shows.length - i}, ${title(cast[show.actor])}, ${title(sets[show.set || 'theater'][0])}, ${show.script.map(id => title(actions[id].label)).join(', ')}"` })).join('')}</div></details>`;
   }
   function draw(focusAction, focusValue) {
-    const { actor, script } = draft();
+    const { actor, script, set = 'theater' } = draft();
+    const setPicker = !actor || showing || reorder ? '' :
+      `<div class="tt-sets" role="group" aria-label="תפאורה">${Object.entries(sets).map(([key,[label,icon]]) =>
+        button('set', label, key, { picture:art(icon), pressed:key === set })).join('')}</div>`;
     const pose = script[frame] || '', active = Boolean(actor), room = 3 - script.length;
     const header = !active ? studioWords.pick : showing ? actions[pose]?.spoken : reorder ? (firstSlot === -1 ? studioWords.swap : studioWords.other)
       : !script.length ? studioWords.add : room ? studioWords.again : studioWords.ready;
     speech = header || studioWords.ready;
     const stage = active ? stageShell('studio', '', stageItem(`tt-solo tt-pose-${pose}`, pup(actor) +
-      (pose ? `<i class="tt-bubble">${mark(pose)}</i>` : '')), pose ? title(actions[pose].spoken) : title(cast[actor])) : '';
+      (pose ? `<i class="tt-bubble">${mark(pose)}</i>` : '')), pose ? title(actions[pose].spoken) : title(cast[actor]), set) : '';
     const chooseActor = Object.entries(cast).map(([id, name]) => button('actor', name, id, { picture: pup(id) })).join('');
     const palette = (!active || !room || showing || reorder) ? '' : `<div class="tt-palette">${(script.length ? Object.keys(actions) : ['jump', 'dance']).map(id =>
       button('add', actions[id].label, id, { picture: actionPicture(id, actor) })).join('')}</div>`;
@@ -221,7 +236,7 @@ export function mountTrialStudio(root, { state, save, say, exit, nikud = true, m
         ${active && !showing && script.length ? button('new', 'הַצָּגָה חֲדָשָׁה', undefined, { picture: uiIcon('plus') }) : ''}</header>
       <div class="tt-heading"><h1 id="tt-title" tabindex="-1">${title(speech)}</h1>
         ${button('listen', 'שׁוּב', undefined, { style: 'tt-speaker', picture: uiIcon('sound'), extra: 'aria-label="שמיעת ההוראה"' })}</div>
-      ${active ? stage + (script.length ? strip() : '') : `<div class="tt-cast">${chooseActor}</div>`}
+      ${active ? stage + setPicker + (script.length ? strip() : '') : `<div class="tt-cast">${chooseActor}</div>`}
       ${palette}${editBar}${playback}<p class="tt-status" role="status">${title(status)}</p>${shelf()}
     </section>`;
     if (focusAction) root.querySelector(`[data-tt="${focusAction}"]${focusValue === undefined ? '' : `[data-value="${focusValue}"]`}`)?.focus({ preventScroll: true });
@@ -267,6 +282,12 @@ export function mountTrialStudio(root, { state, save, say, exit, nikud = true, m
       edit(); status = studioWords.swapped; draw('play'); void tell(status); return;
     }
     if (showing) return;
+    if (action === 'set' && current.actor && Object.hasOwn(sets,value)) {
+      if (value === 'theater') delete current.set;
+      else current.set = value;
+      status = store() === false ? studioWords.unsaved : '';
+      draw('set',value); return;
+    }
     if (action === 'actor' && Object.hasOwn(cast, value)) {
       current.actor = value; edit(); draw(); void tell(speech); return;
     }
