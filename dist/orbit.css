@@ -1,0 +1,582 @@
+/* Orbit is device-local. Classic uses the original sheets and just adds a palette switch. */
+html[data-theme=classic] .orbit-only { display:none }
+html[data-theme=orbit] .classic-only { display:none }
+.footer:has(.theme-link) { align-items:center; flex-wrap:wrap }
+.theme-link { display:flex; align-items:center; justify-content:center; min-height:44px; gap:7px; background:none; color:var(--green-dark); font-size:14px; font-weight:600 }
+.theme-link .ui-icon { width:19px; height:19px }
+@media(max-width:640px) {
+  .footer .theme-link { order:1; width:100% }
+}
+.theme-button {
+  display:grid; place-items:center; width:44px; height:44px; flex:none; padding:0;
+  background:#fffdf5; color:#345252; border-radius:50%; border:1px solid #d9d9cc;
+}
+@media(min-width:421px) and (max-width:630px) {
+  .topbar:has(.theme-button) { gap:4px; padding-inline:8px }
+  .topbar .theme-button { width:38px; height:40px }
+  .topbar:has(.theme-button) .top-actions { gap:3px }
+  .topbar:has(.theme-button) .nav-button span { display:none }
+}
+@media(max-width:420px) {
+  .topbar:has(.theme-button) { position:relative }
+  .topbar .theme-button { position:absolute; left:16px; top:8px }
+}
+
+:root[data-theme=orbit] {
+  --ink:#25244e; --muted:#606180; --paper:#f6f6ff; --line:#e1e1f3;
+  --green:#6442d7; --green-dark:#4d2bba; --violet:#7049e8; --purple:#9063ef;
+  --wash-purple:#eee9ff; --lavender:#d8cefa;
+  --lift:0 5px 16px #3625750a, 0 2px 4px #36257508;
+  --float:0 12px 32px #43378614, 0 2px 6px #402b7210;
+  --paper-shadow:var(--lift); --shadow:var(--lift);
+  background:var(--paper); color:var(--ink); accent-color:var(--violet);
+}
+[data-theme=orbit] body {
+  background:radial-gradient(ellipse at 0 22%,#edeaff,transparent 42%),
+    radial-gradient(ellipse at 99% 36%,#e6efff,transparent 42%),linear-gradient(#faf9ff,#f6f6ff);
+  min-height:100vh;
+}
+[data-theme=orbit] :is(button,a,input,select,summary):focus-visible {
+  outline:3px solid #3b46c9; outline-offset:3px;
+}
+[data-theme=orbit] .footer { color:var(--muted); border-color:var(--line); font-size:13px }
+.orbit-bar,.orbit-bar nav,.orbit-tools,.orbit-brand,.orbit-bar nav button {
+  display:flex; align-items:center;
+}
+.orbit-bar {
+  width:min(1160px,94%); min-height:92px; padding:12px 0; margin:auto;
+  justify-content:space-between; gap:12px;
+}
+.orbit-brand {
+  gap:12px; padding:0; background:none; line-height:1.04; font-size:20px;
+  letter-spacing:-.04em; color:#25244e; text-align:start;
+}
+.orbit-brand b { font-weight:800 }
+.orbit-brand span {
+  width:50px; height:50px; background:linear-gradient(135deg,#a878ff,#6844e8 68%);
+  color:white; border-radius:18px; display:grid; place-items:center;
+  box-shadow:inset 0 2px 2px #ffffff70, inset 0 -3px 1px #4820bd6b, 0 5px 12px #693ce833;
+  transform:rotate(9deg);
+}
+.orbit-brand .art { width:75%; transform:rotate(-16deg) }
+.orbit-bar nav { gap:4px }
+.orbit-bar nav button,.orbit-bar .parent-button {
+  gap:8px; border:0; padding:0 15px; min-height:44px; border-radius:24px;
+  white-space:nowrap; background:transparent; color:#474767; font-weight:600; font-size:16px;
+}
+.orbit-bar nav button[aria-current] { color:#5a32cf; background:#eae4ff }
+.orbit-bar nav button[aria-current] .ui-icon { fill:#d1c2ff }
+.orbit-bar .ui-icon { width:22px; height:22px }
+.orbit-bar .nav-count { background:#774be7; color:white }
+.orbit-tools { gap:9px }
+.orbit-bar .parent-button,.orbit-bar .sound-toggle,.orbit-bar .theme-button {
+  color:#44416b; background:#ffffffec; border:1px solid #e3e1f4; box-shadow:var(--lift);
+  height:44px; min-height:44px;
+}
+.orbit-bar .parent-button { font-size:14px; gap:5px; padding:0 12px }
+.orbit-bar .sound-toggle { width:44px }
+.orbit-bar .sound-toggle .ui-icon { color:#5942b8 }
+.orbit-bar .sound-toggle[aria-pressed=false] { background:#ebe9f6 }
+.orbit-tools .companion-stickers {
+  --sticker-size:44px; position:static; width:auto; margin:0; padding-inline-end:12px;
+  border-inline-end:1px solid #ddd9ed; gap:2px;
+}
+.orbit-tools .companion-sticker { border-radius:50%; background:#fff1c3; box-shadow:inset 0 0 0 2px white,var(--lift) }
+.orbit-tools [data-companion=stitch] { background:#d6edff }
+@media(max-width:1090px){
+  .orbit-bar nav button { font-size:15px; padding-inline:10px; gap:5px }
+  .orbit-bar .parent-button span { display:none }
+  .orbit-bar .parent-button { width:44px; padding:0 }
+  .orbit-tools { gap:6px }
+  .orbit-brand { font-size:17px; gap:9px }
+}
+@media(max-width:920px){
+  .orbit-bar { flex-wrap:wrap; gap:10px; min-height:auto; padding:12px 0 16px }
+  .orbit-bar nav { order:1; flex:1 0 100%; justify-content:space-evenly; border-radius:22px; padding:4px; background:#fffc; box-shadow:var(--lift) }
+  .orbit-bar nav button { justify-content:center; flex:1; min-height:42px }
+  .orbit-brand span { width:43px; height:43px; border-radius:15px }
+}
+@media(max-width:540px) {
+  .orbit-bar { padding-block:9px 12px; gap:8px 2px }
+  .orbit-tools .companion-stickers { padding:0; border:0; gap:0; --sticker-size:40px }
+  .orbit-tools { gap:4px }
+  .orbit-bar :is(.parent-button,.sound-toggle,.theme-button) { width:40px; height:40px; min-height:40px }
+  .orbit-bar nav { gap:1px; padding:3px; border-radius:18px }
+  .orbit-bar nav button { padding:4px 3px; font-size:12px; flex-direction:column; gap:2px; line-height:1.25; border-radius:15px; position:relative }
+  .orbit-bar nav .ui-icon { width:19px; height:19px }
+  .orbit-brand { font-size:15px; gap:6px }
+  .orbit-brand span { width:38px; height:38px; border-radius:13px }
+  .orbit-bar .nav-count { position:absolute; top:-5px; right:1px; min-width:19px; height:18px; padding:0 3px; border-radius:9px; font-size:10px }
+}
+@media(max-width:380px) {
+  .orbit-brand { font-size:13px; gap:5px }
+  .orbit-brand span { width:34px; height:34px }
+}
+@media(max-width:350px) { .orbit-brand b { display:none } }
+
+/* Storybook cover. The image and the live Hebrew text overlap only in the sky. */
+[data-theme=orbit] .home-page { width:min(1160px,94%); margin:auto; padding:0 }
+[data-theme=orbit] .home-page .hero {
+  position:relative; isolation:isolate; display:flex; margin:4px 0 0; padding:0;
+  background:radial-gradient(ellipse at 98% 106%,#5935b4,transparent 62%),#201767;
+  border:0; border-radius:34px; box-shadow:0 14px 32px -10px #35228344;
+}
+[data-theme=orbit] .home-page .hero-world {
+  position:absolute; inset:0 auto 0 0; width:62%; height:100%; min-height:0; background:none;
+}
+.orbit-scene { width:100%; height:100%; object-fit:cover; object-position:48% 46%; mask-image:linear-gradient(90deg,black 77%,transparent 100%) }
+[data-theme=orbit] .hero::before {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background: url('./assets/orbit-stars.svg') top right/470px auto repeat; opacity:.78;
+}
+[data-theme=orbit] .home-page .hero-copy {
+  width:46%; min-height:clamp(325px,30vw,378px); position:relative; z-index:1;
+  padding:clamp(24px,3vw,40px) clamp(28px,4.3vw,58px) clamp(24px,3vw,40px) 14px;
+  display:flex; align-items:flex-start; gap:0; background:none;
+}
+[data-theme=orbit] .home-page :is(.home-adventure,.home-adventure-copy) { display:contents }
+[data-theme=orbit] .hero .home-adventure-label {
+  order:-1; display:inline-flex; gap:8px; align-items:center; width:fit-content;
+  color:#fff; font-weight:600; line-height:1.5; font-size:15px; padding:4px 13px;
+  border:1px solid #ffffff38; border-radius:24px; background:#ffffff18; margin:0 0 9px;
+}
+[data-theme=orbit] .hero .home-adventure-label svg { width:19px; height:19px; color:#ffdc68 }
+[data-theme=orbit] .home-page .hero-greeting h1 { font-size:clamp(46px,5vw,66px); color:white; line-height:1.12; letter-spacing:-.045em }
+[data-theme=orbit] .hero-greeting h1 bdi { color:#ffdf73 }
+[data-theme=orbit] #home-adventure-title { font-size:clamp(23px,2.1vw,30px); margin:13px 0 0; color:white; letter-spacing:0; line-height:1.4 }
+[data-theme=orbit] .home-page #home-adventure-detail { font-size:clamp(16px,1.4vw,19px); line-height:1.6; color:#f2edff; margin:3px 0 22px; text-wrap:pretty }
+[data-theme=orbit] .home-page .hero-start {
+  min-height:55px; border-radius:19px; font-size:20px;
+  padding:12px 25px; font-weight:800; gap:12px; color:#332358;
+  background:linear-gradient(#ffe987,#ffcf47); box-shadow:inset 0 2px 2px #fff5b2,0 4px 0 #de9228,0 9px 20px #160d5560;
+}
+[data-theme=orbit] .hero-start > .ui-icon { display:none }
+[data-theme=orbit] .hero-start .orbit-icon { width:20px; height:20px }
+[data-theme=orbit] .home-page .welcome-listen {
+  inset:auto auto 18px 20px; background:#211860bd; color:white; border:1px solid #ffffff63;
+  backdrop-filter:blur(14px); box-shadow:0 3px 10px #20124620; font-size:14px;
+}
+[data-theme=orbit] .hero button:focus-visible { outline-color:white; outline-offset:4px }
+
+/* Activity gallery. Keep the original art and subject labels available in Classic. */
+[data-theme=orbit] .home-page .missions { padding:30px 0 26px }
+[data-theme=orbit] .missions .section-heading { align-items:center; margin-bottom:16px }
+[data-theme=orbit] .missions h2 { display:flex; align-items:center; gap:10px; color:var(--ink); font-size:clamp(26px,2.6vw,35px) }
+[data-theme=orbit] .missions h2 svg { color:var(--violet); width:30px; height:30px }
+.layout-picker { display:flex; border-radius:16px; padding:4px; background:#e9e7f7; gap:3px }
+.layout-picker button { display:grid; place-items:center; width:42px; height:36px; border-radius:12px; background:transparent; color:#6d6a91 }
+.layout-picker [aria-pressed=true] { color:#6841e0; background:white; box-shadow:0 2px 5px #28266719 }
+.layout-picker svg { width:21px; height:21px }
+[data-theme=orbit] .home-page .mission-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(12px,1.4vw,20px) }
+[data-theme=orbit] .missions .mission-card {
+  --toy:0 0; --tone:#e7dcff; --edge:#d3bfff; --accent:#6637c0;
+  align-items:center; justify-content:center; text-align:center; border:1px solid var(--edge);
+  border-radius:26px; padding:16px 8px 19px; color:var(--ink);
+  background:radial-gradient(ellipse at 55% 7%,#ffffffad,transparent 59%),linear-gradient(165deg,var(--tone),var(--tone) 48%,#ffffff68),var(--tone);
+  box-shadow:inset 0 2px 0 #fff9,0 4px 0 var(--edge),0 9px 16px #4836930a;
+}
+[data-theme=orbit] .missions [data-mission=characters] { --toy:50% 0; --tone:#ffdfeb; --edge:#ffc5d9; --accent:#aa345d }
+[data-theme=orbit] .missions [data-mission=letters] { --toy:100% 0; --tone:#ffe9bd; --edge:#f9d08d; --accent:#985013 }
+[data-theme=orbit] .missions [data-mission=english] { --toy:0 100%; --tone:#d9edff; --edge:#b4d9ff; --accent:#225fb8 }
+[data-theme=orbit] .missions [data-mission=math] { --toy:50% 100%; --tone:#cff5ea; --edge:#9fe5d4; --accent:#076753 }
+[data-theme=orbit] .missions .mission-card .mission-art {
+  background: url('./assets/orbit-toys.webp') var(--toy) / 300% 200% no-repeat;
+  width:min(69%,134px); aspect-ratio:1; height:auto; margin:0; flex:none;
+  overflow:visible; filter:drop-shadow(0 6px 4px #45207322);
+}
+[data-theme=orbit] .missions .mission-art > *,[data-theme=orbit] .mission-body .subject-tag { display:none }
+[data-theme=orbit] .missions .mission-body { position:static; flex:none; padding:6px 0 0; min-width:0; text-align:inherit; color:inherit }
+[data-theme=orbit] .missions .mission-body h3 { font-size:clamp(18px,1.75vw,24px); color:var(--ink); letter-spacing:-.035em }
+[data-theme=orbit] .missions .mission-body p { padding:0; font-size:clamp(13px,1.15vw,16px); color:#494861; margin-top:4px }
+[data-theme=orbit] .missions .mission-go {
+  position:absolute; display:grid; place-items:center; inset:13px auto auto 13px; width:30px; height:30px;
+  background:#fffc; color:var(--accent); border-radius:50%; padding:0; margin:0;
+}
+[data-theme=orbit] .mission-go .ui-icon { width:18px; height:18px }
+[data-theme=orbit] .mission-done { background:#19765b; color:white; box-shadow:0 0 0 2px white }
+[data-theme=orbit][data-layout=list] .missions .mission-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+[data-theme=orbit][data-layout=list] .missions .mission-card {
+  flex-direction:row; justify-content:flex-start; min-height:0; gap:16px; padding:10px 14px 10px 54px; text-align:start;
+}
+[data-theme=orbit][data-layout=list] .missions .mission-art { width:78px }
+[data-theme=orbit][data-layout=list] .missions .mission-go { top:calc(50% - 15px) }
+
+[data-theme=orbit] .home-shortcuts { margin:5px 0 22px; gap:18px }
+[data-theme=orbit] .home-companions { gap:18px }
+[data-theme=orbit] .home-shortcuts :is(.companion-entry,.daily-home),
+[data-theme=orbit] .home-page :is(.chapter-entry,.home-feature-card,.trial-entry button) {
+  border-radius:24px; border:1px solid var(--line); background:#fff; color:var(--ink); box-shadow:var(--lift);
+}
+[data-theme=orbit] .home-shortcuts .companion-entry { font-size:clamp(16px,1.42vw,20px); font-weight:600; padding:7px 12px; gap:10px }
+[data-theme=orbit] .companion-entry img { width:clamp(66px,7vw,88px); height:auto }
+[data-theme=orbit] .home-shortcuts .daily-home { background:linear-gradient(125deg,#fff,#fff6df); border-color:#f0e2c4 }
+[data-theme=orbit] .daily-home .daily-home-art { background:#ffe6a1 }
+[data-theme=orbit] .daily-home h2 { color:var(--ink); line-height:1.4 }
+[data-theme=orbit] .daily-home p { color:#60526e }
+[data-theme=orbit] .home-page .chapter-entry { background:linear-gradient(120deg,#cfeaff,#f5f2ff); overflow:hidden }
+[data-theme=orbit] .home-page :is(.chapter-entry,.home-feature-card) :is(h2,h3) { color:var(--ink) }
+[data-theme=orbit] .home-page :is(.chapter-entry,.home-feature-card) p { color:var(--muted) }
+[data-theme=orbit] .home-page .park-feature { background:linear-gradient(115deg,#fff,#dbfaf1) }
+[data-theme=orbit] .home-page .album-feature { background:linear-gradient(115deg,#fff,#f0e5ff) }
+[data-theme=orbit] .home-page .trial-entry { width:100%; max-width:none; margin:0 0 30px }
+[data-theme=orbit] .trial-entry-art { width:65px; height:65px; background:url('./assets/orbit-toys.webp') 100% 100%/300% 200% }
+[data-theme=orbit] .trial-entry-art svg { display:none }
+
+@media (max-width:960px) {
+  [data-theme=orbit] .missions .mission-grid { gap:10px }
+  [data-theme=orbit] .missions .mission-card { padding:14px 5px }
+  [data-theme=orbit] .missions .mission-body h3 { font-size:17px }
+  [data-theme=orbit] .missions .mission-body p { font-size:13px }
+  [data-theme=orbit] .missions .mission-go { width:24px; height:24px; inset:7px auto auto 7px }
+  [data-theme=orbit] .missions .mission-go svg { width:15px }
+  [data-theme=orbit] .home-page .hero-copy { width:48%; padding-inline-start:25px }
+  [data-theme=orbit] .orbit-scene { object-position:44% center }
+}
+@media (max-width:800px) {
+  [data-theme=orbit] .home-page .mission-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px }
+  [data-theme=orbit] .missions .mission-card .mission-art { width:100px }
+  [data-theme=orbit] .home-page .hero-copy { min-height:285px; padding-block:18px }
+  [data-theme=orbit] .home-page .hero-greeting h1 { font-size:40px }
+  [data-theme=orbit] .home-page #home-adventure-title { margin-top:6px; font-size:21px }
+  [data-theme=orbit] .home-page #home-adventure-detail { line-height:1.4; margin-bottom:12px }
+  [data-theme=orbit] .home-page .hero-start { min-height:46px; padding:9px 16px; font-size:17px }
+  [data-theme=orbit] .home-page .welcome-listen { inset:auto auto 9px 12px; font-size:12px; padding-inline:9px }
+  [data-theme=orbit] .home-shortcuts { grid-template-columns:1fr; gap:13px }
+  [data-theme=orbit] .home-shortcuts .companion-entry { grid-template-columns:auto 1fr; text-align:start; padding:7px; gap:6px }
+  [data-theme=orbit][data-layout=list] .missions .mission-card { padding-inline:10px 39px; gap:9px }
+  [data-theme=orbit][data-layout=list] .missions .mission-art { width:60px }
+}
+@media(min-width:651px) and (max-width:800px) {
+  [data-theme=orbit][data-layout=grid] .missions .mission-grid { grid-template-columns:repeat(6,minmax(0,1fr)) }
+  [data-theme=orbit][data-layout=grid] .missions .mission-card { grid-column:span 2 }
+  [data-theme=orbit][data-layout=grid] .missions .mission-card:nth-last-child(-n+2) { grid-column:span 3 }
+}
+@media(max-width:650px) {
+  [data-theme=orbit] .home-page .hero { display:flex; flex-direction:column-reverse; align-items:stretch; margin:0; border-radius:26px }
+  [data-theme=orbit] .home-page .hero-world { position:relative; width:100%; height:clamp(168px,50vw,284px); flex:none }
+  [data-theme=orbit] .orbit-scene { object-position:50% 32%; mask-image:linear-gradient(black 78%,transparent) }
+  [data-theme=orbit] .home-page .hero-copy { width:100%; text-align:center; min-height:0; padding:0 15px 23px; align-items:center }
+  [data-theme=orbit] .hero .home-adventure-label { display:none }
+  [data-theme=orbit] .home-page .welcome-listen { inset:10px auto auto 10px; width:42px; height:42px; min-height:42px; padding:0; font-size:0; gap:0 }
+  [data-theme=orbit] .home-page .hero-greeting h1 { margin:0; font-size:36px }
+  [data-theme=orbit] .home-page .home-adventure { text-align:center }
+  [data-theme=orbit] .home-page #home-adventure-title { margin-top:5px; font-size:21px }
+  [data-theme=orbit] .home-page #home-adventure-detail { font-size:15px; margin:2px 0 13px }
+  [data-theme=orbit] .home-page .hero-start { font-size:18px; padding-inline:23px }
+  [data-theme=orbit] .home-page .missions { padding-block:20px }
+  [data-theme=orbit] .missions .section-heading { margin-bottom:12px }
+  [data-theme=orbit] .missions .section-heading h2 { font-size:24px; gap:5px }
+  [data-theme=orbit] .missions h2 svg { width:23px }
+  [data-theme=orbit] .home-page .mission-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 12px }
+  [data-theme=orbit] .missions .mission-card { border-radius:21px; padding:10px 6px 13px }
+  [data-theme=orbit] .missions .mission-card .mission-art { width:min(60%,106px) }
+  [data-theme=orbit] .missions .mission-body h3 { font-size:clamp(17px,4.7vw,21px) }
+  [data-theme=orbit] .missions .mission-body p { margin-top:2px }
+  [data-theme=orbit] .missions .mission-card:last-child:nth-child(odd) { grid-column:1/-1; gap:16px; flex-direction:row; text-align:start }
+  [data-theme=orbit] .missions .mission-card:last-child:nth-child(odd) .mission-art { width:76px }
+  [data-theme=orbit][data-layout=list] .missions .mission-grid { grid-template-columns:1fr }
+  [data-theme=orbit][data-layout=list] .missions .mission-card .mission-art { width:65px }
+  [data-theme=orbit] .home-shortcuts .home-companions { gap:10px }
+  [data-theme=orbit] .home-shortcuts .companion-entry { display:flex; flex-direction:column; text-align:center; font-size:15px; justify-content:center }
+  [data-theme=orbit] .home-shortcuts .daily-home { padding:9px; gap:7px }
+  [data-theme=orbit] .home-shortcuts .daily-home .primary-button { padding-inline:10px; font-size:14px }
+}
+
+/* Consistent controls, including dynamically mounted activities and dialogs. */
+[data-theme=orbit] :is(main,dialog) .primary-button:not(.hero-start) {
+  background:linear-gradient(150deg,#8053ef,#5935ce);
+  color:white; border:0; border-radius:16px; min-height:46px; font-weight:600;
+  box-shadow:inset 0 2px 2px #ffffff38,0 3px 0 #4926af,0 6px 15px #5735c522;
+}
+[data-theme=orbit] :is(main,dialog) .secondary-button,
+[data-theme=orbit] .game-guide :is(.guide-tools button,.guide-bottom button) {
+  background:white; color:#5636bb; border:1px solid var(--lavender); min-height:44px;
+  border-radius:15px; box-shadow:0 2px 0 #e1dafa; font-weight:600;
+}
+[data-theme=orbit] :is(main,dialog) :is(.primary-button,.secondary-button):disabled {
+  background:#e9e8f4; color:#656286; border-color:var(--line); opacity:.8; box-shadow:none;
+}
+[data-theme=orbit] :is(main,dialog) button.text-button:not(.welcome-listen,.reset-button) {
+  color:#553bad; font-weight:600; font-size:clamp(14px,1.25vw,16px);
+}
+[data-theme=orbit] :is(main,dialog) button.circle-button,
+[data-theme=orbit] .match-option .match-sound {
+  color:#633ace; background:white; border:1px solid var(--lavender); box-shadow:0 2px 0 #ddd6f5;
+}
+[data-theme=orbit] main :is(.back-button,[data-action=home].text-button,.journey-top button,.play-nav button) {
+  min-height:42px; padding:6px 13px; border-radius:15px; background:#ffffffcd;
+  border:1px solid var(--line); box-shadow:var(--lift);
+}
+[data-theme=orbit] main :is(.section-kicker,.eyebrow) { color:#6b52a6; font-weight:600 }
+[data-theme=orbit] main :is(.learning-group-title,.character-section-title h2,.character-mode-section h2,.character-collection-section h2,.park-heading h1,.chapter-page h1,.picnic-map-title h1,.trial-heading h1,.play-heading h1) {
+  color:var(--ink); letter-spacing:-.02em;
+}
+[data-theme=orbit] main .learning-group-title::after { background:#dcdaf2 }
+[data-theme=orbit] .learning-hub,[data-theme=orbit] .journey-page,[data-theme=orbit] .park-page { padding-top:8px }
+[data-theme=orbit] .english-challenge { margin-block:14px 28px }
+
+/* The gallery art repeats on each subject's cover. */
+[data-theme=orbit] .learning-hub-heading,
+[data-theme=orbit] .reading-levels-heading,
+[data-theme=orbit] .letter-path-heading,
+[data-theme=orbit] .number-workshop-heading {
+  --wash:#e6dcff; --toy:0 0;
+  background:url('./assets/orbit-stars.svg') left center/420px auto,linear-gradient(105deg,var(--wash),#ffffffda);
+  border:1px solid #fff; box-shadow:var(--lift); min-height:clamp(128px,15vw,170px);
+  border-radius:26px; padding-inline-end:24%; margin-block:14px 24px;
+}
+[data-theme=orbit] .learning-hub[data-hub=english] .learning-hub-heading { --wash:#bde2ff; --toy:0 100% }
+[data-theme=orbit] .letter-path-heading { --wash:#ffdf9c; --toy:100% 0 }
+[data-theme=orbit] .number-workshop-heading { --wash:#a6efd9; --toy:50% 100% }
+[data-theme=orbit] :is(.learning-hub-heading,.reading-levels-heading,.letter-path-heading,.number-workshop-heading)::before {
+  left:5%; min-width:0; width:min(17%,145px); height:auto; aspect-ratio:1; mask-image:none;
+  background: url('./assets/orbit-toys.webp') var(--toy)/300% 200% no-repeat;
+  filter:drop-shadow(0 8px 5px #58499c20);
+}
+[data-theme=orbit] :is(.learning-hub-heading,.reading-levels-heading,.letter-path-heading,.number-workshop-heading) h1 {
+  color:var(--ink); line-height:1.4; max-width:none; margin:0; letter-spacing:-.02em;
+}
+[data-theme=orbit] .learning-hub-heading > .pup { display:none }
+[data-theme=orbit] .letter-path-heading :is(p,.section-kicker),[data-theme=orbit] .reading-levels-heading > div { max-width:none }
+[data-theme=orbit] :is(.reading-levels-heading,.letter-path-heading,.park-heading) p { color:#555575 }
+[data-theme=orbit] .learning-paths { gap:16px }
+@media(min-width:961px) {
+  [data-theme=orbit] .learning-paths:has(> :nth-child(4)) { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  [data-theme=orbit] .learning-paths:has(> :nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(min-width:481px) and (max-width:960px) {
+  [data-theme=orbit] .learning-paths { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+[data-theme=orbit] main :is(.learning-path-card,.letter-path-card,.number-path,.reading-stage,.character-level-card,.picnic-mission,.chapter-choice,.trial-card) {
+  background:white; border:1px solid var(--line); border-radius:22px; box-shadow:var(--lift); color:var(--ink);
+}
+[data-theme=orbit] .learning-paths .learning-path-card { padding:18px; position:relative; align-content:start }
+[data-theme=orbit] .learning-path-card :is(h3,p),[data-theme=orbit] .letter-path-card :is(h2,p,small) { color:inherit }
+[data-theme=orbit] main :is(.learning-path-card,.letter-path-card,.reading-stage,.character-level-card) p,
+[data-theme=orbit] .picnic-mission .picnic-mission-detail { color:var(--muted); line-height:1.6 }
+[data-theme=orbit] .learning-path-card .learning-path-art,[data-theme=orbit] main :is(.reading-stage-art,.picnic-mission-art) {
+  background:#eee9ff; box-shadow:none; border-radius:21px; border:0;
+}
+[data-theme=orbit] .learning-path-card:nth-child(4n+2) .learning-path-art { background:#e1f6ff }
+[data-theme=orbit] .learning-path-card:nth-child(4n+3) .learning-path-art { background:#ffe8d3 }
+[data-theme=orbit] .learning-path-card:nth-child(4n) .learning-path-art { background:#def9ed }
+[data-theme=orbit] .learning-path-card[data-journey=workshop] .learning-path-art {
+  background: url('./assets/orbit-toys.webp') 100% 0/300% 200% no-repeat;
+}
+[data-theme=orbit] [data-journey=workshop] .learning-path-art svg { display:none }
+[data-theme=orbit] .learning-path-card strong,[data-theme=orbit] main :is(.reading-stage-go,.letter-path-go,.picnic-mission-go,.chapter-choice-go) { color:var(--green) }
+[data-theme=orbit] main :is(.reading-continue,.play-entry,.letter-recognition-start,.character-start,.english-challenge,.character-roster,.letter-word-picker) {
+  border:1px solid var(--lavender); background:#f0edff; color:#483591; border-radius:19px;
+}
+[data-theme=orbit] .play-entry .ui-icon:last-child { width:22px }
+[data-theme=orbit] .reading-path a { background:white; color:var(--green); box-shadow:var(--lift) }
+[data-theme=orbit] .reading-path a[aria-current] { background:var(--green); color:white }
+[data-theme=orbit] main :is(.reading-stage.last-chosen,.character-level-card[aria-pressed=true]) {
+  outline:2px solid var(--violet); outline-offset:-2px; box-shadow:0 6px 20px #6043ce22;
+}
+[data-theme=orbit] main .reading-stage .reading-stage-number { color:#5535ae; background:#eae6ff }
+[data-theme=orbit] .reading-stage .reading-stage-samples { background:#f6f4ff; color:var(--ink) }
+[data-theme=orbit] .character-menu-page .character-welcome { background:linear-gradient(120deg,#ffdde9,#fff); border:1px solid #f7d0e6; box-shadow:var(--lift) }
+[data-theme=orbit] .character-welcome h1,[data-theme=orbit] .letter-path-card h2 { color:var(--ink) }
+[data-theme=orbit] main :is(.character-collection-tabs,.character-mode-tabs,.letter-language-tabs,.writing-steps,.park-tray) button {
+  background:white; color:var(--ink); border:1px solid var(--line); box-shadow:var(--lift);
+}
+[data-theme=orbit] main :is(.character-collection-tabs,.character-mode-tabs,.letter-language-tabs,.writing-steps,.park-tray) button[aria-pressed=true] {
+  background:var(--wash-purple); color:#4829a3; border-color:var(--violet);
+  box-shadow:inset 0 0 0 1px var(--violet),0 3px 0 #d9cafa;
+}
+[data-theme=orbit] main .letter-language-tabs { background:#e9e7f8; border-color:var(--line) }
+[data-theme=orbit] main .letter-path-picture { border-radius:20px; background:#f1ebff }
+[data-theme=orbit] main .writing-path .letter-path-picture { background:#e3f9f0 }
+[data-theme=orbit] main .word-form-path .letter-path-picture { background:#fff0d2 }
+[data-theme=orbit] .number-paths .number-path:nth-child(3n+1) { background:linear-gradient(135deg,#fff,#e1f7ff) }
+[data-theme=orbit] .number-paths .number-path:nth-child(3n+2) { background:linear-gradient(135deg,#fff,#f2eaff) }
+[data-theme=orbit] .number-paths .number-path:nth-child(3n) { background:linear-gradient(135deg,#fff,#fff1db) }
+[data-theme=orbit] .number-paths .number-path-write .ui-icon { color:var(--green) }
+[data-theme=orbit] .number-paths .number-path-fruit { grid-column:auto; grid-auto-flow:row; min-height:124px }
+[data-theme=orbit] .number-paths .number-path-fruit > svg { width:clamp(50px,12vw,78px) }
+[data-theme=orbit] .number-paths .number-path img { border-radius:18px }
+[data-theme=orbit] main .chapter-choice-copy { background:white }
+[data-theme=orbit] main :is(.chapter-choice-title,.picnic-mission-title) { color:var(--ink) }
+[data-theme=orbit] main .chapter-choice-detail { color:var(--muted) }
+[data-theme=orbit] main .picnic-map-hero { border-color:var(--line); box-shadow:var(--float); background:white }
+[data-theme=orbit] main .picnic-map-title { background:#fff; color:var(--ink) }
+[data-theme=orbit] .park-heading { padding-inline:12px }
+[data-theme=orbit] .park-page .puppy-park { border:4px solid white; border-radius:26px; box-shadow:var(--float) }
+[data-theme=orbit] .park-page .park-tray { scrollbar-color:#ab9dea #ebe7ff; padding-block:8px 13px }
+@media(max-width:600px) {
+  [data-theme=orbit] :is(.learning-hub-heading,.reading-levels-heading,.letter-path-heading,.number-workshop-heading) {
+    padding:16px 15px 16px 29%; gap:6px; min-height:106px; border-radius:20px; margin-block:12px 18px;
+  }
+  [data-theme=orbit] :is(.learning-hub-heading,.reading-levels-heading,.letter-path-heading,.number-workshop-heading)::before { width:24%; left:3% }
+  [data-theme=orbit] .learning-paths .learning-path-card { padding:14px 12px }
+  [data-theme=orbit] .learning-paths .learning-path-card h3 { margin:0 }
+  [data-theme=orbit] .learning-paths .learning-path-card p { font-size:15px }
+}
+
+/* Match illustrations by the story id, even when the featured story moves. */
+[data-journey=stories][data-level=grandma-letter] { --scene-tile:0 0 }
+[data-journey=stories][data-level=garden-concert] { --scene-tile:33.333% 0 }
+[data-journey=stories][data-level=treasure-map] { --scene-tile:66.667% 0 }
+[data-journey=stories][data-level=picnic] { --scene-tile:100% 0 }
+[data-journey=stories][data-level=lost-ball] { --scene-tile:0 50% }
+[data-journey=stories][data-level=garden] { --scene-tile:33.333% 50% }
+[data-journey=stories][data-level=shared-book] { --scene-tile:66.667% 50% }
+[data-journey=stories][data-level=toy-workshop] { --scene-tile:100% 50% }
+[data-journey=stories][data-level=fruit-stand] { --scene-tile:0 100% }
+[data-journey=stories][data-level=after-rain] { --scene-tile:33.333% 100% }
+[data-journey=stories][data-level=little-party] { --scene-tile:66.667% 100% }
+[data-theme=orbit] .learning-path-card[data-journey=stories] .learning-path-art {
+  background:url('./assets/orbit-stories.webp') var(--scene-tile,66.667% 50%) / 400% 300% no-repeat;
+  clip-path:inset(1% 0 3%); border-radius:0;
+}
+[data-theme=orbit] [data-journey=stories] .learning-path-art svg { display:none }
+[data-theme=orbit] .learning-path-card[data-journey=stories] { background:linear-gradient(155deg,white 55%,#f6f3ff) }
+
+/* Lesson boards. Keep drawing coordinates, answer colors, and teaching models intact. */
+[data-theme=orbit] main {
+  --page-ink:var(--ink); --page-accent:#5934c9; --page-wash:#efeaff; --page-edge:#d6cafa;
+  --paper-stroke:#dfdff1; --paper-depth:var(--float);
+  --tile-depth:0 4px 0 #e1dff4,0 7px 14px #3425880c;
+}
+[data-theme=orbit] main:is(.number-workshop,.picnic-play) { --page-accent:#135d71; --page-wash:#e1f8fa; --page-edge:#b2dfe6 }
+[data-theme=orbit] main:is(.reading-game,.character-game) { --page-accent:#a43d6b; --page-wash:#fff0f6; --page-edge:#f7cbe2 }
+[data-theme=orbit] main:is(.stitch-match,.delivery-page,.daily-page) { --page-accent:#2b599c; --page-wash:#e7f3ff; --page-edge:#c4dcfb }
+[data-theme=orbit] main :is(.game-board,.journey-board,.letter-lesson-card,.number-board,.pika-board,.picnic-step-card) {
+  background:#fff; color:var(--ink); border:1px solid var(--line); box-shadow:var(--float); border-radius:clamp(20px,3vw,32px);
+}
+[data-theme=orbit] main :is(.question-heading:not(.story-reading),.number-question-heading,.pika-heading,.picnic-task-title,.word-trace-title) {
+  color:var(--ink); border:0; border-radius:19px; background:linear-gradient(110deg,#f9faff,var(--page-wash));
+}
+[data-theme=orbit] main :is(.question-heading,.number-question-heading,.pika-heading,.picnic-task-title) h1 { color:var(--ink); line-height:1.45; letter-spacing:-.015em }
+[data-theme=orbit] main :is(.journey-top,.game-topline,.number-round-top,.picnic-topline,.play-nav,.pika-step,.trial-counter,.play-step,.step-label) {
+  color:var(--muted); font-variant-numeric:tabular-nums; font-weight:600;
+}
+[data-theme=orbit] main .step-track .step-dot {
+  background:#fff; color:#666085; border:1px solid #d8d5ee; font-weight:600;
+}
+[data-theme=orbit] main .step-track .step-dot::after { background:#dad5ef }
+[data-theme=orbit] main .step-track .step-dot.current {
+  color:white; border-color:#6742d9; background:linear-gradient(145deg,#9462ff,#562ecb);
+  box-shadow:0 0 0 3px white,0 0 0 5px #d0c2ff,0 4px 9px #482da750;
+}
+[data-theme=orbit] main .step-track .step-dot.done { color:white; background:#147e6d; border-color:#147e6d }
+[data-theme=orbit] main .step-dot.done::after { background:#60c3ad }
+[data-theme=orbit] main :is(.picnic-track span,.play-progress i) { background:#dcd9ef }
+[data-theme=orbit] main :is(.picnic-track .passed,.play-progress .filled) { background:#168371 }
+[data-theme=orbit] main :is(.picnic-track .current,.play-progress .current) { background:#8256ec }
+[data-theme=orbit] main .listen-orb {
+  border-radius:30px; color:#5932c4; border:2px solid #d3c2ff;
+  background:radial-gradient(ellipse at 50% 20%,white,#eee7ff);
+  box-shadow:0 4px 0 #cbbbfa,0 9px 24px #693cd01a;
+}
+[data-theme=orbit] main .listen-orb span { color:#573e91; font-size:14px; font-weight:600 }
+[data-theme=orbit] main :is(.answer-button,.journey-choices > button,.number-answer,.pika-choice,.picnic-answer,.trial-choice,.detective-choice,.match-option button[data-j=answer]):enabled:not(.correct,.try-again,.number-correct,.number-wrong,.pika-found,.trial-selected,[aria-pressed=true]) {
+  border-color:var(--paper-stroke); color:var(--ink); box-shadow:var(--tile-depth); background-color:white;
+}
+[data-theme=orbit] main :is(.answer-button.correct,.number-answer.number-correct,.picnic-answer.correct,.pika-choice.pika-found) {
+  background:#dcfaef; color:#095a49; border-color:#15987a; box-shadow:0 3px 0 #64c9ae;
+}
+[data-theme=orbit] main .hint-button {
+  border:1px solid #f2ce84; background:#fff3ce; color:#794416; border-radius:15px;
+  font-weight:600; min-height:44px; font-size:15px; box-shadow:0 2px 0 #f4d79d;
+}
+[data-theme=orbit] main :is(.journey-feedback,.feedback:not(.success),.buddy-bar) { color:#565776 }
+[data-theme=orbit] main .feedback-row { border-color:var(--line) }
+[data-theme=orbit] main :is(.word-card,.letter-question-card,.story-reading) {
+  background:linear-gradient(125deg,#fff6da,#fffaf0); border:1px solid #f1d697;
+  border-radius:18px; box-shadow:0 4px 0 #ffe1a9,0 8px 16px #65391f0d;
+}
+[data-theme=orbit] main :is(.word-slots,.letter-pad-card,.letter-form-card,.number-board .number-scene) { background:#f3f3ff; border-color:var(--line); box-shadow:none }
+[data-theme=orbit] main :is(.letter-pad,.word-tracing-pad,.free-writing-pad,.number-writing-pad) { border-color:#c4b5fc; box-shadow:0 3px 0 #ddd4ff }
+[data-theme=orbit] main .word-glyph[aria-current] { background:#e8e2ff; color:#4824ac }
+[data-theme=orbit] main .trial-art { border-radius:18px; box-shadow:none }
+[data-theme=orbit] .tt-studio .tt-heading h1 { color:var(--ink) }
+[data-theme=orbit] .tt-studio .tt-button:not([aria-pressed=true],:disabled) {
+  background:white; border:1px solid var(--lavender); color:#533596; box-shadow:var(--lift);
+}
+[data-theme=orbit] .tt-studio .tt-cast .tt-button { background:linear-gradient(155deg,#faefff,#eee8ff) }
+[data-theme=orbit] .trial-page .trial-stage { border-color:var(--line); box-shadow:var(--lift) }
+[data-theme=orbit] .trial-page .trial-counter { font-size:16px; margin-block:5px 10px }
+[data-theme=orbit] .trial-counter progress { width:min(270px,100%); height:7px; display:block; margin-top:8px }
+[data-theme=orbit] .play-page .play-progress i { height:8px }
+[data-theme=orbit] .play-page .play-heading { margin-block:12px; padding:9px 14px; border-radius:20px; background:white; box-shadow:var(--lift) }
+[data-theme=orbit] .play-page .play-heading h1 { font-size:clamp(23px,3vw,36px); line-height:1.45; margin:0 }
+[data-theme=orbit] main :is(.reward-art,.journey-complete-art,.picnic-sticker) {
+  background:radial-gradient(circle,#fff7c7,#ffdc6e); border:4px solid #fff6c6;
+  box-shadow:0 0 0 2px #f5bb52,0 12px 28px #e0971938;
+}
+[data-theme=orbit] :is(.completion-page,.journey-complete,.trial-finish,.picnic-result,.play-finished,.number-complete) h1 { color:#5634b1 }
+
+/* Album and family views. The short meter describes the visible sticker page. */
+[data-theme=orbit] .album-page .album-heading {
+  background:url('./assets/orbit-stars.svg') center/430px,linear-gradient(120deg,#4931a4,#241663);
+  border:0; border-radius:26px; box-shadow:var(--float);
+}
+[data-theme=orbit] .album-page .album-heading::before {
+  background:url('./assets/orbit-stories.webp') 100% 100%/400% 300%;
+  clip-path:none; top:calc(50% - 60px); width:120px; height:120px; left:5%;
+}
+[data-theme=orbit] .album-page .album-heading :is(h1,p,.eyebrow) { color:white }
+[data-theme=orbit] .album-heading p b { color:#ffe083 }
+[data-theme=orbit] .album-page .album-progress,[data-theme=orbit] .album-progress::-webkit-progress-bar { background:#ffffff38 }
+[data-theme=orbit] .album-page .album-connect-note { background:#fff; color:#554f73; box-shadow:var(--lift); border-color:var(--line) }
+[data-theme=orbit] .album-page .sticker-grid {
+  border:1px solid var(--line); border-radius:25px; box-shadow:var(--lift);
+  background:radial-gradient(#cfc9ed 1px,transparent 1px) 0 0/13px 13px, #f0edff;
+}
+[data-theme=orbit] .album-page .sticker.locked { border:2px dashed #c3bce4; background:#faf9ff; border-radius:21px }
+[data-theme=orbit] .album-page .sticker.unlocked { border:1px solid #dbd2ff; background:white; box-shadow:0 4px 0 #dbd2ff }
+[data-theme=orbit] .album-page .sticker-mystery { color:#bcb3db }
+[data-theme=orbit] .album-page :is(.sticker-index,.album-page-range,.album-latest) { color:#615384; font-weight:600 }
+.album-page-meter { max-width:395px; margin:auto; font-size:15px; font-weight:600 }
+.album-page-meter div { display:flex; gap:4px; margin:10px auto }
+.album-page-meter i { flex:1; height:9px; border-radius:5px; background:#dad6ee }
+.album-page-meter .found { background:var(--violet) }
+@media(max-width:700px) {
+  [data-theme=orbit] .album-page .album-heading::before { width:56px; height:56px; margin:auto; position:static; display:block }
+  [data-theme=orbit] .album-page .album-pagination { flex-wrap:wrap; gap:7px }
+  [data-theme=orbit] .album-pagination .secondary-button { padding-inline:9px; font-size:12px }
+}
+[data-theme=orbit] dialog { background:white; color:var(--ink); border:1px solid var(--line); border-radius:26px; box-shadow:0 20px 80px #170d4b47 }
+[data-theme=orbit] dialog::backdrop { background:#1e174889; backdrop-filter:blur(6px) }
+[data-theme=orbit] dialog :is(h2,h3,h4,.setting-toggle,.setting-row,.gate-label) { color:var(--ink) }
+[data-theme=orbit] dialog :is(.parent-note,.privacy-note,.setting-toggle small,.section-kicker,.learning-parent small) { color:var(--muted); line-height:1.65 }
+[data-theme=orbit] :is(main,dialog) :is(select,input[type=text],input[type=number]) {
+  border:1px solid #cec6ec; border-radius:13px; color:var(--ink); background:#faf9ff; min-height:44px;
+}
+[data-theme=orbit] dialog :is(.offline-panel,.sync-panel,.learning-stat-grid > *, .sync-install-note) {
+  background:#f5f3ff; border:1px solid #e1dafb; color:#484078; border-radius:16px;
+}
+[data-theme=orbit] .parent-progress table { font-size:clamp(12px,2.5vw,15px); border-color:var(--line); line-height:1.5 }
+[data-theme=orbit] .parent-progress :is(th,td) { color:var(--ink); border-color:var(--line) }
+[data-theme=orbit] .parent-progress td { font-weight:600; font-variant-numeric:tabular-nums }
+[data-theme=orbit] .parent-progress td::after {
+  content:''; display:block; margin-top:4px; width:100%; height:6px; border-radius:8px;
+  background:linear-gradient(to left,var(--bar-color,#6948df) var(--share),#eeecfa var(--share));
+}
+[data-theme=orbit] .parent-progress [data-assisted] { --bar-color:#218778 }
+[data-theme=orbit] .game-guide .guide-viewport { background:#efecfc }
+[data-theme=orbit] .game-guide .guide-bottom a { background:#f2edff; border-color:#dfd7ff }
+[data-theme=orbit] .play-page :is(.post-choice,.verb-card,.rb-choice:not(.rb-over)):enabled:not([aria-pressed=true]) { border-color:#d7d0f0; box-shadow:var(--tile-depth) }
+
+@media(hover:hover) and (pointer:fine) {
+  /* Keep the hit area stationary when the pointer rests on an edge. */
+  [data-theme=orbit] main :is(.learning-path-card,.trial-card,.chapter-choice,.number-path,.picnic-mission,.mission-card):hover:not(:active) { transform:none }
+  [data-theme=orbit] :is(.orbit-bar nav button,.orbit-tools button,.layout-picker button):hover { color:#4f27b8; background:#ebe6ff }
+  [data-theme=orbit] main :is(.primary-button,.secondary-button,.circle-button,.hint-button):enabled:hover { filter:brightness(1.06) }
+  [data-theme=orbit] main :is(.learning-path-card,.number-path,.letter-path-card,.reading-stage,.chapter-choice,.trial-card,.companion-entry,.picnic-mission):hover {
+    border-color:#bdaaff; box-shadow:var(--float);
+  }
+  [data-theme=orbit] main :is(.answer-button,.journey-choices > button,.pika-choice,.number-answer,.trial-choice):enabled:hover:not(.correct,.number-correct,.pika-found,.try-again,.number-wrong) {
+    border-color:#9875f7; background:#f9f7ff;
+  }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html[data-theme=orbit]:not(.still) :is(.mission-art,.learning-path-art,.picnic-mission-art) { transition:transform .25s var(--settle) }
+  html[data-theme=orbit]:not(.still) button:hover > :is(.mission-art,.learning-path-art,.picnic-mission-art) { transform:translateY(-3px) rotate(-4deg) scale(1.05) }
+}
+@media(prefers-reduced-motion:reduce) {
+  [data-theme=orbit] button { transition:none }
+  [data-theme=orbit] button:hover:not(:active) { transform:none }
+}

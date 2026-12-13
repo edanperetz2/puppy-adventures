@@ -1,4 +1,5 @@
 import { hebrewText, applyHebrewText } from './hebrew-display.js';
+import { isClassic, switchTheme, themeButton, icon, layoutPicker, setLayout } from './appearance.js';
 import { LearningStore } from './learning-sync.js?v=2.2.2-six';
 import { questionLearning } from './learning.js';
 import { packRound, unpackRound, cleanDrafts, roundKey } from './session-state.js?v=2.7.1-pepper';
@@ -321,19 +322,57 @@ function motionEnabled() {
 }
 
 function header() {
+  const current = target => view === target ? 'aria-current="page"' : '';
+  const sound = `<button class="circle-button sound-toggle" data-action="sound" aria-label="${settings.sound ? 'כיבוי הקול' : 'הפעלת הקול'}" aria-pressed="${settings.sound}">${uiIcon(settings.sound ? 'sound' : 'muted')}</button>`;
+  const parents = `<button class="parent-button" data-action="parents" aria-label="להורים">${uiIcon('settings')}<span>להורים</span></button>`;
+  if (!isClassic()) return `<header class="orbit-bar">
+    <button class="orbit-brand" data-action="home" aria-label="חבורת ההרפתקאות — הביתה"><span>${art('paw')}</span><b>חבורת<br>ההרפתקאות</b></button>
+    <nav aria-label="ניווט ראשי">
+      <button data-action="home" ${current('home')}>${uiIcon('home')}הבית</button>
+      <button data-action="chapters" ${current('chapters')}>${icon('map')}המסע שלי</button>
+      <button data-action="album" ${current('album')}>${uiIcon('album')}המדבקות שלי${progress.stickers.length ? `<b class="nav-count">${progress.stickers.length}</b>` : ''}</button>
+      <button data-action="guide" aria-label="מדריך המשחק בעברית ובאנגלית">${GUIDE_ICON}מדריך</button>
+    </nav>
+    <div class="orbit-tools">${companionStickers()}${sound}${themeButton()}${parents}</div>
+  </header>`;
   return `<header class="topbar">
     <button class="brand" data-action="home" aria-label="חבורת ההרפתקאות — הביתה"><span class="brand-mark">${art('paw')}</span><span>חבורת<br><strong>ההרפתקאות</strong></span></button>
     <nav class="top-actions" aria-label="ניווט ראשי">
       <button class="nav-button guide-nav" data-action="guide" aria-label="מדריך המשחק בעברית ובאנגלית">${GUIDE_ICON}<span>מדריך</span></button>
       <button class="nav-button album-nav" data-action="album" aria-label="המדבקות שלי · ${progress.stickers.length}">${uiIcon('album')}<span>המדבקות שלי</span>${progress.stickers.length ? `<b class="nav-count">${progress.stickers.length}</b>` : ''}</button>
-      <button class="circle-button sound-toggle" data-action="sound" aria-label="${settings.sound ? 'כיבוי הקול' : 'הפעלת הקול'}" aria-pressed="${settings.sound}">${uiIcon(settings.sound ? 'sound' : 'muted')}</button>
-      <button class="parent-button" data-action="parents" aria-label="להורים">${uiIcon('settings')}<span>להורים</span></button>
+      ${sound}${themeButton()}${parents}
     </nav>
   </header>${companionStickers()}`;
 }
 
+function heroImage() {
+  return isClassic() ? scene() : '<img class="orbit-scene" src="./assets/orbit-puppies.webp" width="1672" height="941" fetchpriority="high" alt="לולי, בובי וטופי מגלים ספר קסום בין הכוכבים">';
+}
+
+function changeAppearance(trigger) {
+  // Keep the active lesson, ink, audio and controller bindings intact.
+  switchTheme();
+  app.querySelector(':scope > .companion-stickers')?.remove();
+  app.querySelector('header').outerHTML = header();
+  const image = app.querySelector('.hero-world > img');
+  if (image) image.outerHTML = heroImage();
+  arrangeHome();
+  if (!trigger.isConnected) app.querySelector('.theme-button').focus({ preventScroll: true });
+}
+
+function arrangeHome() {
+  // Tab and screen-reader order should follow the visible card layout.
+  const missions = app.querySelector('.missions');
+  if (!missions) return;
+  const shortcuts = app.querySelector('.home-shortcuts');
+  if (isClassic()) missions.before(shortcuts);
+  else missions.after(shortcuts);
+}
+
 function footer() {
-  return `<footer class="footer"><span>${art('paw')} הרפתקה קטנה. גילוי גדול.</span><span>משחקות בקצב שלך ♡</span></footer>`;
+  const appearance = view === 'home' ? `<button class="theme-link" data-action="appearance">${icon('palette')}
+    <span class="orbit-only">חזרה לעיצוב הקלאסי</span><span class="classic-only">מעבר לעיצוב החדש</span></button>` : '';
+  return `<footer class="footer"><span>${art('paw')} הרפתקה קטנה. גילוי גדול.</span>${appearance}<span>משחקות בקצב שלך ♡</span></footer>`;
 }
 
 function demoLetter() { return writingLetter(letterDemo.language, letterDemo.index, letterDemo.form); }
@@ -625,9 +664,9 @@ function homeAdventureContent() {
   const { activity, reason } = choice;
   const text = value => settings.nikud ? value : value.replace(/\p{M}/gu, '');
   return `<div class="home-adventure-copy">
-    <p class="home-adventure-label">${text(draft ? 'הַהַרְפַּתְקָה שֶׁלָּךְ' : 'הַהַרְפַּתְקָה הַבָּאָה')}</p>
+    <p class="home-adventure-label"><span class="orbit-only">${icon('stars')}</span>${text(draft ? 'הַהַרְפַּתְקָה שֶׁלָּךְ' : 'הַהַרְפַּתְקָה הַבָּאָה')}</p>
     <h2 id="home-adventure-title">${text(activity.he[0])}</h2><p id="home-adventure-detail">${text(reason)}</p>
-    <button class="primary-button hero-start" ${activityButton(draft ? { action: 'resume' } : activity.route)} aria-describedby="home-adventure-title home-adventure-detail">${text(draft ? 'מַמְשִׁיכוֹת' : 'יוֹצְאוֹת לְהַרְפַּתְקָה')} ${uiIcon('arrow')}</button>
+    <button class="primary-button hero-start" ${activityButton(draft ? { action: 'resume' } : activity.route)} aria-describedby="home-adventure-title home-adventure-detail"><span class="orbit-only">${icon('play')}</span>${text(draft ? 'מַמְשִׁיכוֹת' : 'יוֹצְאוֹת לְהַרְפַּתְקָה')} ${uiIcon('arrow')}</button>
   </div>`;
 }
 
@@ -657,7 +696,7 @@ function renderHome() {
         <section class="home-adventure" id="home-adventure" aria-labelledby="home-adventure-title">${homeAdventureContent()}</section>
         <p id="audio-notice" class="audio-notice" role="status" hidden></p>
       </div>
-      <div class="hero-world">${scene()}<button class="text-button welcome-listen" data-action="welcome">${uiIcon('sound')} לחצי ונכיר את החברים</button></div>
+      <div class="hero-world">${heroImage()}<button class="text-button welcome-listen" data-action="welcome">${uiIcon('sound')} לחצי ונכיר את החברים</button></div>
     </section>
     <div class="home-shortcuts">
       <div class="home-companions">
@@ -666,7 +705,7 @@ function renderHome() {
       </div>
       <section class="daily-home" id="home-daily" aria-labelledby="daily-home-title">${homeDailyContent()}</section>
     </div>
-    <section class="missions" aria-labelledby="missions-title"><div class="section-heading"><h2 id="missions-title">לאן נצא היום?</h2></div>
+    <section class="missions" aria-labelledby="missions-title"><div class="section-heading"><h2 id="missions-title"><span class="orbit-only">${icon('stars')}</span>לאן נצא היום?</h2>${layoutPicker()}</div>
       <div class="mission-grid">${[...cards.slice(0, 2), science, ...cards.slice(2)].join('')}</div>
     </section>
     ${chapterEntry(settings.nikud)}
@@ -676,6 +715,7 @@ function renderHome() {
     </div>
     <div class="trial-entry"><button type="button" data-action="trial"><span class="trial-entry-art" aria-hidden="true">${art('boat')}</span><span><strong>ניסיון</strong><small>${settings.nikud?'מִשְׂחָקִים חֲדָשִׁים לְנַסּוֹת':'משחקים חדשים לנסות'}</small></span>${uiIcon('arrow')}</button></div>
   </main>${footer()}`;
+  arrangeHome();
 }
 
 function current() { return round?.questions[round.index]; }
@@ -869,6 +909,10 @@ function renderAlbum() {
     ${!album.linked ? `<aside class="album-connect-note"><p>המדבקות שמורות בדפדפן הזה. כדי לראות את אותו האלבום בדפדפן או במכשיר נוסף, מחברים אותם לאותו קוד משפחתי.</p><button class="text-button" data-action="parents">חיבור האלבום עם הורה ${uiIcon('settings')}</button></aside>` : ''}
     <nav class="album-pagination" aria-label="דפדוף בראש האלבום">${previousButton}<label class="album-page-select"><span>עמוד ${page.index + 1} מתוך ${page.pageCount}</span><select data-album-page aria-label="בחירת עמוד באלבום">${Array.from({ length: page.pageCount }, (_, index) => `<option value="${index}" ${index === page.index ? 'selected' : ''}>עמוד ${index + 1}</option>`).join('')}</select></label>${nextButton}</nav>
     <p class="album-page-range" role="status">מדבקות <bdi dir="ltr">${page.start + 1}–${page.end}</bdi></p>
+    <div class="orbit-only album-page-meter">
+      <span>בעמוד הזה גילית ${page.entries.filter(entry => entry.unlocked).length} מתוך ${page.entries.length} מדבקות</span>
+      <div aria-hidden="true">${page.entries.map(entry => `<i class="${entry.unlocked ? 'found' : ''}"></i>`).join('')}</div>
+    </div>
     ${page.collected ? '<button class="text-button album-latest" data-action="album-latest">למדבקה האחרונה שלי</button>' : ''}
     ${page.entries.some(entry => entry.unlocked) ? `<p class="album-play-hint">${settings.nikud ? 'גְּעִי בְּמַדְבֵּקָה וּגְלִי מָה קוֹרֶה!' : 'געי במדבקה וגלי מה קורה!'}</p>` : ''}
     <div class="sticker-grid">${page.entries.map(albumSticker).join('')}</div>
@@ -1358,6 +1402,7 @@ function renderSettings() {
     <p class="save-notice" ${storageAvailable ? 'hidden' : ''}>הדפדפן לא מאפשר שמירה כרגע. אפשר לשחק, אבל ההתקדמות עלולה להיעלם בסגירה.</p>
     <button class="text-button reset-button" data-dialog="reset">${album.linked ? 'ניתוק מהאלבום ואיפוס המכשיר הזה' : 'איפוס ההתקדמות במכשיר הזה'}</button>`);
   function refreshLearning(){void Promise.all([album.flush(),learner.flush()]).then(()=>{const panel=dialog.querySelector('#learning-parent');if(panel){panel.innerHTML=parentLearning(learner);panel.querySelector('[data-learning-refresh]').onclick=refreshLearning;}});}
+  updateParentProgress();
   dialog.querySelector('[data-learning-refresh]').onclick=refreshLearning;
   mountFamilyPanel(dialog.querySelector('#family-panel'), {
     album, getLocalProgress: () => progress, pendingCode: pendingJoinCode,
@@ -1396,8 +1441,12 @@ function updateParentProgress() {
   for (const mission of availableMissionIds) {
     const independent = dialog.querySelector(`[data-independent="${mission}"]`);
     const assisted = dialog.querySelector(`[data-assisted="${mission}"]`);
-    if (independent) independent.textContent = progress.skills[mission].correct - progress.skills[mission].assisted;
-    if (assisted) assisted.textContent = progress.skills[mission].assisted;
+    const { correct, assisted: helped } = progress.skills[mission];
+    for (const [cell, count] of [[independent, correct - helped], [assisted, helped]]) {
+      if (!cell) continue;
+      cell.textContent = count;
+      cell.style.setProperty('--share', correct ? `${100 * count / correct}%` : '0%');
+    }
   }
 }
 
@@ -1947,6 +1996,8 @@ app.addEventListener('click', event => {
   }
   if (button.disabled) return;
   switch (button.dataset.action) {
+    case 'appearance': changeAppearance(button); break;
+    case 'layout': setLayout(button); break;
     case 'home': leaveTo('home'); break;
     case 'play-lab': openPlayRound(button.dataset.kind); break;
     case 'trial':

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="470" height="366" viewBox="0 0 470 366" fill="#fff">
+  <defs><path id="glint" d="M0 -9Q1 -1 7 0Q1 1 0 9Q-1 1 -7 0Q-1 -1 0 -9"/></defs>
+  <g opacity=".67">
+    <circle cx="54" cy="120" r="1.5"/><circle cx="83" cy="61" r="1"/><circle cx="22" cy="260" r="1"/>
+    <circle cx="151" cy="197" r="1.5"/><circle cx="125" cy="284" r="1"/><circle cx="413" cy="24" r="1.6"/>
+    <circle cx="435" cy="190" r="1"/><circle cx="352" cy="347" r="1.2"/><circle cx="220" cy="44" r="1"/>
+    <circle cx="92" cy="334" r="1"/><circle cx="277" cy="360" r="1"/><circle cx="447" cy="313" r="1"/>
+    <use href="#glint" x="123" y="86"/><use href="#glint" x="67" y="296"/><use href="#glint" x="443" y="136"/>
+    <use href="#glint" transform="translate(193 16) scale(.5)"/><use href="#glint" transform="translate(49 197) scale(.55)"/>
+  </g>
+</svg>

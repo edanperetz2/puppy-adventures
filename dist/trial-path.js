@@ -117,7 +117,7 @@ export function mountTrialPath(root, {storage,route,nikud,motion,sound,enableSou
     const scene=typeof step.scene==='function'?step.scene(draft.answers,selected,draft.seed):step.scene;
     const renderedScene = nikud ? scene : strip(scene);
     const feedback=selected ? result(step) : retry;
-    root.innerHTML=back(area.title)+`<div class="trial-counter">${text(game.title)} · ${index+1}/6</div>${heading(step.prompt)}
+    root.innerHTML=back(area.title)+`<div class="trial-counter">${text(game.title)} · ${index+1}/6<progress class="orbit-only" aria-label="צעדים שהושלמו" max="6" value="${index + (selected ? 1 : 0)}"></progress></div>${heading(step.prompt)}
       <section class="trial-stage">${renderedScene}</section>
       ${step.direct?'':`<div class="trial-options">${choices.map(c=>{
         const picture=c.art?.startsWith('<')?c.art:c.art?art(c.art):'';
