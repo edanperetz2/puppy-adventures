@@ -39,6 +39,12 @@ function readingOrder(a, b) {
 function chooseReadingWords(pool, settings, count, rng) {
   const recent = settings.readingRecent || [];
   if (!settings.learning || Object.keys(settings.learning).length === 0) return readingTargets(pool, recent, count, rng);
+  // An explicit invitation to revisit a word reserves one place. The other
+  // five still rotate, and sentence activities keep their own story sequence.
+  const focus = settings.practiceWord && !['sentences', 'captions'].includes(settings.reading)
+    ? pool.find(word => word.id === settings.practiceWord) : null;
+  if (focus) return [focus, ...chooseReadingWords(pool.filter(word => word !== focus),
+    { ...settings, practiceWord: null }, count - 1, rng)];
   const justPlayed = new Set(recent.slice(-SESSION_LENGTH));
   const fresh = pool.filter(word => !justPlayed.has(word.id));
   return choosePractice(fresh.length >= count ? fresh : pool, settings.learning, word => `${settings.reading === 'captions' ? 'caption' : 'read'}:${word.id}`, count, Date.now(), rng);

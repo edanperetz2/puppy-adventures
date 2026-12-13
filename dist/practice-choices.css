@@ -1,0 +1,113 @@
+/* The saved round stays the primary action, even on a narrow screen. */
+.home-page .idea-actions {
+  display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-start;
+  align-items:center; max-width:100%;
+}
+.home-page .more-ideas {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-height:48px; padding:8px 16px; max-width:100%; font-size:17px; font-weight:700;
+  color:white; background:#ffffff14; border:1.5px solid #ffffff70; border-radius:17px;
+  line-height:1.45;
+}
+.home-page .more-ideas .ui-icon { width:21px; height:21px; flex:none; color:#ffdd72 }
+.home-page .more-ideas:hover { background:#ffffff29 }
+.idea-actions.has-draft { flex-direction:column; align-items:stretch; width:fit-content }
+.idea-actions.has-draft .more-ideas { border-radius:24px; font-size:16px; min-height:44px; padding:7px 16px }
+.hero .idea-actions .hero-start { align-self:center; margin:0 }
+@media(max-width:740px) {
+  .home-page .idea-actions { justify-content:center; margin-inline:auto; gap:10px }
+  .home-page .idea-actions .hero-start { padding-inline:18px; min-height:46px; gap:8px }
+  .home-page .more-ideas { font-size:16px; min-height:46px; padding:7px 13px }
+  [data-theme=orbit] .home-page .hero .home-adventure-label {
+    display:inline-flex; order:0; font-size:13px; line-height:1.5; color:#ffe388;
+    padding:0; margin:7px 0 0; background:none; border:0; gap:5px;
+  }
+  [data-theme=orbit] .hero .home-adventure-label svg { width:15px; height:15px }
+  [data-theme=orbit] .home-page #home-adventure-title { margin-block-start:1px }
+}
+@media(max-width:359px) {
+  .home-page .idea-actions .hero-start,.home-page .more-ideas { padding-inline:10px; gap:5px; font-size:15px }
+}
+
+body:has(#practice-choices[open]) { overflow:hidden }
+@media(max-width:359px) {
+  .home-page .idea-actions.has-draft .more-ideas { font-size:14px; padding-inline:8px }
+}
+
+/* A choice is an ordinary Start button with a separate, one-shot audio sample. */
+#practice-choices {
+  --night:#241863; --sky:#6640d1; --paper:#f6f5ff; --heading:#222047; --quiet:#514d72;
+  width:min(500px,calc(100% - 22px)); max-width:none;
+  max-height:94vh; max-height:94dvh; margin:auto; padding:0; overflow:auto;
+  overscroll-behavior:contain; border:0; border-radius:28px; text-align:right;
+  background:var(--paper); color:var(--heading); box-shadow:0 20px 80px #150e405c;
+}
+[data-theme=classic] #practice-choices {
+  --night:#14453f; --sky:#24745c; --paper:#fffbef; --heading:#183e37; --quiet:#4a5e56;
+}
+#practice-choices::backdrop { background:#140f45ae; backdrop-filter:blur(6px) }
+#practice-choices .ideas-sky {
+  display:grid; grid-template-columns:clamp(68px,21vw,110px) minmax(0,1fr) 44px;
+  align-items:center; gap:10px; padding:12px 12px 0 14px; color:white;
+  background:url('./assets/orbit-stars.svg') center/400px auto,radial-gradient(ellipse at right bottom,var(--sky),var(--night) 93%);
+}
+.ideas-sky img { width:100%; align-self:end; filter:drop-shadow(0 0 12px #fff5c444) }
+#practice-choices .ideas-sky h2 {
+  font-size:clamp(20px,5.9vw,28px); font-weight:850; color:white; line-height:1.34;
+  letter-spacing:-.02em; margin:6px 0 1px; outline:none;
+}
+#practice-choices .ideas-sky p { margin:0 0 15px; line-height:1.5; color:#ffe385; font-size:1rem; font-weight:650 }
+.ideas-close,.idea-hear,.idea-go { display:grid; place-items:center; border-radius:50%; width:44px; height:44px; padding:0 }
+.ideas-close { align-self:start; margin-top:2px; background:#ffffff20; border:1px solid #ffffff47; color:white }
+#practice-choices ul { margin:0; padding:17px; list-style:none; display:grid; gap:14px }
+.idea {
+  --accent:#53369e; --glow:#d6beff; position:relative; border-radius:21px;
+  background:linear-gradient(110deg,#fff9 12%,transparent 93%),var(--tile);
+  color:var(--heading); box-shadow:0 3px 0 var(--edge),inset 0 2px 0 #ffffffab; border:1px solid var(--edge);
+}
+.idea[data-cover=math] { --accent:#98410e; --glow:#ffd084 }
+.idea[data-cover=english] { --accent:#16539e; --glow:#8acaff }
+.idea-play {
+  display:grid; width:100%; grid-template-columns:clamp(62px,18vw,88px) minmax(0,1fr) 44px;
+  gap:10px; align-items:center; background:none; text-align:right; color:inherit;
+  border-radius:inherit; padding:12px; min-height:128px;
+}
+.idea-play i {
+  display:block; width:100%; aspect-ratio:1; position:relative;
+  background:url('./assets/orbit-toys.webp') var(--frame)/300% 200% no-repeat;
+  filter:drop-shadow(0 4px 2px #38235a22); clip-path:inset(1%);
+}
+.idea-copy { min-width:0; display:grid; justify-items:start; gap:4px }
+.idea-note { border-radius:14px; color:var(--accent); background:#ffffffb3; font-size:.82rem; font-weight:700; padding:2px 9px; line-height:1.5 }
+.idea-copy strong { font-size:clamp(19px,5vw,23px); line-height:1.36; font-weight:800 }
+.idea-detail { color:var(--quiet); line-height:1.54; font-size:1rem; overflow-wrap:anywhere }
+.idea-play .idea-go { align-self:end; color:#fff; background:var(--accent); box-shadow:0 3px 0 #24176426 }
+.idea-hear { position:absolute; top:11px; left:12px; background:white; color:var(--accent); box-shadow:0 2px 3px #29165f1f }
+.idea-hear[aria-pressed=true] { background:var(--accent); color:white; box-shadow:0 0 0 5px var(--glow) }
+#practice-choices .ui-icon { width:23px; height:23px }
+#practice-choices button:focus-visible { outline:3px solid var(--accent,white); outline-offset:2px }
+#practice-choices .ideas-notice { margin:0; padding:0 15px 15px; text-align:center; color:inherit }
+#practice-choices .ideas-notice:empty { display:none }
+@media (hover:hover) {
+  .idea-play:hover { background:#fff5 }
+  .idea-hear:hover { box-shadow:0 0 0 3px var(--glow) }
+}
+@media(max-width:415px) {
+  #practice-choices ul { padding:13px; gap:12px }
+  .idea-play { padding:11px 9px; gap:7px; min-height:122px }
+  .idea-hear { left:9px; top:9px }
+  .idea-detail { font-size:.94rem }
+}
+@media(max-width:355px) {
+  .idea-play { grid-template-columns:46px minmax(0,1fr) 44px }
+  .idea-note { font-size:.77rem; padding-inline:6px }
+  .idea-copy strong { font-size:17px }
+  #practice-choices .ideas-sky { grid-template-columns:54px minmax(0,1fr) 44px; padding-inline:8px; gap:6px }
+  #practice-choices .ideas-sky h2 { font-size:18px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.still) #practice-choices[open] .idea { animation:idea-in .26s ease-out backwards; animation-delay:var(--pause,0s) }
+  #practice-choices .idea:nth-child(2) { --pause:.04s }
+  #practice-choices .idea:nth-child(3) { --pause:.08s }
+  @keyframes idea-in { from { opacity:0; transform:translateY(7px) } }
+}

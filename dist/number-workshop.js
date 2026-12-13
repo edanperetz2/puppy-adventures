@@ -45,6 +45,16 @@ function numberCases(path, cap) {
   }))).filter(task => task.level !== 1 || task.total <= 8);
 }
 
+// Use the actual curriculum cases, including the range set by a parent.
+// Unknown history keys and drills from a larger range cannot become prompts.
+export function numberPracticeBank(cap) {
+  const bank = new Map();
+  for (const path of Object.keys(NUMBER_PATHS)) {
+    for (const task of numberCases(path, cap)) bank.set(keyFor(path, task), { ...task, path });
+  }
+  return bank;
+}
+
 const byDifficulty = (a, b) => a.level - b.level || a.total - b.total || a.part - b.part;
 const correctNumber = (path, { total, part }) => path === 'left' ? total - part : total;
 
@@ -82,8 +92,16 @@ function getChoices(path, task, cap, count, order, rng, previousChoices) {
   return order(options, answer);
 }
 
-function selectPractice(group, path, count, items, now, rng, previous) {
-  const rank = (pool, size) => choosePractice(pool, items, task => keyFor(path, task), size, now, rng);
+function selectPractice(group, path, count, items, now, rng, previous, focus) {
+  // Reserve one real case in its normal difficulty band. Avoid spending
+  // the same total (or difference) in the preceding band if possible.
+  const rank = (pool, size) => {
+    const ranked = choosePractice(pool, items, task => keyFor(path, task), pool.length, now, rng);
+    if (!focus) return ranked.slice(0, size);
+    const score = task => task === focus ? -1 : Number(correctNumber(path, task) === correctNumber(path, focus));
+    const selected = ranked.sort((a, b) => score(a) - score(b)).slice(0, size);
+    return path === 'count' ? shuffle(selected, rng) : selected;
+  };
   // At the smallest cap every round contains 0–5. Shuffle within the three
   // difficulty bands so the step number alone cannot identify the answer.
   if (path === 'count') return rank(group, count);
@@ -111,17 +129,18 @@ function selectPractice(group, path, count, items, now, rng, previous) {
   }).slice(0, count).sort(byDifficulty);
 }
 
-export function newNumberRound(path, limit, items = {}, rng = Math.random) {
+export function newNumberRound(path, limit, items = {}, rng = Math.random, focusKey) {
   const cap = supportedCaps.includes(limit) ? limit : 10;
   const order = answerShuffler(rng);
   const now = Date.now();
   const all = numberCases(path, cap).sort(byDifficulty);
+  const focus = focusKey && all.find(task => keyFor(path, task) === focusKey);
   const bank = all.filter(task => task.level >= 0);
   const groups = path === 'tens' || path === 'left'
     ? Array.from({ length: path === 'tens' ? 4 : 3 }, (_, level) => bank.filter(task => task.level === level))
     : [0, 1, 2].map(i => bank.slice(Math.floor(i * bank.length / 3), Math.floor((i + 1) * bank.length / 3)));
   const slots = path === 'tens' ? [2, 2, 1, 1] : path === 'left' ? [1, 3, 2] : [2, 2, 2];
-  if (path === 'add' && rng() < .5) {
+  if (path === 'add' && (focus?.part === 0 || rng() < .5)) {
     groups.unshift(all.filter(task => task.part === 0));
     slots[0]--;
     slots.unshift(1);
@@ -130,7 +149,7 @@ export function newNumberRound(path, limit, items = {}, rng = Math.random) {
   const framedSteps = path === 'count' ? new Set(groups.map((_, i) => 2 * i + Math.floor(rng() * 2))) : new Set();
   const questions = [];
   for (const [i, group] of groups.entries()) {
-    const selected = selectPractice(group, path, slots[i], items, now, rng, questions.at(-1));
+    const selected = selectPractice(group, path, slots[i], items, now, rng, questions.at(-1), focus);
     for (const task of selected) {
       const before = questions.at(-1);
       questions.push({

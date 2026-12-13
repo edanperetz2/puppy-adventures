@@ -54,11 +54,13 @@ export function learningStage(item) {
   if (!item.independent) return 'supported';
   return item.days.length >= 2 && item.success-item.firstSuccess >= 20*3600000 ? 'remembered' : 'independent';
 }
+export function reviewInterval(item) {
+  return [1,2,4,7,14][Math.min(4, Math.max(0, (item.days?.length || 1) - 1))] * DAY;
+}
 export function reviewPriority(item, now=Date.now()) {
   if (!item?.seen) return 3;
   if (!item.independent && !item.helped) return 2;
-  const interval = [1,2,4,7,14][Math.min(4,Math.max(0,item.days.length-1))]*DAY;
-  return (now-item.last)/interval + (item.helped >= item.independent ? 2 : 0);
+  return (now-item.last)/reviewInterval(item) + (item.helped >= item.independent ? 2 : 0);
 }
 export function choosePractice(pool, items, key, count=10, now=Date.now(), rng=Math.random) {
   // Responses from the same practice session are comparably due. Keep review

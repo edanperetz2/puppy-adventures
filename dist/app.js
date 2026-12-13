@@ -55,8 +55,9 @@ import { mountScience, scienceArt, scienceMenu } from './science-view.js?v=2.7.1
 import { mountOfflineAudio, registerOffline } from './offline-audio.js';
 import { AVAILABLE_PICNIC_MISSIONS, BOATYARD, BOATYARD_MISSIONS, DELIVERY, DELIVERY_MISSIONS, LITTLE_STORIES, PICNIC, PICNIC_MISSIONS, THEATER, THEATER_SHOWS, isPicnicReady } from './activities.js';
 import { CLOCK_ACTIVITIES_ENABLED, isChapterAvailable, isPracticeAvailable } from './availability.js';
-import { playedClassic, playedJourney } from './draft-progress.js';
-import { latestPlayedDraft, readingActivity, recommendAdventure } from './home-adventure.js';
+import { playedClassic, playedJourney, playedNumbers } from './draft-progress.js';
+import { latestPlayedDraft, readingActivity, personalizedAdventures } from './home-adventure.js';
+import { pickLabel, showPracticeChoices } from './practice-choices.js';
 import { addDirectorTurn, directStory, directorView, animateDirectorMove } from './story-director.js';
 import { relationSkill, revisitCaption, firstStoryClue, pictureClue, storyClue, storyReviewQuestion } from './story-practice.js';
 import { awardLocalRound, checkpointScoredRound, finishScoredRound } from './round-lifecycle.js';
@@ -127,7 +128,7 @@ let boatyard = cleanBoatyard(null), boatRound = null, boatController = null, boa
 let daily = cleanDaily(null), dailyRound = null, dailyController = null, dailySticker = null, homeDailyItems = null;
 let dailyDraftKey = 'today';
 let theater = cleanTheater(null), theaterRound = null, theaterController = null, theaterSticker = null;
-let homeItems = null;
+let homeItems = null, homePicks = [];
 let trialController = null;
 const trialRoute = { area:null, game:null };
 const progressScreens = ['home', 'album', 'letters-menu', 'letters-writing', 'letters-recognition', 'characters-menu'];
@@ -730,20 +731,69 @@ function activityButton({ action, level, mode, path, kind, mission, challenge })
   return `data-action="${action}"${level ? ` data-level="${level}"` : ''}${mode ? ` data-journey="${mode}"` : ''}${path ? ` data-path="${path}"` : ''}${kind ? ` data-kind="${kind}"` : ''}${mission ? ` data-mission="${mission}"` : ''}${challenge ? ' data-challenge="true"' : ''}`;
 }
 
+function homeChoices(current = currentDraft()) {
+  const saved = ({ action, path, ...route }) => {
+    if (action === 'number-start') return numberDrafts[path];
+    if (action === 'journey-start') return journeyDrafts[journeyKey(route)];
+    return drafts[roundKey('hebrew', { reading: route.level })];
+  };
+  const choices = personalizedAdventures({
+    items: learner.items, reading: settings.reading, mathMax: settings.mathMax, readingPractice,
+    available: ({ route }) => !current || saved(route) !== current.value,
+  });
+  // An already saved activity will reopen its exact question, even if it was
+  // only previewed. Never promise a new target or difficulty for that slot.
+  return choices.map(pick => {
+    const { activity } = pick;
+    const draft = saved(activity.route);
+    if (!draft) return pick;
+    const played = { math: playedNumbers, hebrew: playedClassic, english: playedJourney }[activity.group](draft);
+    const length = activity.group === 'english' ? journeyLength(draft) : draft.questions.length;
+    return { activity, kind: played ? 'resume' : 'explore', focus: [],
+      reason: played ? `צַעַד ${draft.index + 1} מִתּוֹךְ ${length}` : activity.he[1] };
+  });
+}
+
 function homeSuggestion() {
-  return recommendAdventure({ items: learner.items, reading: settings.reading, readingPractice });
+  return homeChoices()[0];
+}
+
+function launchPick(pick) {
+  if (view === 'home' && pick) followRoute(pick.activity.route, pick);
+}
+
+function openPicks(trigger) {
+  stopStickerPlayback();
+  narrator.stop();
+  showPracticeChoices({
+    picks: homePicks, trigger, nikud: settings.nikud, launch: launchPick,
+    listen(clips) {
+      narrator.enabled = true;
+      return narrator.say(clips, { quietFailure: true });
+    },
+    silence() { narrator.stop(); narrator.enabled = settings.sound; companions.stop(); },
+  });
 }
 
 function homeAdventureContent() {
   const draft = currentDraft();
-  homeItems = draft ? null : learner.items;
-  const choice = draft ? describeDraft(draft) : homeSuggestion();
-  const { activity, reason } = choice;
-  const text = value => settings.nikud ? value : value.replace(/\p{M}/gu, '');
+  homeItems = learner.items;
+  homePicks = homeChoices(draft);
+  const top = homePicks[0];
+  const { activity, reason } = draft ? describeDraft(draft) : top;
+  const text = value => hebrewText(value, settings.nikud);
+  const label = draft ? 'הַהַרְפַּתְקָה שֶׁלָּךְ' : pickLabel(top);
+  const start = draft ? 'data-action="resume"' : 'data-action="practice-start"';
+  const more = top && (draft || homePicks.length > 1);
   return `<div class="home-adventure-copy">
-    <p class="home-adventure-label"><span class="orbit-only">${icon('stars')}</span>${text(draft ? 'הַהַרְפַּתְקָה שֶׁלָּךְ' : 'הַהַרְפַּתְקָה הַבָּאָה')}</p>
+    <p class="home-adventure-label"><span class="orbit-only">${icon('stars')}</span>${text(label)}</p>
     <h2 id="home-adventure-title">${text(activity.he[0])}</h2><p id="home-adventure-detail">${text(reason)}</p>
-    <button class="primary-button hero-start" ${activityButton(draft ? { action: 'resume' } : activity.route)} aria-describedby="home-adventure-title home-adventure-detail"><span class="orbit-only">${icon('play')}</span>${text(draft ? 'מַמְשִׁיכוֹת' : 'יוֹצְאוֹת לְהַרְפַּתְקָה')} ${uiIcon('arrow')}</button>
+    <div class="idea-actions${draft ? ' has-draft' : ''}">
+      <button class="primary-button hero-start" ${start} aria-describedby="home-adventure-title home-adventure-detail"><span class="orbit-only">${icon('play')}</span>${text(draft ? 'מַמְשִׁיכוֹת' : 'נְשַׂחֵק')} ${uiIcon('arrow')}</button>
+      ${more ? `<button class="more-ideas" aria-haspopup="dialog" data-action="practice-choices">
+        ${icon('stars')}<span>${draft ? text('גַּם בִּשְׁבִילֵךְ · ' + top.activity.he[0]) : text('עוֹד רַעְיוֹנוֹת')}</span>
+      </button>` : ''}
+    </div>
   </div>`;
 }
 
@@ -1101,7 +1151,7 @@ function focusTitle() {
   document.querySelector('main h1')?.focus({ preventScroll: true });
 }
 
-function startMission(mission, skipLesson = false, letterMode = 'recognition') {
+function startMission(mission, skipLesson = false, letterMode = 'recognition', practiceWord) {
   if (!isPracticeAvailable(mission)) return;
   if (mission === 'characters' && !skipLesson) { openCharacters(); return; }
   if (mission === 'math') { openNumberMenu(); return; }
@@ -1118,7 +1168,7 @@ function startMission(mission, skipLesson = false, letterMode = 'recognition') {
   }
   const letterIds = mission === 'letters' && letterMode !== 'words' ? recognitionGroup().map(letter => letter.id) : null;
   if (letterIds) recognitionPreview = null;
-  const questions = createSession(mission, { ...settings, letterMode, learning:learner.items, readingRecent: readingPractice.recent[settings.reading], letterPractice: progress.letterPractice, letterIds, characterPractice });
+  const questions = createSession(mission, { ...settings, letterMode, practiceWord, learning:learner.items, readingRecent: readingPractice.recent[settings.reading], letterPractice: progress.letterPractice, letterIds, characterPractice });
   if (mission === 'hebrew' && settings.reading === LITTLE_STORIES.route.level) {
     for (const index of actOutSteps(questions)) {
       const question = questions[index];
@@ -1136,10 +1186,10 @@ function startMission(mission, skipLesson = false, letterMode = 'recognition') {
   announcements.say(['good-luck', ...(mission === 'characters' ? round.characterMode === 'mixed' ? ['characters-intro', q.prompt] : [q.prompt] : mission === 'hebrew' ? [...new Set([READING_LEVELS[round.reading].clip, q.prompt])] : [mission === 'letters' ? q.prompt : MISSIONS[mission].intro]), ...(q.showModel ? ['letters-recognition-hint'] : []), ...(q.targetClip ? [q.targetClip] : [])]);
 }
 
-function startReadingLevel(level) {
+function startReadingLevel(level, pick) {
   if (!Object.hasOwn(READING_LEVELS, level)) return;
   settings.reading = level;
-  startMission('hebrew', true);
+  startMission('hebrew', true, 'recognition', pick?.focus[0]);
 }
 
 function leaveTo(destination) {
@@ -1711,10 +1761,11 @@ function openNumberMenu() {
   announcements.say(numberClip('menu'));
 }
 
-function startNumberRound(path) {
+function startNumberRound(path, pick) {
   if (!Object.hasOwn(NUMBER_PATHS, path)) return;
   checkpoint(); narrator.stop(); round = null; journeyPlan = null;
-  numberRound = numberDrafts[path] || newNumberRound(path, settings.mathMax, learner.items);
+  const cap = Math.min(pick?.cap ?? settings.mathMax, settings.mathMax);
+  numberRound = numberDrafts[path] || newNumberRound(path, cap, learner.items, Math.random, pick?.focus[0]);
   view = 'number-round'; render(); focusTitle();
   numberController.replay();
 }
@@ -2104,9 +2155,13 @@ function renderLearningHub(){
   </div>`;
   app.innerHTML = `${header()}<main id="main" class="learning-hub" data-hub="${hub}"><button class="text-button back-button" data-action="home">${uiIcon('home')} לְבֵית הַחֲבֵרִים</button><section class="learning-hub-heading"><h1 tabindex="-1">${hebrew ? 'עִבְרִית' : 'מִפְרַץ הָאַנְגְּלִית'}</h1>${pup(hebrew ? 'luli' : 'bobi')}</section>${picker}${sections}</main>${footer()}`;
 }
-function startJourney(mode,level,challenge=false){
+function startJourney(mode,level,challenge=false,pick){
   if(!JOURNEYS[mode])return;checkpoint();narrator.stop();round=null;
-  const key=journeyKey({mode,level,challenge});journeyPlan=resumeJourney(journeyDrafts[key])||newJourney(mode,level,learner.items,{mathMax:settings.mathMax,challenge});view='journey';checkpoint();render();focusTitle();
+  const key = journeyKey({mode,level,challenge});
+  journeyPlan = resumeJourney(journeyDrafts[key]) || newJourney(mode, level, learner.items, {
+    mathMax: settings.mathMax, challenge, focus: pick?.focus, color: pick?.color,
+  });
+  view='journey';checkpoint();render();focusTitle();
   if(mode!=='stories'||adventurePhase(journeyPlan.index, journeyLength(journeyPlan))==='warmup')journeyController.replay(false, journeyPlan.index === 0);
 }
 function renderJourney(){
@@ -2133,17 +2188,17 @@ function renderPark(){
 
 // Menu taps and public guide links use the same actions. A URL only supplies
 // a catalog ID. Its route and every parameter come from local game content.
-function followRoute({ action, kind, mission, level, mode, path, challenge, form, area, game }) {
+function followRoute({ action, kind, mission, level, mode, path, challenge, form, area, game }, pick) {
   switch (action) {
     case 'mission': startMission(mission); break;
     case 'mission-direct': startMission(mission, true); break;
-    case 'reading-level': startReadingLevel(level); break;
-    case 'journey-start': startJourney(mode, level, challenge); break;
+    case 'reading-level': startReadingLevel(level, pick); break;
+    case 'journey-start': startJourney(mode, level, challenge, pick); break;
     case 'daily-start': startDaily(path ?? availableDailyDraft(daily.drafts)?.draft.path ?? dailySuggestion(learner.items, daily.finished, progress)); break;
     case 'picnic-start': startPicnicRound(path); break;
     case 'delivery-start': startDeliveryRound(path); break;
     case 'play-lab': openPlayRound(kind); break;
-    case 'number-start': startNumberRound(path); break;
+    case 'number-start': startNumberRound(path, pick); break;
     case 'number-write': openNumberWriting(); break;
     case 'number-dictation': openNumberDictation(); break;
     case 'fruit-cutting': openFruitCutting(); break;
@@ -2176,7 +2231,7 @@ function openGuide(trigger, restore = false) {
   stopStickerPlayback();
   narrator.stop();
   gameGuide ??= createGuide({
-    launch: item => launchGuideActivity(item, true),
+    launch: (item, pick) => launchGuideActivity(item, true, pick),
     dismiss() {
       if (history.state?.puppyGuide) history.back();
       else gameGuide.close();
@@ -2196,8 +2251,9 @@ function openGuide(trigger, restore = false) {
     const from = history.state?.puppyPlay || null;
     history.pushState({ puppyGuide: true, from }, '', pageUrl() + '#guide');
   }
+  const recommendation = homeSuggestion();
   gameGuide.open(trigger, {
-    pick: homeSuggestion().activity,
+    pick: recommendation.activity, recommendation,
     full: progress.stickers.length >= STICKERS.length,
     nikud: settings.nikud,
     confirm: !['home', 'album', 'chapters', 'picnic-map', 'delivery-map', 'learning-hub', 'reading-levels',
@@ -2217,12 +2273,12 @@ function leaveForGuide() {
   return true;
 }
 
-function launchGuideActivity(item, push) {
+function launchGuideActivity(item, push, pick) {
   if (!leaveForGuide()) return;
   if (push) history.pushState({ puppyPlay: item.id }, '', pageUrl() + '#play/' + item.id);
   linkedView = null;
   if (item.route.language) settings.letterLanguage = item.route.language;
-  followRoute(item.route);
+  followRoute(item.route, pick);
   linkedView = view;
   linkedId = item.id;
 }
@@ -2310,6 +2366,8 @@ app.addEventListener('click', event => {
       break;
     }
     case 'resume': resumeLatest(); break;
+    case 'practice-start': launchPick(homePicks[0]); break;
+    case 'practice-choices': openPicks(button); break;
     case 'writing-step': if(Object.hasOwn(WRITING_STEPS,button.dataset.step)){writingPractice.mode=button.dataset.step;letterDemo.recorded=false;save();render();if(writingPractice.mode!=='trace')announcements.say(writingPractice.mode==='paper'?'journey-paper':writingPractice.mode==='copy'?'journey-copy-letters':'journey-memory-letters');}break;
     case 'name-letter': selectLetter(Number(button.dataset.index));break;
     case 'sticker-play':

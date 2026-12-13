@@ -241,8 +241,9 @@ export function createGuide({ launch, dismiss, listen, silence }) {
       tool('stay').focus();
       return;
     }
+    const personal = (link || restoreFocus)?.classList.contains('guide-pick');
     close();
-    launch(item);
+    launch(item, personal ? options.recommendation : undefined);
   }
 
   search.addEventListener('input', () => { group = ''; draw(); });

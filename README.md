@@ -32,7 +32,9 @@ New scored adventures have six steps. Existing ten-step drafts can be finished a
 
 Tap the Pikachu or Stitch sticker on any screen to hear “Pika pika” or Stitch’s ukulele. If Ava is speaking, the last sticker you tapped waits for her to finish. These taps work offline and leave the current question and album as they were.
 
-The home screen offers **ממשיכות** for the last unfinished activity Ariel worked on in this browser. Opening a question or watching the tracing demonstration leaves that choice in place. A partially traced letter resumes at the green dot. Copying and memory practice let her undo the last stroke, and the memory exercise keeps the model covered if she hid it. Otherwise **יוצאות להרפתקה** opens the suggested game. The game map is always available.
+The home screen offers **ממשיכות** for the last unfinished activity Ariel worked on in this browser. Opening a question or watching the tracing demonstration leaves that choice in place. A partially traced letter resumes at the green dot. Copying and memory practice let her undo the last stroke, and the memory exercise keeps the model covered if she hid it. When nothing is in progress, **נשחק** starts the featured activity. The game map is always available.
+
+Choose **עוד רעיונות** or the **גם בשבילך** button below Continue to see Luli’s picks. Tap a speaker to hear a sample, or choose a card to play. Based on existing practice history, Luli can bring back a word or a number problem, suggest a small new challenge or offer a different subject. For example, independent counting can lead to a first addition game with sums up to five. A smaller range lasts for that round. The parent setting stays the same. Listening to a sample leaves the round, learning record and sticker album unchanged.
 
 The album features a playable sticker and a shortcut to its page. Decorating the park costs no stickers. The undo button reverses the last change during this visit while that decoration is still current.
 

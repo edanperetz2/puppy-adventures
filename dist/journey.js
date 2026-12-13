@@ -50,6 +50,7 @@ for (const [letter, examples] of Object.entries(LETTER_EXAMPLES)) {
   }
 }
 export const ENGLISH_WORDS = [...listeningWords.values()];
+export const singleWordClip = word => word.clip || (['ball','car'].includes(word.id) ? 'journey-en-' + word.id : 'en-' + word.id);
 export const ENGLISH_PICTURES = makeEnglishPictureBank(ENGLISH_WORDS, WORDS, COLORS);
 const englishLevels = ['single', 'pairs', 'cars', ...Object.keys(MATCH_LEVELS)];
 export const STORY_RELATIONS = ['on', 'under', 'beside'];
@@ -125,13 +126,17 @@ export function newJourney(mode,level,items={},options={}) {
   const words=selected.length?Array.from({length:SESSION_LENGTH},(_,i)=>selected[i%selected.length]).sort((a,b)=>a.level-b.level).map(w=>w.id):[];
   const familiar=['dog','cat','red','blue'];
   const known=Object.keys(items).filter(id=>id.startsWith('english:single:')&&items[id].independent>0).map(id=>id.split(':').at(-1)).filter(id=>ENGLISH_WORDS.some(x=>x.id===id));
-  const newWord = ENGLISH_WORDS.find(word => !familiar.includes(word.id) && !known.includes(word.id));
-  const reviewPool = ENGLISH_WORDS.filter(word => !familiar.includes(word.id));
+  // A personal pick puts up to two familiar or previously supported words
+  // in the warm-up. Everything needed for a replay fits the existing plan.
+  const focus = mode === 'english' && cleanLevel === 'single'
+    ? [...new Set(options.focus || [])].filter(id => ENGLISH_WORDS.some(word => word.id === id)).slice(0, 2) : [];
+  const newWord = ENGLISH_WORDS.find(word => !familiar.includes(word.id) && !known.includes(word.id) && !focus.includes(word.id));
+  const reviewPool = ENGLISH_WORDS.filter(word => !familiar.includes(word.id) && !focus.includes(word.id));
   const fresh = (newWord || choosePractice(reviewPool, items, word => `english:single:${word.id}`, 1, Date.now(), rng)[0]).id;
   const review=choosePractice(ENGLISH_WORDS.filter(w=>known.includes(w.id)&&!familiar.includes(w.id)&&w.id!==fresh),items,w=>`english:single:${w.id}`,8,Date.now(),rng).map(w=>w.id);
   const knownColors=COLORS.filter(c=>['red','blue',...known].includes(c.id));
   const rankedColors = choosePractice(knownColors,items,c=>`english:pair:${c.id}-${cleanLevel==='cars'?'car':'ball'}`,knownColors.length,Date.now(),rng);
-  const firstColor = rankedColors[0].id;
+  const firstColor = rankedColors.find(c => c.id === options.color)?.id || rankedColors[0].id;
   const pairColors = [firstColor, rankedColors.find(c => distinctSpokenWords(firstColor, c.id)).id];
   const introduced=PHONICS.filter(p=>items[`phonics:sound:${p.id}`]?.seen).length;
   const blendPool = mode === 'sounds' && cleanLevel === 'blend' ? blendLessons : BLEND_GROUPS;
@@ -143,7 +148,8 @@ export function newJourney(mode,level,items={},options={}) {
   const storyRoute = mode === 'stories' ? replayRoute(STORIES.find(story => story.id === cleanLevel), items, seed) : undefined;
   // Save the shuffled list in the round, so reopening preserves the clue and
   // newly learned words also get a turn as the easy opening questions.
-  const english = (mode === 'english' && cleanLevel === 'single' ? mix(warm, rng) : warm).concat(fresh);
+  const ordered = mode === 'english' && cleanLevel === 'single' ? mix(warm, rng) : warm;
+  const english = [...focus, ...ordered.filter(id => !focus.includes(id))].slice(0, 12).concat(fresh);
   const pictureTargets = mode === 'english' && Object.hasOwn(MATCH_LEVELS, cleanLevel)
     ? chooseEnglishPictureTargets(ENGLISH_PICTURES, cleanLevel, items, rng, options.challenge) : null;
   const pictureRound = pictureTargets ? { ...(options.challenge ? {challenge:true} : {}), pictureTargets, pictureChoices: englishPictureChoices(ENGLISH_PICTURES, pictureTargets, seeded(seed), options.challenge ? null : {items, level:cleanLevel}) } : {};
@@ -273,7 +279,7 @@ export function journeyQuestions(plan) {
           ...mix(singlePool.filter(entry => warm.includes(entry.id) && !pool.includes(entry)), contrastRng),
         ]);
       const newWord=plan.level==='single'?i===introduction&&(plan.revision!==2||plan.introducing!==false):i===0;
-      const singleClip = target.clip || (['ball','car'].includes(target.id) ? `journey-en-${target.id}` : `en-${target.id}`);
+      const singleClip = singleWordClip(target);
       result.push({kind:pair?'pair':'single',target,choices,answer:id(target),key:pair?`english:pair:${id(target)}`:`english:single:${target.id}`,prompt:pair?'journey-english-two':'journey-english-one',clip:pair?`journey-en-${id(target)}`:singleClip,model:newWord||pair&&!challenge,newWord});
     } else if(plan.mode==='objects') {
       const kind=plan.level;

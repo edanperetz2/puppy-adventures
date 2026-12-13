@@ -41,7 +41,23 @@ Timing compares three fresh visits per version on the same 390-pixel phone emula
 | 2 · Continue and feedback | Resume active lessons, make writing and controls easier to reach, and show more precise learning feedback. | 2.29.0 on main |
 | 3 · Interactive stickers | Turn a tap on any earned sticker into a large, illustrated play space. Let Ariel move it, gather three objects, celebrate and play again. | 2.30.0 confirmed live in the app |
 | 4 · Game guide | Browse topics, find a game in Hebrew or English, hear a sample and start it directly. Show which games earn stickers. | 2.31.0 deployed from main |
-| 5 · Story and shadows | Carry a personal stamp through a story. Explore how a moving puppet changes the size of its shadow. | 2.32.0 private preview |
+| 5 · Story and shadows | Carry a personal stamp through a story. Explore how a moving puppet changes the size of its shadow. | 2.32.0 deployed from main |
+| 6 · Personalized learning | Keep Continue first and offer Luli’s suggested practice, review and next steps in English, Hebrew and math. | 2.33.0 private preview |
+| 7 · Living stories | Carry earlier choices into the other ten stories. | Planned |
+| 8 · Interactive laboratories | Expand hands-on experiments, boats and theatre. | Planned |
+| 9 · Ariel’s world | Add interactive park decorations, discoveries and sticker milestones. | Planned |
+| 10 · Parent dashboard | Visualize progress and make suggestions for practice easier to find. | Planned |
+| 11 · Performance and reliability | Review startup, offline behavior, narration and accessibility on devices. | Planned |
+
+### Reviewing Luli’s picks
+
+The game chooses up to one activity per subject from existing learning records. No suggestion is saved or sent to another service. A started game keeps its ID, questions, options and hints. The newest played draft stays first on Home. The other cards can reopen earlier drafts. The game map stays available, and choosing a card never changes how a sticker is earned.
+
+- **Practise together.** For each activity, take up to six recent items from the past week. Prioritize practice if at least two items and at least half of that set have support recorded without independent success. This is an invitation to practise, never a rating. Seeing a new question or hearing a preview alone does not qualify it.
+- **Try a next step.** Four different recent independent counts can suggest a first addition round up to five. Hebrew reading follows the existing progression after a completed round. A two-word English suggestion needs independent recall of both the color and the object on two dates at least 20 hours apart.
+- **Revisit.** Independent recall becomes due after 1, 2, 4, 7 or 14 days as successful practice days accumulate. A pick can reserve up to two English words, one Hebrew reading target or a number case in its normal difficulty range. Little Stories keeps its own sequence. Other choices rotate by recency.
+
+For a repeatable check, use a separate album with supported answers for cat and dog, several independent counts today and an independent reading of דג three days ago. Open **עוד רעיונות** and listen. Check that the album and learning history stay unchanged. Start English, answer cat, leave on dog, reopen and continue. Finish the six steps and verify one sticker. The suggested addition round should stay within five while the parent limit remains unchanged. Test a saved game and cached speech offline, both themes, larger text, keyboard controls and vowel marks off.
 
 ### Reviewing the picture and shadow experiment
 
@@ -60,5 +76,5 @@ The game list in `dist/activity-catalog.js` uses stable IDs for public links, sh
 ## Recommended order for the next changes
 
 1. **Share the round lifecycle, then split by subject.** The main entry currently owns routing, rendering, settings, draft management and reward decisions. Scored games need one contract for starting, checkpointing, resuming and awarding exactly once. Clock lessons and open-ended play can keep their own completion rules. Keep the existing save keys and identifiers while moving one game at a time, beginning with a scored path. Test old rounds, reload, a second tab, and delayed sync before migrating the next path.
-2. **Make the child’s next step clear.** Keep the map open for choice. Put the best next activity beside any resume choice and explain it in one short line or voice prompt. Use recent independent answers to decide when to suggest an easier example, a different review item or a harder stage. Continue offering optional English reading after listening. [What Works Clearinghouse guide to early math progression](https://ies.ed.gov/ncee/WWC/PracticeGuide/18)
+2. **Review the child’s next step.** In the Phase 6 preview, check whether a child can resume, hear a suggestion and find another activity independently. Watch for suggestions that repeat too often. Continue offering optional English reading after listening. [What Works Clearinghouse guide to early math progression](https://ies.ed.gov/ncee/WWC/PracticeGuide/18)
 3. **Load each subject when chosen and sharpen its feedback.** Once catalog and save contracts are in place, split the larger story and reading banks behind their activity entry points. Measure first screen and first round separately. Use an animation to explain a change, such as a hand moving one tick or soap moving the pepper. Give movable objects large targets and a tap-select/tap-place option. [W3C guidance on alternatives to dragging](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements)
