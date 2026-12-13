@@ -31,6 +31,7 @@ import { mountLetterPad } from './letter-pad.js?v=2.3.1-number-writing';
 import { nextReadingStage, sanitizeReadingPractice, finishReadingPractice } from './reading.js?v=2.7.0-science';
 import { stickerPage } from './stickers.js';
 import { albumSticker, rewardSticker, createStickerPlayer } from './playable-stickers.js';
+import { createStickerStage } from './sticker-stage.js';
 import { suggestedLetters, practicedLetterCount, recordLetters, recognitionTargets } from './letter-progress.js';
 import { CHARACTERS, CHARACTER_COLLECTIONS, CHARACTER_LEVELS, CHARACTER_MODES, characterCollection, selectCharacterLevel, sanitizeCharacterPractice, finishCharacterPractice, nextCharacterLevel } from './characters.js?v=2.2.2-six';
 import { characterMenu, characterPictureQuestion, characterAnswer, characterAnswerLabel, characterMissionArt, characterName } from './characters-view.js?v=2.2.2-six';
@@ -226,9 +227,11 @@ const stickerPlayer = createStickerPlayer({
   interrupt: () => { companions.stop(); narrator.stop(); },
   status: document.querySelector('#sticker-announcement'),
 });
+const stickerStage = createStickerStage({ player:stickerPlayer, motion:motionEnabled });
 function stopStickerPlayback() {
   trialController?.pause();
   companions.stop();
+  stickerStage.close();
   stickerPlayer.stop();
 }
 narrator.enabled = settings.sound;
@@ -991,7 +994,7 @@ function renderAlbum() {
       <span>בעמוד הזה גילית ${page.entries.filter(entry => entry.unlocked).length} מתוך ${page.entries.length} מדבקות</span>
       <div aria-hidden="true">${page.entries.map(entry => `<i class="${entry.unlocked ? 'found' : ''}"></i>`).join('')}</div>
     </div>
-    ${page.entries.some(entry => entry.unlocked) ? `<p class="album-play-hint">${settings.nikud ? 'גְּעִי בְּמַדְבֵּקָה וּגְלִי מָה קוֹרֶה!' : 'געי במדבקה וגלי מה קורה!'}</p>` : ''}
+    ${page.entries.some(entry => entry.unlocked) ? `<p class="album-play-hint">${settings.nikud ? 'גְּעִי בְּמַדְבֵּקָה כְּדֵי לְשַׂחֵק אִתָּהּ!' : 'געי במדבקה כדי לשחק איתה!'}</p>` : ''}
     <div class="sticker-grid">${page.entries.map(albumSticker).join('')}</div>
     <nav class="album-pagination album-bottom-pages" aria-label="דפדוף בתחתית האלבום">${previousButton}${nextButton}</nav>
     <button class="primary-button" ${activityButton(homeSuggestion().activity.route)}>יוצאות להרפתקה ${uiIcon('arrow')}</button>
@@ -2194,7 +2197,7 @@ app.addEventListener('click', event => {
     case 'name-letter': selectLetter(Number(button.dataset.index));break;
     case 'album': albumPageIndex = null; if (view === 'game') leaveTo('album'); else { narrator.stop(); view = 'album'; render(); focusTitle(); announcements.say('stickers'); } break;
     case 'sticker-play':
-      if (progress.stickers.includes(button.dataset.sticker)) stickerPlayer.play(button, settings);
+      stickerStage.open(button, progress.stickers, settings);
       break;
     case 'album-page': turnAlbumPage(Number(button.dataset.page)); break;
     case 'album-latest': turnAlbumPage(null); break;

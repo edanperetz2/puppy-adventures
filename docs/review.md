@@ -33,6 +33,16 @@ New scored rounds use six steps. The compatibility tests also cover saved ten-st
 
 Timing compares three fresh visits per version on the same 390-pixel phone emulation with 80 ms latency, 360 KB/s throughput and CPU throttled 4×. Transfer through offline setup was measured separately with registration enabled. The test also downloaded the entire library on request and upgraded an installed copy, then played recordings offline and reopened the existing 26-sticker fixture.
 
+## Current improvement plan
+
+| Phase | Focus | Review point |
+| --- | --- | --- |
+| 1 · Album safety | Keep earned stickers through upgrades, retries and rollback. Provide a parent backup and restore flow. | 2.28.0 on main |
+| 2 · Continue and feedback | Resume active lessons, make writing and controls easier to reach, and show more precise learning feedback. | 2.29.0 on main |
+| 3 · Interactive stickers | Turn a tap on any earned sticker into a large, illustrated play space. Let Ariel move it, gather three objects, celebrate and play again. | Private preview before release |
+
+Check Phase 3 from the album, Home and a completed round. The sticker game is for free play. It must leave sticker IDs, learning history, saved rounds and the park untouched. Check mute, reduced motion, keyboard play, offline use and returning to the same album page in both themes.
+
 ## Recommended order for the next changes
 
 1. **Define the activity catalog once.** Give each activity a stable ID and a short description of what it teaches, its entry route, narration, and whether it awards a sticker. Drive the home, guide, recommended activity and browser tests from that catalog. Today those surfaces describe the same games independently, which is how old guide claims survived changes to the app. Use the catalog to give Browser Back and direct links a consistent destination.

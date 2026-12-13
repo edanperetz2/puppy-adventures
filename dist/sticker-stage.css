@@ -1,0 +1,162 @@
+/* A play badge distinguishes an interactive prize from decorative artwork. */
+.playable-sticker:not(.sticker)::after {
+  content:""; position:absolute; inset:auto auto 2% 1%; width:clamp(24px,30%,40px); aspect-ratio:1;
+  background:center/50% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 3Q4 1 6 2L18 9Q20 10 18 11L6 18Q4 19 4 17Z' fill='%23432584'/%3E%3C/svg%3E"),linear-gradient(#ffec8c,#ffb62f);
+  border:2px solid white; border-radius:50%; box-shadow:0 3px 7px #27154f4d; pointer-events:none;
+}
+
+/* The illustration, three large targets and the two ways to play stay
+   together. Short landscape screens place the controls beside the scene. */
+html dialog.sticker-stage {
+  --board:min(524px,calc(100vw - 22px),max(268px,calc(100svh - 278px)));
+  --studio-ink:#29204e; --studio-accent:#6841de; --studio-button:#ede9ff;
+  --studio-soft:#edeaff; --studio-base:#fff; --studio-edge:#dbd1fc;
+  --studio-top:linear-gradient(110deg,#532aa5,#3b309f 48%,#291963);
+  --studio-action:linear-gradient(130deg,#8955f4,#5231d2);
+  --studio-shade:#4425a4;
+  max-width:calc(100vw - 12px); max-height:calc(100dvh - 12px);
+  width:max-content; padding:0; margin:auto;
+  border:3px solid var(--studio-base); border-radius:30px;
+  background:var(--studio-base); color:var(--studio-ink);
+  box-shadow:0 16px 74px #13073870,0 0 0 6px #ffffff2b;
+  overscroll-behavior:contain; scrollbar-width:none; isolation:isolate;
+}
+html dialog.sticker-stage::backdrop { background:#151031ac; backdrop-filter:blur(6px) }
+html[data-theme=classic] dialog.sticker-stage {
+  --studio-ink:#254945; --studio-accent:#197368; --studio-button:#e6f4eb;
+  --studio-soft:#ebf7ed; --studio-base:#fffdf3; --studio-edge:#c5e6d6;
+  --studio-top:linear-gradient(120deg,#137673,#164c50); --studio-shade:#11534b;
+  --studio-action:linear-gradient(135deg,#35a486,#15766b);
+}
+.sticker-studio { width:var(--board); display:grid; grid-template-columns:100%; text-align:center }
+.sticker-stage :is(button,svg) { display:block }
+.sticker-stage button { padding:0; margin:0; font:inherit; touch-action:manipulation }
+.sticker-stage button:focus-visible { outline:4px solid #ffbb2d; outline-offset:1px; z-index:8 }
+.sticker-stage .sticker-banner {
+  background:url('./assets/orbit-stars.svg') center/365px,var(--studio-top);
+  display:grid; grid-template-columns:46px 1fr 46px; gap:5px; padding:11px 14px;
+  align-items:center; color:white;
+}
+.sticker-stage #sticker-name { font-weight:800; font-size:clamp(19px,5.6vw,26px); line-height:1.32; color:white; margin:2px 0 0 }
+.sticker-banner small { font-size:14px; color:#ffe599; font-weight:650; line-height:1.3 }
+.sticker-stage .studio-round {
+  display:grid; width:46px; height:46px; place-items:center; background:#ffffff24;
+  border:1px solid #fff6; color:white; box-shadow:0 3px #1d085837; border-radius:50%;
+}
+.sticker-stage .studio-round[data-stage=close] { background:#fff; color:var(--studio-ink) }
+.sticker-stage .studio-round:active { transform:translateY(2px); box-shadow:none }
+.sticker-stage .sticker-field {
+  width:var(--board); aspect-ratio:1; position:relative; isolation:isolate; overflow:hidden; background:#3c257e;
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+}
+.sticker-stage .sticker-field button { touch-action:none; transition:none }
+.sticker-field :is(svg,span,i) { pointer-events:none }
+.sticker-stage .sticker-land,.sticker-mover,.sticker-sparks {
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+}
+.sticker-mover { transform:translate(50%,51%) }
+.sticker-field .sticker-actor {
+  position:absolute; width:52%; aspect-ratio:1; inset:0 auto auto 0; border-radius:50%;
+  background:transparent; pointer-events:auto; transform:translate(-50%,-50%); cursor:grab;
+}
+.sticker-field .sticker-actor:active { cursor:grabbing; transform:translate(-50%,-50%) }
+.sticker-actor::before {
+  content:""; position:absolute; inset:81% 10% -4%; background:radial-gradient(ellipse closest-side,#1913474d,transparent);
+}
+.sticker-field .sticker-prop {
+  display:block; width:100%; height:100%; position:relative;
+  filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(3px 0 0 #fff)
+    drop-shadow(-3px 0 0 #fff) drop-shadow(0 5px 0 #3b2264a6) drop-shadow(0 10px 12px #2513543d);
+}
+.sticker-field .sticker-prop > .sticker-hero { display:block; width:100%; height:100%; margin:0; overflow:visible }
+.sticker-field .sticker-actor .sticker-caption { display:none }
+.sticker-stage .sticker-prop .pup { filter:none }
+.sticker-stage .sticker-field .sticker-actor:focus-visible { outline:3px dashed #fff; outline-offset:1px }
+.sticker-field button.sticker-target {
+  position:absolute; width:19%; min-width:48px; min-height:48px; aspect-ratio:1; padding:1.2%;
+  border-radius:50%; background:transparent; transform:translate(-50%,-50%);
+}
+.sticker-field button.sticker-target:active { transform:translate(-50%,-50%) scale(.96) }
+.sticker-field .sticker-target span {
+  display:grid; place-items:center; width:100%; height:100%; border-radius:50%;
+  background:radial-gradient(ellipse at 40% 10%,#c1daff 1%,#8965ef 40%,#6637b9 78%);
+  box-shadow:inset 0 3px #fff6,inset 0 -4px #4525a696,0 4px #45207a82,0 0 0 5px #fff3,0 0 24px 7px #ffe9999e;
+  border:2.5px solid #fffbdb;
+}
+.sticker-field .sticker-target svg { width:78%; filter:drop-shadow(0 3px 1px #2d11595c) }
+.sticker-field .sticker-target::after {
+  content:""; position:absolute; top:1%; right:3%; width:26%; aspect-ratio:1;
+  background:white; clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);
+}
+.sticker-field .sticker-target:disabled { visibility:hidden }
+.sticker-field .sticker-sparks i { position:absolute; display:block; aspect-ratio:1 }
+.sticker-sparks i.paper-bit { aspect-ratio:.48; border-radius:3px }
+.sticker-sparks svg { width:100% }
+.sticker-stage .sticker-call {
+  pointer-events:none; position:absolute; left:50%; bottom:3.5%; transform:translateX(-50%);
+  width:max-content; max-width:78%; margin:0; padding:6px 15px;
+  background:#fffdf4; border:2px solid #fff; border-radius:18px; color:var(--studio-ink);
+  box-shadow:0 4px 0 #20104d2e,0 6px 20px #20104d33; line-height:1.38;
+  font-size:clamp(15px,4vw,19px); font-weight:700;
+}
+.sticker-field .sticker-call:empty { display:none }
+.sticker-field.sticker-win::before {
+  content:""; position:absolute; inset:0; z-index:-1; background:repeating-conic-gradient(#ffea8980 0 8deg,transparent 9deg 20deg);
+  mask-image:radial-gradient(circle,#000 15%,transparent 70%);
+}
+.sticker-win .sticker-land { z-index:-2 }
+.sticker-win .sticker-call { background:#ffed8f; border-color:#fff7c7; font-size:21px; padding:8px 23px }
+.sticker-stage .sticker-console { padding:14px 18px 17px; position:relative }
+.sticker-goal { display:flex; align-items:center; justify-content:center; gap:13px }
+.sticker-goal strong { font-weight:800; line-height:1.35; font-size:clamp(18px,4.7vw,22px); color:var(--studio-ink) }
+.sticker-slots { display:flex; gap:4px; flex-shrink:0 }
+.sticker-slots span {
+  display:grid; place-items:center; width:clamp(28px,8.2vw,36px); aspect-ratio:1;
+  border-radius:50%; background:var(--studio-soft); border:1.5px dashed var(--studio-edge);
+}
+.sticker-slots svg { width:85%; opacity:.42; filter:grayscale(1) }
+.sticker-slots .filled { border:1px solid #ffba29; background:#ffe385; box-shadow:0 2px #efad26 }
+.sticker-slots .filled svg { opacity:1; filter:drop-shadow(0 1px 1px #4d166962) }
+.sticker-stage #sticker-how { margin:5px 0 13px; font-size:clamp(14px,3.7vw,16px); color:var(--studio-ink); line-height:1.45 }
+.sticker-stage .sticker-status { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+.sticker-actions { display:flex; justify-content:center; gap:10px }
+.sticker-stage .sticker-actions button {
+  flex:1; display:flex; gap:7px; min-height:50px; align-items:center; justify-content:center; padding:6px;
+  border-radius:17px; background:var(--studio-action); color:white; font-weight:700;
+  font-size:clamp(16px,4.2vw,19px); line-height:1.4;
+  box-shadow:0 4px var(--studio-shade),inset 0 2px #ffffff3b; max-width:275px;
+}
+.sticker-stage .sticker-actions [data-stage=other] { background:var(--studio-button); color:var(--studio-accent); box-shadow:0 4px var(--studio-edge) }
+.sticker-actions svg { width:24px; height:24px }
+.sticker-stage .sticker-actions button:active { transform:translateY(3px); box-shadow:none }
+@media(max-width:360px), (max-height:640px) {
+  .sticker-stage .sticker-banner { padding:8px 10px }
+  .sticker-stage .sticker-console { padding:10px 9px 13px }
+  .sticker-stage .sticker-actions button { font-size:15px; min-height:46px; gap:4px }
+  .sticker-stage .sticker-actions svg { width:21px; height:21px }
+  .sticker-stage .sticker-goal { gap:8px }
+  .sticker-stage #sticker-how { margin:5px 0 9px }
+}
+@media(orientation:landscape) and (max-height:590px) and (min-width:530px) {
+  html dialog.sticker-stage { --board:min(calc(100svh - 26px),54vw); max-height:calc(100dvh - 10px) }
+  .sticker-studio { width:auto; grid-template-columns:min(40vw,300px) var(--board); grid-template-rows:auto 1fr }
+  .sticker-stage .sticker-field { grid-row:1/3; grid-column:2 }
+  .sticker-stage .sticker-banner { padding:9px 6px; gap:3px }
+  .sticker-stage .sticker-call { bottom:2%; font-size:14px; padding:4px 10px; max-width:92% }
+  .sticker-stage #sticker-name { font-size:18px }
+  .sticker-stage .sticker-console { display:flex; flex-direction:column; justify-content:center; gap:6px; padding:8px 9px 13px }
+  .sticker-goal { flex-direction:column; gap:5px }
+  .sticker-stage #sticker-how { margin:2px 0 }
+  .sticker-stage .sticker-actions { gap:5px }
+  .sticker-stage .sticker-actions button { font-size:14px; padding:4px; line-height:1.25 }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.still) dialog.sticker-stage[open] { animation:studio-open .29s cubic-bezier(.2,.8,.4,1.13) }
+  html:not(.still) .sticker-field .sticker-target span { animation:studio-shimmer 1.5s ease-in-out 3 }
+  html:not(.still) .sticker-field .sticker-target:nth-child(even) span { animation-delay:.23s }
+  html:not(.still) .sticker-slots .filled { animation:studio-pop .4s ease-out }
+  html:not(.still) .sticker-call:not(:empty) { animation:studio-pop .33s ease-out }
+}
+@keyframes studio-open { from { opacity:.45; transform:scale(.7) } }
+@keyframes studio-shimmer { 50% { transform:scale(1.09) rotate(7deg) } }
+@keyframes studio-pop { 0% { scale:.5 } 65% { scale:1.15 } }
