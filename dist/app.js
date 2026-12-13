@@ -1354,6 +1354,7 @@ function openDialog(content) {
   dialog.innerHTML = `<button class="dialog-close circle-button" aria-label="סגירה" data-dialog="close">${uiIcon('close')}</button>${companionStickers()}${content}`;
   dialog.querySelector('[data-dialog="close"]').onclick = closeDialog;
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
   const heading = dialog.querySelector('#parent-title');
   if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
 }
@@ -1371,7 +1372,7 @@ function closeDialog(updatePreferences = false) {
 
 function parentGate() {
   narrator.stop();
-  openDialog(`<span class="section-kicker">רגע קטן להורים</span><h2 id="parent-title">פינת ההורים</h2><p>כדי לפתוח את ההגדרות, מה התוצאה?</p><form id="parent-gate"><label class="gate-label" for="gate-answer"><span dir="ltr">7 × 3 = ?</span></label><input id="gate-answer" name="answer" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="תשובה לחידה" required><p id="gate-error" role="status"></p><button class="primary-button" type="submit">כניסה</button></form>`);
+  openDialog(`<div class="parent-cover"><span class="section-kicker">רגע קטן להורים</span><h2 id="parent-title">פינת ההורים</h2></div><p>כדי לפתוח את ההגדרות, מה התוצאה?</p><form id="parent-gate"><label class="gate-label" for="gate-answer"><span dir="ltr">7 × 3 = ?</span></label><input id="gate-answer" name="answer" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="תשובה לחידה" required><p id="gate-error" role="status"></p><button class="primary-button" type="submit">כניסה</button></form>`);
   dialog.querySelector('form').onsubmit = event => {
     event.preventDefault();
     if (dialog.querySelector('input').value.trim() === '21') renderSettings();
@@ -1381,7 +1382,13 @@ function parentGate() {
 }
 
 function renderSettings() {
-  openDialog(`<span class="section-kicker">מתאימות את ההרפתקה</span><h2 id="parent-title">פינת ההורים</h2><form id="settings-form">
+  openDialog(`<div class="parent-cover"><span class="section-kicker">מתאימות את ההרפתקה</span><h2 id="parent-title">פינת ההורים</h2></div>
+    <nav class="family-links orbit-only" aria-label="מעבר מהיר בפינת ההורים">
+      <button data-target="progress-panel">התקדמות</button>
+      <button data-target="family-panel">אלבום משפחתי</button>
+      <button data-target="offline-panel">בלי אינטרנט</button>
+    </nav>
+    <form id="settings-form">
     <label class="setting-toggle"><span><b>ניקוד בעברית</b><small>ברירת המחדל: מילים מנוקדות</small></span><input name="nikud" type="checkbox" ${settings.nikud ? 'checked' : ''}></label>
     <label class="setting-row"><span>מילים בעברית</span><select name="reading">${Object.entries(READING_LEVELS).map(([key, stage]) => `<option value="${key}" ${settings.reading === key ? 'selected' : ''}>${stage.number ? `שלב ${stage.number}: ` : ''}${stage.name} · ${stage.range}</option>`).join('')}</select></label>
     <label class="setting-row"><span>ספירה וחיבור עד</span><select name="mathMax">${[5, 10, 20].map(n => `<option value="${n}" ${settings.mathMax === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -1391,10 +1398,10 @@ function renderSettings() {
     <label class="setting-toggle"><span><b>תנועה וחגיגות</b><small>כיבוי מצמצם אנימציות</small></span><input name="motion" type="checkbox" ${settings.motion ? 'checked' : ''}></label>
     <p class="parent-note">בהרפתקה הבאה יופעלו הגדרות התרגול שבחרתם. באנגלית מתחילים בהקשבה. תרגול קריאה וכתיבה מופיע במסלולים משלו.</p>
     <button class="primary-button" type="submit">שמירת ההגדרות ${uiIcon('check')}</button></form>
-    <section class="parent-progress"><h3>מה כבר גילינו?</h3><p id="parent-progress-summary">${progress.sessions} הרפתקאות שלמות · ${progress.stickers.length} מדבקות</p><table><thead><tr><th>תחום</th><th>צעדי משחק ללא עזרה</th><th>צעדים עם הדגמה, רמז או ניסיון נוסף</th></tr></thead><tbody>${availableMissionIds.map(id => MISSIONS[id]).map(m => `<tr><th>${m.id === 'hebrew' ? 'עברית · מילים ושמות' : m.subject}</th><td data-independent="${m.id}">${progress.skills[m.id].correct - progress.skills[m.id].assisted}</td><td data-assisted="${m.id}">${progress.skills[m.id].assisted}</td></tr>`).join('')}</tbody></table><p class="parent-note">מוצגות רק הרפתקאות שהושלמו. זהו תיעוד משחק, ולא מבחן או הערכת יכולת.</p></section>
+    <section class="parent-progress" id="progress-panel"><h3>מה כבר גילינו?</h3><p id="parent-progress-summary">${progress.sessions} הרפתקאות שלמות · ${progress.stickers.length} מדבקות</p><table><thead><tr><th>תחום</th><th>צעדי משחק ללא עזרה</th><th>צעדים עם הדגמה, רמז או ניסיון נוסף</th></tr></thead><tbody>${availableMissionIds.map(id => MISSIONS[id]).map(m => `<tr><th>${m.id === 'hebrew' ? 'עברית · מילים ושמות' : m.subject}</th><td data-independent="${m.id}">${progress.skills[m.id].correct - progress.skills[m.id].assisted}</td><td data-assisted="${m.id}">${progress.skills[m.id].assisted}</td></tr>`).join('')}</tbody></table><p class="parent-note">מוצגות רק הרפתקאות שהושלמו. זהו תיעוד משחק, ולא מבחן או הערכת יכולת.</p></section>
     <div id="learning-parent">${parentLearning(learner)}</div>
     <section id="family-panel"></section>
-    <section class="offline-panel"><h3>משחק בלי אינטרנט</h3><p role="status">מכינות את המשחק לשימוש בלי אינטרנט…</p><button class="secondary-button" type="button" disabled>הורדת ההקלטות</button></section>
+    <section class="offline-panel" id="offline-panel"><h3>משחק בלי אינטרנט</h3><p role="status">מכינות את המשחק לשימוש בלי אינטרנט…</p><button class="secondary-button" type="button" disabled>הורדת ההקלטות</button></section>
     <p class="parent-note character-art-credit">איורי הדמויות: PAW Patrol / Rubble &amp; Crew © Spin Master Ltd. · <a href="https://dev.pawpatrol.com/character-guide" target="_blank" rel="noopener noreferrer">מדריך הדמויות הרשמי של מפרץ ההרפתקאות</a> · <a href="https://images.squarespace-cdn.com/content/v1/5595e2eee4b0b03840079b28/1685761053151-FY46DCUKCA43ODFF4MKK/image-asset.jpeg" target="_blank" rel="noopener noreferrer">McCown Design Agency</a>. משחק השמות נכלל בתחום עברית.</p>
     <p class="privacy-note">האלבום המשפחתי משתף מדבקות, התקדמות, היסטוריית למידה ופארק עם המכשירים שחוברו אליו בקוד. הרפתקאות פתוחות נשמרות בדפדפן שבו התחילו, וציורי הכתיבה נשארים במכשיר.</p>
     <p class="parent-note">הדמות סטיץ׳ שייכת לדיסני. האיור באדיבות <a href="https://www.disneyclips.com/images/lilostitch.html" target="_blank" rel="noopener noreferrer">Disneyclips.com</a>.</p>
@@ -1409,6 +1416,14 @@ function renderSettings() {
     onPaired: () => { pendingJoinCode = null; },
   });
   mountOfflineAudio(dialog.querySelector('.offline-panel'));
+  dialog.querySelector('.family-links').onclick = event => {
+    const link = event.target.closest('[data-target]');
+    if (!link) return;
+    const panel = document.getElementById(link.dataset.target);
+    panel.tabIndex = -1;
+    panel.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'start' });
+  };
   dialog.querySelector('#settings-form').onsubmit = event => {
     event.preventDefault();
     const form = new FormData(event.target);
@@ -1928,10 +1943,14 @@ function openLearningHub(subject) {
 function journeyKey({mode,level,challenge}) { return `${mode}:${level}${challenge ? ':challenge' : ''}`; }
 function journeyChoice(mode,level,label,description,icon,tag='',challenge=false){
   const saved=journeyDrafts[journeyKey({mode,level,challenge})];
-  return `<button class="learning-path-card" data-action="journey-start" data-journey="${mode}" data-level="${level}" ${challenge ? 'data-challenge="true"' : ''}><span class="learning-path-art">${art(icon)}</span>${tag?`<small class="learning-path-tag">${tag}</small>`:''}<h3>${label}</h3><p>${description}</p>${saved ? `<strong>מַמְשִׁיכוֹת מִצַּעַד ${saved.index+1} ${uiIcon('arrow')}</strong>` : ''}</button>`;
+  return `<button class="learning-path-card" data-action="journey-start" data-journey="${mode}" data-level="${level}" ${challenge ? 'data-challenge="true"' : ''}><span class="learning-path-art" aria-hidden="true" ${mode === 'workshop' ? `data-stage="${level}"` : ''}>${art(icon)}</span>${tag?`<small class="learning-path-tag">${tag}</small>`:''}<h3>${label}</h3><p>${description}</p>${saved ? `<strong>מַמְשִׁיכוֹת מִצַּעַד ${saved.index+1} ${uiIcon('arrow')}</strong><progress class="orbit-only resume-progress" aria-label="התקדמות" value="${saved.index}" max="${journeyLength(saved)}"></progress>` : ''}</button>`;
 }
 function renderLearningHub(){
-  const group = (title, cards) => `<section class="learning-group"><h2 class="learning-group-title">${title}</h2><div class="learning-paths">${cards}</div></section>`;
+  const filters = [['all', 'הַכֹּל']];
+  function group(id, label, title, cards, extra = '') {
+    filters.push([id, label]);
+    return `<section class="learning-group" data-group="${id}"><h2 class="learning-group-title">${title}</h2><div class="learning-paths">${cards}</div>${extra}</section>`;
+  }
   const card = (action, extra, title, description, icon) => `<button class="learning-path-card" data-action="${action}" ${extra}><span class="learning-path-art">${art(icon)}</span><h3>${title}</h3><p>${description}</p></button>`;
   const hebrew = hub === 'hebrew';
   let sections;
@@ -1944,8 +1963,8 @@ function renderLearningHub(){
     const workshop = ['חֲלָקִים קְטַנִּים וּמִלִּים מֻכָּרוֹת', 'מִלִּים אֲרֻכּוֹת יוֹתֵר', 'עוֹד אוֹתִיּוֹת וְצֵרוּפִים', 'אֶתְגָּר לְבִנְיַן מִלִּים']
       .map((description, i) => journeyChoice('workshop', i + 1, `שָׁלָב ${i + 1}`, description, 'pencil')).join('');
     const shelf = [...STORIES].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
-    sections = group('קוֹרְאוֹת וּמְשַׂחֲקוֹת', reading + detective) + group('סַדְנַת הַמִּלִּים', workshop)
-      + group('סִפּוּרִים שֶׁמְּשַׂחֲקִים', shelf.map(story => journeyChoice('stories', story.id, story.title, story.description, story.icon || 'house')).join(''));
+    sections = group('reading', 'קְרִיאָה', 'קוֹרְאוֹת וּמְשַׂחֲקוֹת', reading + detective) + group('workshop', 'סַדְנָה', 'סַדְנַת הַמִּלִּים', workshop)
+      + group('stories', 'סִפּוּרִים', 'סִפּוּרִים שֶׁמְּשַׂחֲקִים', shelf.map(story => journeyChoice('stories', story.id, story.title, story.description, story.icon || 'house')).join(''));
   } else {
     const listening = journeyChoice(ENGLISH_LISTENING.route.mode, ENGLISH_LISTENING.route.level, ...ENGLISH_LISTENING.he, ENGLISH_LISTENING.icon)
       + card('mission-direct', 'data-mission="english"', 'מִלִּים, צְבָעִים וּמִסְפָּרִים', 'מַקְשִׁיבוֹת לְמִלִּים מֵהַמִּשְׂחָק הַמֻּכָּר.', 'star');
@@ -1956,10 +1975,13 @@ function renderLearningHub(){
       + journeyChoice('sounds', 'blend', 'מְחַבְּרוֹת צְלִילִים', 'קוֹרְאוֹת מִלִּים קְצָרוֹת מִצְּלִילִים מֻכָּרִים.', 'fish');
     const matching = Object.entries(MATCH_LEVELS).map(([level, path]) => journeyChoice('english', level, path.title, path.description, path.icon)).join('');
     const harder = '<details class="english-challenge"><summary>אֶתְגָּר · מִלִּים וּמִשְׁפָּטִים</summary><div class="learning-paths">'+Object.entries(MATCH_LEVELS).map(([level,path]) => journeyChoice('english',level,path.title,path.description,path.icon,'',true)).join('')+'</div></details>';
-    sections = group('מַתְחִילוֹת בְּהַקְשָׁבָה', listening + verbs) + group('מִלִּים וּתְמוּנוֹת', matching) + harder
-      + group('שְׁתֵּי מִלִּים בְּיַחַד', pairs) + group('צְלִילִים וּקְרִיאָה', sounds);
+    sections = group('listening', 'הַקְשָׁבָה', 'מַתְחִילוֹת בְּהַקְשָׁבָה', listening + verbs) + group('matching', 'תְּמוּנוֹת', 'מִלִּים וּתְמוּנוֹת', matching, harder)
+      + group('pairs', 'זוּגוֹת', 'שְׁתֵּי מִלִּים בְּיַחַד', pairs) + group('sounds', 'צְלִילִים', 'צְלִילִים וּקְרִיאָה', sounds);
   }
-  app.innerHTML = `${header()}<main id="main" class="learning-hub" data-hub="${hub}"><button class="text-button back-button" data-action="home">${uiIcon('home')} לְבֵית הַחֲבֵרִים</button><section class="learning-hub-heading"><h1 tabindex="-1">${hebrew ? 'עִבְרִית' : 'מִפְרַץ הָאַנְגְּלִית'}</h1>${pup(hebrew ? 'luli' : 'bobi')}</section>${sections}</main>${footer()}`;
+  const picker = `<div class="hub-filters orbit-only" role="group" aria-label="סינון לפי נושא">
+    ${filters.map(([id, label]) => `<button type="button" data-action="filter-hub" data-filter="${id}" aria-pressed="${id === 'all'}">${label}</button>`).join('')}
+  </div>`;
+  app.innerHTML = `${header()}<main id="main" class="learning-hub" data-hub="${hub}"><button class="text-button back-button" data-action="home">${uiIcon('home')} לְבֵית הַחֲבֵרִים</button><section class="learning-hub-heading"><h1 tabindex="-1">${hebrew ? 'עִבְרִית' : 'מִפְרַץ הָאַנְגְּלִית'}</h1>${pup(hebrew ? 'luli' : 'bobi')}</section>${picker}${sections}</main>${footer()}`;
 }
 function startJourney(mode,level,challenge=false){
   if(!JOURNEYS[mode])return;checkpoint();narrator.stop();round=null;
@@ -2004,6 +2026,14 @@ app.addEventListener('click', event => {
       narrator.stop(); Object.assign(trialRoute,{area:null,game:null}); view='trial'; render(); focusTitle();
       void trialController.replay(); break;
     case 'guide': stopStickerPlayback(); narrator.stop(); openGameGuide(button, stopStickerPlayback); break;
+    case 'filter-hub': {
+      const filter = button.dataset.filter;
+      for (const option of app.querySelectorAll('[data-filter]')) option.setAttribute('aria-pressed', String(option === button));
+      for (const group of app.querySelectorAll('.learning-group')) {
+        group.classList.toggle('filtered-out', filter !== 'all' && group.dataset.group !== filter);
+      }
+      break;
+    }
     case 'learning-hub': openLearningHub(button.dataset.hub); break;
     case 'number-menu': openNumberMenu(); break;
     case 'number-start': startNumberRound(button.dataset.path); break;

@@ -18,11 +18,20 @@ export function parkArt(type,name=''){
 export function mountPark(root,{learner,stickers,name,speak,onHome}) {
   const events=new AbortController(),available=unlockedPark(stickers);let selected=available[0];
   const render=()=>{
+    const scroll = root.querySelector('.park-tray')?.scrollLeft || 0;
+    const active = root.contains(document.activeElement) ? document.activeElement.dataset : null;
     root.innerHTML=`<div class="journey-top"><button data-p="home" class="text-button">${uiIcon('home')} לְבֵית הַחֲבֵרִים</button><span>${learner.getCode()?learner.pending?'הַשִּׁנּוּיִים שְׁמוּרִים בַּמַּכְשִׁיר · מְחַכִּים לְחִבּוּר':learner.status==='synced'?'הַפָּארְק שָׁמוּר בָּאַלְבּוֹם הַמְּשֻׁתָּף':'הַפָּארְק שָׁמוּר בַּמַּכְשִׁיר':'הַפָּארְק שָׁמוּר בַּמַּכְשִׁיר הַזֶּה'}</span></div>
       <section class="park-heading"><div><span class="section-kicker">מְשַׂחֲקִים וּבוֹנִים בַּדִּמְיוֹן</span><h1 tabindex="-1">הַפָּארְק שֶׁל <bdi data-learning-text>${esc(name)}</bdi></h1><p>בּוֹחֲרִים קִשּׁוּט וְנוֹגְעִים בַּדֶּשֶׁא. נוֹגְעִים שׁוּב כְּדֵי לְהַחְלִיף.</p></div>${pup('tofi')}</section>
       <div class="puppy-park" role="group" aria-label="הפארק שלי · ארבעים מקומות לבנייה"><div class="park-sky">☀ <span>☁</span> ☁</div><div class="park-grid" dir="ltr">${Array.from({length:40},(_,cell)=>{const type=learner.park[cell]?.type;return `<button data-p="cell" data-cell="${cell}" aria-label="מקום ${cell+1}${type?` · ${names[type]}`:' פנוי'}">${type?parkArt(type,name):'<span>+</span>'}</button>`;}).join('')}</div><div class="park-friends">${pup('luli')}${pup('bobi')}${pup('tofi')}</div></div>
       <div class="park-tray" role="group" aria-label="קישוטים לבחירה">${Object.keys(names).map(type=>`<button data-p="select" data-type="${type}" aria-pressed="${selected===type}" ${available.includes(type)?'':'disabled'}>${parkArt(type,name)}<span>${names[type]}</span>${available.includes(type)?'':`<small>עוֹד ${Math.max(0,(Object.keys(names).indexOf(type)-2)*3-stickers)} מַדְבֵּקוֹת</small>`}</button>`).join('')}<button data-p="select" data-type="" aria-pressed="${selected===''}">${uiIcon('again')} מְפַנִּים מָקוֹם</button></div>
       <p class="parent-note">הַקִּשּׁוּטִים נִפְתָּחִים עִם הַמַּדְבֵּקוֹת. אֶפְשָׁר לִבְנוֹת כַּמָּה שֶׁרוֹצִים, בְּלִי לְבַזְבֵּז מַדְבֵּקוֹת.</p>`;
+    const tray = root.querySelector('.park-tray');
+    tray.scrollLeft = scroll;
+    if (active?.p === 'select' || active?.p === 'cell') {
+      const key = active.p === 'select' ? 'type' : 'cell';
+      const current = [...root.querySelectorAll('[data-p]')].find(item => item.dataset[key] === active[key]);
+      current?.focus({ preventScroll: true });
+    }
   };
   root.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b||b.disabled)return;if(b.dataset.p==='home'){onHome();return;}if(b.dataset.p==='select'){selected=b.dataset.type;render();return;}if(b.dataset.p==='cell'){learner.decorate(Number(b.dataset.cell),selected);render();}}, {signal:events.signal});
   render();speak('journey-park-intro');return {update:render,destroy:()=>events.abort()};

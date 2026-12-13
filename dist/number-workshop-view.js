@@ -22,7 +22,7 @@ export function numberMenu(drafts) {
         const draft = drafts[path];
         return `<button type="button" class="number-path number-path-${path}" data-action="number-start" data-path="${path}">
           ${art(icon)}<span>${title}</span>
-          ${draft ? '<small>מַמְשִׁיכוֹת</small>' : ''}
+          ${draft ? `<small>מַמְשִׁיכוֹת<span class="orbit-only"> מִצַּעַד ${draft.index + 1}</span></small><progress class="orbit-only resume-progress" aria-label="התקדמות" value="${draft.index}" max="${draft.questions.length}"></progress>` : ''}
         </button>`;
       }).join('')}
       <button type="button" class="number-path number-path-fruit" data-action="fruit-cutting">
