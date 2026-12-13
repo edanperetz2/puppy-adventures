@@ -15,6 +15,17 @@ export const MORE_COLORS = [
  {id:'black',en:'BLACK',he:'שחור',hex:'#273342'},
  {id:'brown',en:'BROWN',he:'חום',hex:'#9a633e'},
 ];
+export const COLORS = [
+  { id: 'red', en: 'RED', he: 'אדום', hex: '#ed6465' },
+  { id: 'blue', en: 'BLUE', he: 'כחול', hex: '#4b9cdb' },
+  { id: 'yellow', en: 'YELLOW', he: 'צהוב', hex: '#f5c747' },
+  { id: 'green', en: 'GREEN', he: 'ירוק', hex: '#53a978' },
+  { id: 'purple', en: 'PURPLE', he: 'סגול', hex: '#9c7bce' },
+  { id: 'orange', en: 'ORANGE', he: 'כתום', hex: '#ef984d' },
+  { id: 'pink', en: 'PINK', he: 'ורוד', hex: '#e88eb2' },
+  ...MORE_COLORS,
+];
+
 export const ENGLISH_OBJECTS = [
  ['apple','APPLE','תפוח'],['banana','BANANA','בננה'],['orange-fruit','ORANGE','תפוז'],
  ['pear','PEAR','אגס'],['bread','BREAD','לחם'],['egg','EGG','ביצה'],['milk','MILK','חלב'],

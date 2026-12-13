@@ -47,6 +47,7 @@ function valid(data) {
   const seen = new Map();
   return data.turns.every((turn, index) => {
     if (!turn || !Object.hasOwn(scenes, turn.actor) || !Object.hasOwn(scenes[turn.actor], turn.verb)
+      || (turn.support !== undefined && !['example','hint','retry'].includes(turn.support))
       || !colors.includes(turn.palette) || !['model', 'choose'].includes(turn.phase) || typeof turn.missed !== 'boolean'
       || !Array.isArray(turn.choices) || turn.choices.length !== 2 || new Set(turn.choices).size !== 2
       || !turn.choices.includes(turn.verb) || !turn.choices.every(id => Object.hasOwn(scenes[turn.actor], id))) return false;
@@ -108,10 +109,12 @@ function act(ctx, action, value) {
   if (ctx.solved) return;
   const turn = ctx.data.turns[ctx.index];
   if (action === 'verb-ready' && turn.phase === 'model') {
+    turn.support ??= 'example';
     ctx.help();
     turn.phase = 'choose';
     ctx.save(); ctx.render(); ctx.say(...exerciseCue(ctx));
   } else if (action === 'verb-model' && turn.phase === 'choose') {
+    turn.support = 'hint';
     turn.phase = 'model'; turn.missed = false;
     ctx.help(); ctx.save(); ctx.render(); ctx.say(...exerciseCue(ctx));
   } else if (action === 'verb-answer' && turn.phase === 'choose' && turn.choices.includes(value)) {
@@ -119,6 +122,7 @@ function act(ctx, action, value) {
       ctx.solve();
       ctx.say(wordClip(turn.verb));
     } else {
+      if (turn.support !== 'hint') turn.support = 'retry';
       turn.missed = true;
       ctx.help(); ctx.save(); ctx.render(); ctx.say('try-again', wordClip(turn.verb));
     }

@@ -1,5 +1,6 @@
 import { hebrewText, applyHebrewText } from './hebrew-display.js';
 import { rewardSticker } from './playable-stickers.js';
+import { playedNumbers } from './draft-progress.js';
 import { art, pup, uiIcon } from './art.js';
 import { CLIPS } from './content.js?v=2.5.0-play';
 import { NUMBER_PATHS, numberQuestion, numberQuestionClip, numberPrompt, numberModel, spokenNumber } from './number-workshop.js?v=2.3.0-numbers';
@@ -19,7 +20,7 @@ export function numberMenu(drafts) {
     </section>
     <div class="number-paths">
       ${Object.entries(NUMBER_PATHS).map(([path, { title, icon }]) => {
-        const draft = drafts[path];
+        const draft = playedNumbers(drafts[path]) ? drafts[path] : null;
         return `<button type="button" class="number-path number-path-${path}" data-action="number-start" data-path="${path}">
           ${art(icon)}<span>${title}</span>
           ${draft ? `<small>מַמְשִׁיכוֹת<span class="orbit-only"> מִצַּעַד ${draft.index + 1}</span></small><progress class="orbit-only resume-progress" aria-label="התקדמות" value="${draft.index}" max="${draft.questions.length}"></progress>` : ''}
@@ -132,9 +133,9 @@ export function mountNumberRound(root, {
   const focus = selector => root.querySelector(selector)?.focus({ preventScroll: true });
   const markHelp = () => { if (!round.helped.includes(round.index)) round.helped.push(round.index); };
 
-  function prepare() {
+  function prepare(interacted = false) {
     observe('seen', round.index);
-    persist();
+    onSave(round, interacted);
   }
 
   function showHeading(number = null) {
@@ -237,7 +238,7 @@ export function mountNumberRound(root, {
       round.index++;
       round.resolved = false; round.hint = false; round.attempted = []; feedback = '';
       animate = round.path === 'left';
-      prepare(); render(); focus('#number-question');
+      prepare(true); render(); focus('#number-question');
       window.scrollTo({ top: 0, behavior: 'auto' });
       void replay();
       return;

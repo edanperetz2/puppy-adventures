@@ -1,7 +1,7 @@
 import { hebrewText, applyHebrewText } from './hebrew-display.js';
 import { isClassic, switchTheme, themeButton, icon, layoutPicker, setLayout } from './appearance.js';
 import { LearningStore } from './learning-sync.js?v=2.2.2-six';
-import { LEARNING_KEY, questionLearning } from './learning.js';
+import { LEARNING_KEY, questionLearning, unlockedPark, PARK_TYPES } from './learning.js';
 import { packRound, unpackRound, cleanDrafts, roundKey } from './session-state.js?v=2.7.1-pepper';
 import { JOURNEYS, newJourney, cleanJourney, resumeJourney, englishPairsReady, journeyLength } from './journey.js?v=2.2.5-practice';
 import { MATCH_LEVELS } from './english-picture-match.js';
@@ -55,6 +55,7 @@ import { mountScience, scienceArt, scienceMenu } from './science-view.js?v=2.7.1
 import { mountOfflineAudio, registerOffline } from './offline-audio.js';
 import { AVAILABLE_PICNIC_MISSIONS, BOATYARD, BOATYARD_MISSIONS, DELIVERY, DELIVERY_MISSIONS, ENGLISH_LISTENING, LITTLE_STORIES, PICNIC, PICNIC_MISSIONS, THEATER, THEATER_SHOWS, isPicnicReady } from './activities.js';
 import { CLOCK_ACTIVITIES_ENABLED, isChapterAvailable, isPracticeAvailable } from './availability.js';
+import { playedClassic, playedJourney } from './draft-progress.js';
 import { latestPlayedDraft, readingActivity, recommendAdventure } from './home-adventure.js';
 import { addDirectorTurn, directStory, directorView, animateDirectorMove } from './story-director.js';
 import { relationSkill, revisitCaption, firstStoryClue, pictureClue, storyClue, storyReviewQuestion } from './story-practice.js';
@@ -447,7 +448,7 @@ function letterNarration() {
 function letterFormName(language, form) { return language === 'hebrew' ? form === 'main' ? 'דפוס' : 'כתב יד' : form === 'main' ? 'אותיות גדולות' : 'אותיות קטנות'; }
 
 function letterFormTabs() {
-  return `<div class="letter-language-tabs letter-form-tabs" role="group" aria-label="צורת האותיות לכתיבה">${WRITING_FORMS.map(form => `<button data-action="letter-form" data-form="${form}" aria-pressed="${letterDemo.form === form}">${letterFormName(letterDemo.language, form)}${letterDemo.language === 'english' ? ` · <bdi dir="ltr">${form === 'main' ? 'ABC' : 'abc'}</bdi>` : ''}</button>`).join('')}</div>`;
+  return `<div class="letter-language-tabs letter-form-tabs" role="group" aria-label="צורת האותיות לכתיבה">${WRITING_FORMS.map(form => `<button data-action="letter-form" data-form="${form}" aria-pressed="${letterDemo.form === form}">${letterFormName(letterDemo.language, form)}${letterDemo.language === 'english' ? `<span class="form-example"> · <bdi dir="ltr">${form === 'main' ? 'ABC' : 'abc'}</bdi></span>` : ''}</button>`).join('')}</div>`;
 }
 
 function recognitionGroup(language = settings.letterLanguage) {
@@ -462,9 +463,13 @@ function letterGroupPreview(group, language) {
   return `<bdi class="letter-group-preview" dir="${language === 'hebrew' ? 'rtl' : 'ltr'}">${group.map(item => `<span>${item.familiar}</span>`).join('<span class="letter-group-dot" aria-hidden="true">·</span>')}</bdi>`;
 }
 
-function letterNavigation(mode = null) {
+function letterModeTabs(mode) {
+  return `<div class="letter-language-tabs letter-mode-tabs" role="group" aria-label="דרך הלמידה"><button data-action="letter-mode" data-mode="recognition" aria-pressed="${mode === 'recognition'}">מזהות אותיות</button><button data-action="letter-mode" data-mode="writing" aria-pressed="${mode === 'writing'}">כותבות אותיות</button><button data-action="word-form-start">מתאימות מילים</button></div>`;
+}
+
+function letterNavigation(mode = null, showModes = true) {
   const language = settings.letterLanguage;
-  return `<div class="letter-lesson-topline"><button class="text-button" data-action="${mode ? 'letters-menu' : 'home'}">${uiIcon('home')} ${mode ? 'למסלולי האותיות' : 'לבית החברים'}</button><div class="letter-language-tabs" role="group" aria-label="שפת האותיות"><button data-action="letter-language" data-language="hebrew" aria-pressed="${language === 'hebrew'}">עברית · א</button><button data-action="letter-language" data-language="english" aria-pressed="${language === 'english'}"><bdi>English · A a</bdi></button></div></div>${mode ? `<div class="letter-language-tabs letter-mode-tabs" role="group" aria-label="דרך הלמידה"><button data-action="letter-mode" data-mode="recognition" aria-pressed="${mode === 'recognition'}">מזהות אותיות</button><button data-action="letter-mode" data-mode="writing" aria-pressed="${mode === 'writing'}">כותבות אותיות</button><button data-action="word-form-start">מתאימות מילים</button></div>` : ''}`;
+  return `<div class="letter-lesson-topline"><button class="text-button" data-action="${mode ? 'letters-menu' : 'home'}">${uiIcon('home')} ${mode ? 'למסלולי האותיות' : 'לבית החברים'}</button><div class="letter-language-tabs" role="group" aria-label="שפת האותיות"><button data-action="letter-language" data-language="hebrew" aria-pressed="${language === 'hebrew'}">עברית · א</button><button data-action="letter-language" data-language="english" aria-pressed="${language === 'english'}"><bdi>English · A a</bdi></button></div></div>${mode && showModes ? letterModeTabs(mode) : ''}`;
 }
 
 function letterLibrary(language, mode) {
@@ -490,7 +495,7 @@ function renderLetterMenu() {
   const wordDraft = drafts[roundKey('letters', { letterLanguage: language, letterMode: 'words' })];
   const matchWords = `<button class="letter-path-card word-form-path" data-action="word-form-start">${wordFormMenuArt(language, settings.nikud)}
     <h2>${settings.nikud ? 'מַתְאִימוֹת מִלִּים' : 'מתאימות מילים'}</h2><p>${language === 'hebrew' ? 'מוצאות את אותה מילה בכתב יד' : 'מוצאות את אותה מילה באותיות קטנות'}</p>
-    <span class="letter-path-go">${wordDraft ? `ממשיכות מצעד ${wordDraft.index + 1}` : 'בואי נשחק'} ${uiIcon('arrow')}</span></button>`;
+    <span class="letter-path-go">${playedClassic(wordDraft) ? `ממשיכות מצעד ${wordDraft.index + 1}` : 'בואי נשחק'} ${uiIcon('arrow')}</span></button>`;
   const next = suggestedLetters(progress.letterPractice, language);
   const writing = suggestedLetters(progress.letterPractice, language, 'writing', 1, settings.letterWriting[language])[0];
   const mainWriting = writingLetter(language, LETTERS[language].indexOf(suggestedLetters(progress.letterPractice, language, 'writingMain', 1, settings.letterMainWriting[language])[0]), 'main');
@@ -521,7 +526,7 @@ function renderLetterRecognition() {
     <p class="letter-route-description">${language === 'hebrew' ? 'מתאימות אות דפוס לאות בכתב יד. אחר כך מחפשות את אות הדפוס.' : 'מתאימות אות גדולה לאות קטנה. אחר כך מחפשות את האות הגדולה.'}</p>
     <p class="letter-route-progress">תרגלת ${practicedLetterCount(progress.letterPractice, language, 'recognition')} מתוך ${letters.length} אותיות</p>
     <div class="letter-recognition-preview" dir="${language === 'hebrew' ? 'rtl' : 'ltr'}">${group.map(letter => `<div><bdi class="letter-familiar">${letter.familiar}</bdi>${letterShape(letter)}</div>`).join('')}</div>
-    <div class="letter-recognition-start"><span class="section-kicker">${recognitionChoice ? 'האותיות שבחרת' : 'ממשיכות עם האותיות הבאות'}</span>${letterGroupPreview(group, language)}<small>${SESSION_LENGTH} צעדים קטנים · מדוגמה מוכרת לאתגר חדש</small><button class="primary-button" data-action="letter-practice">בואי נשחק ${uiIcon('arrow')}</button>${recognitionChoice ? '<button class="text-button" data-action="letter-recognition-auto">ממשיכות במסלול שלי</button>' : ''}</div>
+    <div class="letter-recognition-start"><span class="section-kicker">${recognitionChoice ? 'האותיות שבחרת' : 'ממשיכות עם האותיות הבאות'}</span><small>${SESSION_LENGTH} צעדים קטנים · מדוגמה מוכרת לאתגר חדש</small><button class="primary-button" data-action="letter-practice">בואי נשחק ${uiIcon('arrow')}</button>${recognitionChoice ? '<button class="text-button" data-action="letter-recognition-auto">ממשיכות במסלול שלי</button>' : ''}</div>
     ${letterLibrary(language, 'recognition')}<p id="audio-notice" class="audio-notice" role="status" hidden></p></section></main>${footer()}`;
 }
 
@@ -579,10 +584,11 @@ function renderLetterLesson() {
   const direction = language === 'hebrew' ? 'rtl' : 'ltr';
   const draft = writingPractice.drafts[writingKey()];
   const covered = writingPractice.mode === 'memory' && draft?.hidden === true;
+  const shortSteps = {trace:'עִם הַקַּו',copy:'הַעְתָּקָה',memory:'מֵהַזִּכָּרוֹן',paper:'עַל דַּף'};
   const title = hiddenModel => letterHeading(letter, { id: 'writing-letter-title', hiddenModel });
-  app.innerHTML = `${header()}<main id="main" class="letter-lesson-page" dir="rtl" lang="he" data-letter-language="${language}" data-writing-form="${letterDemo.form}">${letterNavigation('writing')}
+  app.innerHTML = `${header()}<main id="main" class="letter-lesson-page" dir="rtl" lang="he" data-letter-language="${language}" data-writing-form="${letterDemo.form}">${letterNavigation('writing', false)}
     <section class="letter-lesson-card${covered ? ' memory-model-hidden' : ''}"><div class="question-heading"><div><span class="section-kicker">${language === 'hebrew' ? `כותבות ${main ? 'בדפוס' : 'בכתב יד'}` : `כותבות אותיות ${main ? 'גדולות' : 'קטנות'}`}</span>${title(covered)}</div><button class="circle-button" data-action="letter-sound" aria-label="שמיעת שם האות">${uiIcon('sound')}</button></div>
-      ${letterFormTabs()}<div class="writing-steps" role="group" aria-label="דרך תרגול הכתיבה">${Object.entries(WRITING_STEPS).map(([id,label])=>`<button data-action="writing-step" data-step="${id}" aria-pressed="${writingPractice.mode===id}">${hebrewText(label, settings.nikud)}</button>`).join('')}</div>
+      ${letterFormTabs()}<div class="writing-steps" role="group" aria-label="דרך תרגול הכתיבה">${Object.entries(WRITING_STEPS).map(([id,label])=>`<button data-action="writing-step" data-step="${id}" aria-label="${hebrewText(label, settings.nikud)}" aria-pressed="${writingPractice.mode===id}">${shortSteps[id]}</button>`).join('')}</div>
       <p class="letter-route-progress" id="letter-writing-progress">כתבת ${writingCount(language,letterDemo.form)} מתוך ${letters.length} אותיות</p>
       <div class="letter-lesson-layout" dir="rtl"><div><div class="letter-pair" dir="${direction}"><div class="letter-form-card"><small dir="rtl">${language === 'hebrew' ? 'האות שאת מכירה · דפוס' : 'האות שאת מכירה · גדולה'}</small>${familiarGlyph(letter)}</div><span class="letter-pair-arrow" dir="ltr" aria-hidden="true">${language === 'hebrew' ? '←' : '→'}</span><div class="letter-form-card new-form"><small dir="rtl">${main ? language === 'hebrew' ? 'כך כותבות · דפוס' : 'כך כותבות · גדולה' : language === 'hebrew' ? 'אותה אות · כתב יד' : 'אותה אות · קטנה'}</small>${letterShape(letter)}</div></div>
       ${language === 'hebrew' ? `<div class="letter-name-row"><span>${letter.name}</span></div>` : ''}
@@ -591,11 +597,11 @@ function renderLetterLesson() {
       <p class="letter-copy">${writingPractice.mode==='trace'?'לחצי על העיפרון כדי לראות איך כותבים, ואז נסי בעצמך.':'נכתוב בקצב שלנו. בסיום נבחר סיימנו לתרגל.'}<br>לכל דרך תרגול יש התקדמות משלה.</p>
       <button class="text-button" data-action="replay" aria-label="שמיעת ההסבר שוב">${uiIcon('sound')} שמיעת ההסבר</button>
       <div class="letter-navigate" dir="${direction}"><button data-action="letter-previous" aria-label="האות הקודמת"><span aria-hidden="true">${language === 'hebrew' ? '→' : '←'}</span><span dir="rtl">הקודמת</span></button><span dir="ltr">${letterDemo.index + 1} / ${letters.length}</span><button data-action="letter-next" aria-label="האות הבאה"><span dir="rtl">הבאה</span><span aria-hidden="true">${language === 'hebrew' ? '←' : '→'}</span></button></div>
-      </div><section class="letter-pad-card"><h2>מגלות איך כותבים</h2><div id="letter-writing-pad">${letterShape(letter, { guide: true, pad: true })}<p class="letter-pad-caption" role="status" aria-live="polite"></p></div><div class="letter-pad-controls"><button data-action="letter-demo">${uiIcon('pencil')} הראי לי איך</button><button data-action="letter-step">קו־קו</button><button data-action="letter-reset">${uiIcon('again')} מנסה בעצמי</button></div></section></div>
+      </div><section class="letter-pad-card"><h2>מגלות איך כותבים</h2><div id="letter-writing-pad">${letterShape(letter, { guide: true, pad: true })}<p class="letter-pad-caption" role="status" aria-live="polite"></p></div><div class="letter-pad-controls"><button data-action="letter-demo">${uiIcon('pencil')} הראי לי איך</button><button data-action="letter-step">קו־קו</button><button data-action="letter-reset">${uiIcon('again')} מהתחלה</button></div></section></div>
       <div class="letter-writing-continue"><button class="primary-button" data-action="letter-writing-continue" ${letterDemo.recorded ? '' : 'disabled'}>ממשיכות לאות הבאה ${uiIcon('arrow')}</button><small>אפשר גם לבחור כל אות מהאלפבית</small></div>
       <div class="name-writing"><span>אוֹתִיּוֹת הַשֵּׁם שֶׁלִּי:</span>${nameLetterButtons(language)}</div>${wordPicker(letter, letterDemo.form, settings.nikud, writingPractice.words)}
       ${letterExampleCards(letter,settings.nikud)}${letterLibrary(language, mode)}<p id="audio-notice" class="audio-notice" role="status" hidden></p>
-    </section></main>${footer()}`;
+    </section>${letterModeTabs('writing')}</main>${footer()}`;
   applyHebrewText(app.querySelector('main'), settings.nikud);
   if (writingPractice.mode !== 'trace') {
     const host=document.querySelector('#letter-writing-pad'), key=writingKey();
@@ -611,8 +617,14 @@ function renderLetterLesson() {
     });
     updateWritingStatus();return;
   }
+  const traceKey = writingKey();
   letterPad = mountLetterPad(document.querySelector('#letter-writing-pad'), {
-    motion: motionEnabled,
+    motion: motionEnabled, saved: draft,
+    onSave: position => {
+      if (position) writingPractice.drafts[traceKey] = { ...position, at:Date.now() };
+      else delete writingPractice.drafts[traceKey];
+      save();
+    },
     onComplete: () => {
       if (!letterDemo.recorded) {
         letterDemo.recorded = true;
@@ -695,7 +707,7 @@ function renderClockSchool() {
 function openClockLesson(returnToGame = false) {
   if (!CLOCK_ACTIVITIES_ENABLED) return;
   narrator.stop(); clockReturn = returnToGame;
-  if (returnToGame) { round.helped.add(round.index);checkpoint(); }
+  if (returnToGame) { round.helped.add(round.index);checkpoint(true); }
   else round = null;
   view = 'clock-school'; render(); focusTitle(); clockSchool.replay();
 }
@@ -857,7 +869,7 @@ function renderGame() {
       round.actOutMoves = moves;
       if (complete) resolveAnswer(q);
       else {
-        checkpoint();
+        checkpoint(true);
         document.querySelector('#feedback').textContent = settings.nikud ? `הֻנְּחוּ ${moves.length}. הַמְשִׁיכִי לְפִי הַמִּשְׁפָּט.` : `הונחו ${moves.length}. המשיכי לפי המשפט.`;
       }
     },
@@ -871,7 +883,7 @@ function renderGame() {
       if (guideStory(wrongPlace ? place : piece)) return;
       round.helped.add(round.index);
       document.querySelector('#feedback').textContent = settings.nikud ? 'נַסִּי שׁוּב. אֶפְשָׁר לִקְרֹא עוֹד פַּעַם.' : 'נסי שוב. אפשר לקרוא עוד פעם.';
-      checkpoint();
+      checkpoint(true);
       announcements.say('try-again');
     },
   });
@@ -967,20 +979,28 @@ function renderAlbum() {
   const previousButton = `<button class="secondary-button" data-action="album-page" data-page="${page.index - 1}" ${page.index === 0 ? 'disabled' : ''}>לעמוד הקודם</button>`;
   const nextButton = `<button class="secondary-button" data-action="album-page" data-page="${page.index + 1}" ${page.index === page.pageCount - 1 ? 'disabled' : ''}>לעמוד הבא</button>`;
   app.innerHTML = `${header()}<main id="main" class="album-page"><button class="text-button back-button" data-action="home">${uiIcon('home')} לבית החברים</button>
-    ${playEntry('postcard')}
-    <div class="album-heading"><span class="eyebrow" data-album-state></span><h1 tabindex="-1">המדבקות שלי</h1><p>כבר גילית <b>${page.collected}</b> מתוך <b>${STICKERS.length.toLocaleString('en-US')}</b> מדבקות!</p><progress class="album-progress" value="${page.collected}" max="${STICKERS.length}" aria-label="${page.collected} מתוך ${STICKERS.length} מדבקות נאספו"></progress><p class="album-next-reward">${page.collected === STICKERS.length ? 'כל המדבקות באלבום שלך! אפשר להמשיך לגלות ולשחק ♡' : 'בכל הרפתקה שלמה מגלות מדבקה חדשה ♡'}</p></div>
-    ${!album.linked ? `<aside class="album-connect-note"><p>המדבקות שמורות בדפדפן הזה. כדי לראות את אותו האלבום בדפדפן או במכשיר נוסף, מחברים אותם לאותו קוד משפחתי.</p><button class="text-button" data-action="parents">חיבור האלבום עם הורה ${uiIcon('settings')}</button></aside>` : ''}
+    <div class="album-heading">
+      <div class="album-summary"><span class="eyebrow" data-album-state></span><h1 tabindex="-1">המדבקות שלי</h1><p>כבר גילית <b>${page.collected}</b> מתוך <b>${STICKERS.length.toLocaleString('en-US')}</b> מדבקות!</p><progress class="album-progress" value="${page.collected}" max="${STICKERS.length}" aria-label="${page.collected} מתוך ${STICKERS.length} מדבקות נאספו"></progress><p class="album-next-reward">${page.collected === STICKERS.length ? 'כל המדבקות באלבום שלך! אפשר להמשיך לגלות ולשחק ♡' : 'בכל הרפתקה שלמה מגלות מדבקה חדשה ♡'}</p></div>
+      <div class="album-featured">${rewardSticker(progress.stickers.at(-1), 'star', 'album-spotlight')}
+        ${page.collected ? '<button class="album-latest" data-action="album-latest" aria-label="לעמוד של המדבקה האחרונה">לעמוד שלי</button>' : '<span>מחכה למדבקה הראשונה</span>'}
+      </div>
+    </div>
     <nav class="album-pagination" aria-label="דפדוף בראש האלבום">${previousButton}<label class="album-page-select"><span>עמוד ${page.index + 1} מתוך ${page.pageCount}</span><select data-album-page aria-label="בחירת עמוד באלבום">${Array.from({ length: page.pageCount }, (_, index) => `<option value="${index}" ${index === page.index ? 'selected' : ''}>עמוד ${index + 1}</option>`).join('')}</select></label>${nextButton}</nav>
     <p class="album-page-range" role="status">מדבקות <bdi dir="ltr">${page.start + 1}–${page.end}</bdi></p>
     <div class="orbit-only album-page-meter">
       <span>בעמוד הזה גילית ${page.entries.filter(entry => entry.unlocked).length} מתוך ${page.entries.length} מדבקות</span>
       <div aria-hidden="true">${page.entries.map(entry => `<i class="${entry.unlocked ? 'found' : ''}"></i>`).join('')}</div>
     </div>
-    ${page.collected ? '<button class="text-button album-latest" data-action="album-latest">למדבקה האחרונה שלי</button>' : ''}
     ${page.entries.some(entry => entry.unlocked) ? `<p class="album-play-hint">${settings.nikud ? 'גְּעִי בְּמַדְבֵּקָה וּגְלִי מָה קוֹרֶה!' : 'געי במדבקה וגלי מה קורה!'}</p>` : ''}
     <div class="sticker-grid">${page.entries.map(albumSticker).join('')}</div>
     <nav class="album-pagination album-bottom-pages" aria-label="דפדוף בתחתית האלבום">${previousButton}${nextButton}</nav>
-    <button class="primary-button" ${activityButton(homeSuggestion().activity.route)}>יוצאות להרפתקה ${uiIcon('arrow')}</button></main>${footer()}`;
+    <button class="primary-button" ${activityButton(homeSuggestion().activity.route)}>יוצאות להרפתקה ${uiIcon('arrow')}</button>
+    <div class="album-activities">
+      <button class="album-park" data-action="park">${art('tree')}<span><strong>מְקַשְּׁטוֹת אֶת הַפָּארְק</strong><small>${unlockedPark(page.collected).length} מתוך ${PARK_TYPES.length} קישוטים פתוחים</small></span>${uiIcon('arrow')}</button>
+      ${playEntry('postcard')}
+    </div>
+    ${!album.linked ? `<aside class="album-connect-note"><p>המדבקות שמורות בדפדפן הזה. כדי לראות את אותו האלבום בדפדפן או במכשיר נוסף, מחברים אותם לאותו קוד משפחתי.</p><button class="text-button" data-action="parents">חיבור האלבום עם הורה ${uiIcon('settings')}</button></aside>` : ''}
+    </main>${footer()}`;
 }
 
 function turnAlbumPage(index) {
@@ -1063,6 +1083,9 @@ function render() {
   else if (view === 'complete') renderComplete();
   else if (view === 'album') renderAlbum();
   else renderHome();
+  if (['home','learning-hub','characters-menu','letters-menu','letters-writing','letters-recognition','album','journey-complete'].includes(view)) {
+    applyHebrewText(app.querySelector('main'), settings.nikud);
+  }
   showSaveState();
 }
 
@@ -1207,7 +1230,7 @@ function guideStory(field) {
       round.storyReview = review.slot;
     }
   }
-  checkpoint();
+  checkpoint(true);
   paintStoryClue();
   document.querySelector('.story-clue-token')?.scrollIntoView({ block: 'nearest' });
   announcements.say(storyHintClip(field,clue.clip));
@@ -1261,7 +1284,7 @@ function paintLetterClue(compare = false) {
 function letterClue(other) {
   if (!other) return false;
   round.letterClue = other.id; delete round.letterModelShown; round.helped.add(round.index);
-  paintLetterClue(); checkpoint(); announcements.say('story-clue-letters');
+  paintLetterClue(); checkpoint(true); announcements.say('story-clue-letters');
   return true;
 }
 
@@ -1283,11 +1306,11 @@ function hint() {
       if (letterClue(alternate)) return;
     } else {
       round.letterModelShown = true;
-      paintLetterClue(true); checkpoint(); announcements.say(q.word?.clip || q.character.clip,{slow:true}); return;
+      paintLetterClue(true); checkpoint(true); announcements.say(q.word?.clip || q.character.clip,{slow:true}); return;
     }
   }
   if (q.type === 'letter') q.visualHintShown = true;
-  round.helped.add(round.index); checkpoint();
+  round.helped.add(round.index); checkpoint(true);
   if (q.direction === 'picture-sentence') {
     document.querySelector('#feedback').textContent = settings.nikud ? CLIPS[q.hint].text : 'בואי נשמע מה רואים בתמונה.';
     announcements.say([q.hint, `he-${q.word.id}`], { slow: true });
@@ -1315,7 +1338,7 @@ function tally(button) {
   button.querySelector('.count-bubble').textContent = round.counted.size;
   button.setAttribute('aria-label', `נספר: ${round.counted.size}`);
   button.setAttribute('aria-disabled', 'true');
-  checkpoint();
+  checkpoint(true);
   announcements.say(`number-${round.counted.size}`);
 }
 
@@ -1330,7 +1353,7 @@ function answer(button) {
     if ((q.type === 'word-form' || q.type === 'character') && letterClue(q.options.find(o => o.id === button.dataset.answer))) return;
     if (storyHintRound() && guideStory(pictureClue(q.word, q.options.find(option => option.id === button.dataset.answer)))) return;
     document.querySelector('#feedback').textContent = 'נסי שוב, אריאל. אני כאן איתך ♡';
-    checkpoint(); announcements.say('try-again');
+    checkpoint(true); announcements.say('try-again');
     return;
   }
   resolveAnswer(q, button);
@@ -1344,7 +1367,7 @@ function resolveAnswer(q, button = null) {
     learner.record({item:skill,domain:'hebrew',eventId:`${round.id}:place:${round.index}`},'independent');
   }
   if (!round.observed.has(round.index)) { learner.record({...questionLearning(q),eventId:`${round.id}:${round.index}`},round.helped.has(round.index)?'helped':'independent'); round.observed.add(round.index); }
-  checkpoint();
+  checkpoint(true);
   button?.classList.add('correct');
   for (const option of document.querySelectorAll('.answer-button')) option.disabled = true;
   document.querySelector('.hint-button').hidden = true;
@@ -1380,7 +1403,7 @@ function nextQuestion() {
   delete round.storyClue;
   delete round.letterClue;
   delete round.letterModelShown;
-  checkpoint(); render(); focusTitle();
+  checkpoint(true); render(); focusTitle();
   document.querySelector('.game-board')?.classList.add('step-enter');
   const q = current();
   announcements.say([q.prompt, ...(q.showModel ? ['letters-recognition-hint'] : []), ...(q.targetClip ? [q.targetClip] : [])]);
@@ -1464,7 +1487,7 @@ function renderSettings() {
     <p class="parent-note">בהרפתקה הבאה יופעלו הגדרות התרגול שבחרתם. באנגלית מתחילים בהקשבה. תרגול קריאה וכתיבה מופיע במסלולים משלו.</p>
     <button class="primary-button" type="submit">שמירת ההגדרות ${uiIcon('check')}</button></form>
     <section class="parent-progress" id="progress-panel"><h3>מה כבר גילינו?</h3><p id="parent-progress-summary">${progress.sessions} הרפתקאות שלמות · ${progress.stickers.length} מדבקות</p><table><thead><tr><th>תחום</th><th>צעדי משחק ללא עזרה</th><th>צעדים עם הדגמה, רמז או ניסיון נוסף</th></tr></thead><tbody>${availableMissionIds.map(id => MISSIONS[id]).map(m => `<tr><th>${m.id === 'hebrew' ? 'עברית · מילים ושמות' : m.subject}</th><td data-independent="${m.id}">${progress.skills[m.id].correct - progress.skills[m.id].assisted}</td><td data-assisted="${m.id}">${progress.skills[m.id].assisted}</td></tr>`).join('')}</tbody></table><p class="parent-note">מוצגות רק הרפתקאות שהושלמו. זהו תיעוד משחק, ולא מבחן או הערכת יכולת.</p></section>
-    <div id="learning-parent">${parentLearning(learner)}</div>
+    <div id="learning-parent">${parentLearning(learner, readPlay(gameStorage, verbPlay))}</div>
     <section id="family-panel"></section>
     <section class="offline-panel" id="offline-panel"><h3>משחק בלי אינטרנט</h3><p role="status">מכינות את המשחק לשימוש בלי אינטרנט…</p><button class="secondary-button" type="button" disabled>הורדת ההקלטות</button></section>
     <p class="parent-note character-art-credit">איורי הדמויות: PAW Patrol / Rubble &amp; Crew © Spin Master Ltd. · <a href="https://dev.pawpatrol.com/character-guide" target="_blank" rel="noopener noreferrer">מדריך הדמויות הרשמי של מפרץ ההרפתקאות</a> · <a href="https://images.squarespace-cdn.com/content/v1/5595e2eee4b0b03840079b28/1685761053151-FY46DCUKCA43ODFF4MKK/image-asset.jpeg" target="_blank" rel="noopener noreferrer">McCown Design Agency</a>. משחק השמות נכלל בתחום עברית.</p>
@@ -1472,7 +1495,7 @@ function renderSettings() {
     <p class="parent-note">הדמות סטיץ׳ שייכת לדיסני. האיור באדיבות <a href="https://www.disneyclips.com/images/lilostitch.html" target="_blank" rel="noopener noreferrer">Disneyclips.com</a>.</p>
     <p class="parent-note">איורים נוספים: <a href="assets/Twemoji-LICENSE.txt" target="_blank" rel="noopener">Twemoji · רישיון ושמות היוצרים</a>. כל התמונות שמורות בתוך המשחק.</p>
     <button class="text-button reset-button" data-dialog="reset">${album.linked ? 'ניתוק מהאלבום ואיפוס המכשיר הזה' : 'איפוס ההתקדמות במכשיר הזה'}</button>`);
-  function refreshLearning(){void Promise.all([album.flush(),learner.flush()]).then(()=>{const panel=dialog.querySelector('#learning-parent');if(panel){panel.innerHTML=parentLearning(learner);panel.querySelector('[data-learning-refresh]').onclick=refreshLearning;}});}
+  function refreshLearning(){void Promise.all([album.flush(),learner.flush()]).then(()=>{const panel=dialog.querySelector('#learning-parent');if(panel){panel.innerHTML=parentLearning(learner, readPlay(gameStorage, verbPlay));panel.querySelector('[data-learning-refresh]').onclick=refreshLearning;}});}
   updateParentProgress();
   mountBackup(dialog.querySelector('#backup-panel'), {
     album, snapshot: backupSnapshot, restore: restoreBackup, retry: retrySave,
@@ -1541,8 +1564,12 @@ function updateParentProgress() {
   }
 }
 
-function checkpoint(){
-  if (view === 'game' && round) checkpointScoredRound(round, drafts, round.key, packRound);
+function checkpoint(interacted = false){
+  if (view === 'letters-lesson') letterPad?.flush();
+  if (view === 'game' && round) {
+    if (interacted) round.started = true;
+    checkpointScoredRound(round, drafts, round.key, packRound, interacted);
+  }
   if(view==='journey'&&journeyPlan)journeyDrafts[journeyKey(journeyPlan)]=journeyPlan;
   picnicController?.flush();
   dailyController?.flush();
@@ -1568,6 +1595,11 @@ function awardRound(mission,helped,letters,id,length){
   return result;
 }
 function describeDraft({ kind, path, value }) {
+  if (kind === 'writing') {
+    const subject = value.language === 'hebrew' ? 'עברית' : 'אנגלית';
+    return { activity: { he:[`כתיבה · ${subject} · ${letterFormName(value.language, value.form)}`] },
+      reason: WRITING_STEPS[value.mode] };
+  }
   let title, icon, length;
   if (kind === 'classic') {
     const mission = MISSIONS[value.mission];
@@ -1611,12 +1643,23 @@ function describeDraft({ kind, path, value }) {
 function currentDraft() {
   const playDrafts = Object.fromEntries(Object.entries(playGames).map(([id, game]) => [id, readPlay(gameStorage, game)]));
   return latestPlayedDraft({ drafts, journeyDrafts, numberDrafts, scienceDrafts,
-    picnicDrafts: picnic.drafts, deliveryDrafts: delivery.drafts, boatyardDrafts: boatyard.drafts, theaterDrafts: theater.drafts, playDrafts });
+    picnicDrafts: picnic.drafts, deliveryDrafts: delivery.drafts, boatyardDrafts: boatyard.drafts, theaterDrafts: theater.drafts, writingDrafts: writingPractice.drafts, playDrafts });
 }
 
 function resumeLatest(){
   const draft = currentDraft();
   if (!draft) return;
+  if (draft.kind === 'writing') {
+    const { language, form, mode, index } = draft.value;
+    settings.letterLanguage = language;
+    settings.letterWritingForm[language] = form;
+    settings[writingPositionKey(form)][language] = index;
+    writingPractice.mode = mode;
+    letterDemo = { language, form, index, recorded: false };
+    view = 'letters-lesson';
+    narrator.stop(); save(); render(); focusTitle();
+    return;
+  }
   if (draft.kind === 'play') { openPlayRound(draft.path); return; }
   if (draft.kind === 'numbers') { startNumberRound(draft.value.path); return; }
   if (draft.kind === 'science') { startScience(draft.path); return; }
@@ -1996,7 +2039,7 @@ function renderNumberRound() {
   numberController = mountNumberRound(document.querySelector('#number-root'), {
     round: active, nikud: settings.nikud, motion: motionEnabled, speak: clips => announcements.say(clips),
     audioEnabled: () => settings.sound, stopSpeaking: () => narrator.stop(),
-    onSave: draft => { checkpointScoredRound(draft, numberDrafts, draft.path); save(); },
+    onSave: (draft, interacted) => { checkpointScoredRound(draft, numberDrafts, draft.path, undefined, interacted); save(); },
     onObservation: (item, kind, index) => learner.record({ item, domain: 'math', eventId: `${active.id}:${kind === 'seen' ? 'seen:' : ''}${index}` }, kind),
     onSuccess: () => narrator.chime(),
     onComplete: draft => {
@@ -2019,7 +2062,7 @@ function openLearningHub(subject) {
 function journeyKey({mode,level,challenge}) { return `${mode}:${level}${challenge ? ':challenge' : ''}`; }
 function journeyChoice(mode,level,label,description,icon,tag='',challenge=false){
   const saved=journeyDrafts[journeyKey({mode,level,challenge})];
-  return `<button class="learning-path-card" data-action="journey-start" data-journey="${mode}" data-level="${level}" ${challenge ? 'data-challenge="true"' : ''}><span class="learning-path-art" aria-hidden="true" ${mode === 'workshop' ? `data-stage="${level}"` : ''}>${art(icon)}</span>${tag?`<small class="learning-path-tag">${tag}</small>`:''}<h3>${label}</h3><p>${description}</p>${saved ? `<strong>מַמְשִׁיכוֹת מִצַּעַד ${saved.index+1} ${uiIcon('arrow')}</strong><progress class="orbit-only resume-progress" aria-label="התקדמות" value="${saved.index}" max="${journeyLength(saved)}"></progress>` : ''}</button>`;
+  return `<button class="learning-path-card" data-action="journey-start" data-journey="${mode}" data-level="${level}" ${challenge ? 'data-challenge="true"' : ''}><span class="learning-path-art" aria-hidden="true" ${mode === 'workshop' ? `data-stage="${level}"` : ''}>${art(icon)}</span>${tag?`<small class="learning-path-tag">${tag}</small>`:''}<h3>${label}</h3><p>${description}</p>${playedJourney(saved) ? `<strong>מַמְשִׁיכוֹת מִצַּעַד ${saved.index+1} ${uiIcon('arrow')}</strong><progress class="orbit-only resume-progress" aria-label="התקדמות" value="${saved.index}" max="${journeyLength(saved)}"></progress>` : ''}</button>`;
 }
 function renderLearningHub(){
   const filters = [['all', 'הַכֹּל']];
@@ -2046,7 +2089,7 @@ function renderLearningHub(){
       + card('mission-direct', 'data-mission="english"', 'מִלִּים, צְבָעִים וּמִסְפָּרִים', 'מַקְשִׁיבוֹת לְמִלִּים מֵהַמִּשְׂחָק הַמֻּכָּר.', 'star');
     const verbs = card('play-lab','data-kind="verbs"',hebrewText(verbPlay.title,settings.nikud),'שומעות מילה באנגלית ובוחרות מה החיה עושה.',verbPlay.icon);
     const pairs = journeyChoice('english', 'pairs', 'צֶבַע וְכַדּוּר', 'מַכִּירוֹת אֶת הַכַּדּוּר וּמְחַבְּרוֹת לוֹ צֶבַע.', 'ball', englishPairsReady(learner.items) ? 'מוּכָנָה לַצַּעַד הַבָּא' : '')
-      + journeyChoice('english', 'cars', 'צֶבַע וּמְכוֹנִית', 'מַכִּירוֹת אֶת הַמְּכוֹנִית וּמְחַבְּרוֹת לָהּ צֶבַע.', 'car');
+      + journeyChoice('english', 'cars', 'צֶבַע וּמְכוֹנִית', 'מַכִּירוֹת אֶת הַמְּכוֹנִית וּמְחַבְּרוֹת לָהּ צֶבַע.', 'car', englishPairsReady(learner.items,'car') ? 'מוּכָנָה לַצַּעַד הַבָּא' : '');
     const sounds = journeyChoice('sounds', 'sounds', 'מְגַלּוֹת צְלִילִים', 'אוֹת גְּדוֹלָה, אוֹת קְטַנָּה וְצָלִיל בִּתְחִלַּת מִלָּה.', 'bird')
       + journeyChoice('sounds', 'blend', 'מְחַבְּרוֹת צְלִילִים', 'קוֹרְאוֹת מִלִּים קְצָרוֹת מִצְּלִילִים מֻכָּרִים.', 'fish');
     const matching = Object.entries(MATCH_LEVELS).map(([level, path]) => journeyChoice('english', level, path.title, path.description, path.icon)).join('');
@@ -2082,7 +2125,7 @@ function renderJourneyComplete(){
 }
 function renderPark(){
   app.innerHTML=`${header()}<main id="main" class="park-page"><div id="park-root"></div></main>${footer()}`;
-  parkController=mountPark(document.querySelector('#park-root'),{learner,stickers:progress.stickers.length,name:ARIEL.name,speak:keys=>announcements.say(keys),onHome:()=>{view='home';render();focusTitle();}});
+  parkController=mountPark(document.querySelector('#park-root'),{learner,nikud:settings.nikud,stickers:progress.stickers.length,name:ARIEL.name,speak:keys=>announcements.say(keys),onHome:()=>{view='home';render();focusTitle();}});
 }
 
 
@@ -2101,7 +2144,7 @@ app.addEventListener('click', event => {
     case 'trial':
       narrator.stop(); Object.assign(trialRoute,{area:null,game:null}); view='trial'; render(); focusTitle();
       void trialController.replay(); break;
-    case 'guide': stopStickerPlayback(); narrator.stop(); openGameGuide(button, stopStickerPlayback); break;
+    case 'guide': stopStickerPlayback(); narrator.stop(); openGameGuide(button, stopStickerPlayback, settings.nikud); break;
     case 'filter-hub': {
       const filter = button.dataset.filter;
       for (const option of app.querySelectorAll('[data-filter]')) option.setAttribute('aria-pressed', String(option === button));
@@ -2170,7 +2213,7 @@ app.addEventListener('click', event => {
     case 'welcome': welcome(); break;
     case 'replay': replay(); break;
     case 'read-prompt':
-      if (!round.resolved) { round.helped.add(round.index); checkpoint(); }
+      if (!round.resolved) { round.helped.add(round.index); checkpoint(true); }
       clockSpeak(button.dataset.clip);
       break;
     case 'listen-word': if (!settings.sound) { settings.sound = true; narrator.enabled = true; save(); renderSoundButton(); } announcements.say(current().targetClip); break;

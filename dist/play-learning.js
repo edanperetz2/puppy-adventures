@@ -8,5 +8,23 @@ export function playObservation(kind,round) {
     :kind==='bridge'?['math','bridge:'+data.steps[index].goal,'']
     :['english','movement:'+data.turns[index].verb,''];
   const [domain,item,mode]=details;
-  return {info:{domain,item,eventId:round.id+':play:'+index},kind:kind==='postcard'?'practice':round.helped.includes(index)?'helped':'independent',mode};
+  const info = {domain,item,eventId:round.id+':play:'+index};
+  const support = kind === 'verbs' ? data.turns[index].support : '';
+  if (support === 'example') return {info,kind:'practice',mode:support};
+  return {info,kind:kind==='postcard'?'practice':round.helped.includes(index)?'helped':'independent',mode:support||mode};
+}
+
+// Only count answered turns. An old assisted score cannot tell us which
+// help was used, so leave it in the original aggregate.
+export function verbEvidence(round) {
+  if (!round) return null;
+  const answered = round.index + Number(round.solved);
+  if (!answered) return null;
+  const counts = {independent:0,example:0,hint:0,retry:0};
+  for (let i=0; i<answered; i++) {
+    const bucket = round.helped.includes(i) ? round.data.turns[i].support : 'independent';
+    if (!Object.hasOwn(counts,bucket)) return null;
+    counts[bucket]++;
+  }
+  return counts;
 }

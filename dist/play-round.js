@@ -27,7 +27,7 @@ export function mountPlay(root,game,round,options) {
   const say=(...keys)=>!disposed && options.say(keys.flat());
   const label=s=>hebrewText(s,options.nikud);
   const save=(interacted=true)=>{
-    if(interacted && !round.done)round.at=Date.now();
+    if (interacted && !round.done) { round.at = Date.now(); round.started = true; }
     try {options.storage.setItem(playKey(game.id),JSON.stringify(round));}catch{/* Play continues in memory. */}
   };
   const context=()=>{

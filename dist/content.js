@@ -8,7 +8,7 @@ import { LETTER_WRITING_SCRIPTS } from './letter-writing-content.js';
 import { CHARACTER_SCRIPTS } from './characters-content.js';
 import { installJourneyClips } from './journey-audio.js?v=2.2.0-voices';
 import { installProfileClips } from './profile-content.js?v=2.2.0-voices';
-import { MORE_ANIMALS, MORE_COLORS, ENGLISH_OBJECTS } from './english-expansion.js';
+import { MORE_ANIMALS, COLORS, ENGLISH_OBJECTS } from './english-expansion.js';
 import { LETTER_EXAMPLE_CLIPS } from './word-practice-expansion.js';
 import { NUMBER_WORKSHOP_CLIPS } from './number-workshop-content.js?v=2.5.0-play';
 import { ACT_OUT_INSTRUCTION, ACT_OUT_PROMPT } from './act-out.js?v=2.7.0-science';
@@ -38,16 +38,7 @@ export const ANIMALS = [
   ...MORE_ANIMALS,
 ];
 
-export const COLORS = [
-  { id: 'red', en: 'RED', he: 'אדום', hex: '#ed6465' },
-  { id: 'blue', en: 'BLUE', he: 'כחול', hex: '#4b9cdb' },
-  { id: 'yellow', en: 'YELLOW', he: 'צהוב', hex: '#f5c747' },
-  { id: 'green', en: 'GREEN', he: 'ירוק', hex: '#53a978' },
-  { id: 'purple', en: 'PURPLE', he: 'סגול', hex: '#9c7bce' },
-  { id: 'orange', en: 'ORANGE', he: 'כתום', hex: '#ef984d' },
-  { id: 'pink', en: 'PINK', he: 'ורוד', hex: '#e88eb2' },
-  ...MORE_COLORS,
-];
+export { COLORS };
 
 export const NUMBERS = ['ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN', 'ELEVEN', 'TWELVE', 'THIRTEEN', 'FOURTEEN', 'FIFTEEN', 'SIXTEEN', 'SEVENTEEN', 'EIGHTEEN', 'NINETEEN', 'TWENTY'];
 

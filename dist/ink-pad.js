@@ -72,6 +72,11 @@ export function mountInkPad(svg, { saved = [], onChange = () => {}, canDraw = ()
   return {
     hasInk,
     hasMarks: () => lines.length > 0,
+    undo() {
+      if (pointer !== null || !lines.length) return;
+      lines.pop();
+      changed();
+    },
     clear() {
       if (pointer !== null && svg.hasPointerCapture(pointer)) svg.releasePointerCapture(pointer);
       pointer = null;

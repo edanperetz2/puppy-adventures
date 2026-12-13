@@ -2,6 +2,8 @@ import { MAX_ASSISTED_TO_ADVANCE, SESSION_LENGTH } from './adventure.js?v=2.2.2-
 import { ENGLISH_LISTENING, LITTLE_STORIES } from './activities.js';
 import { isChapterAvailable, isPracticeAvailable } from './availability.js';
 import { DAY } from './learning.js';
+import { playedClassic, playedJourney, playedNumbers, playedActivity, pendingWriting } from './draft-progress.js';
+import { LETTERS } from './letters.js';
 import { NUMBER_PATHS } from './number-workshop.js?v=2.3.0-numbers';
 import { nextReadingStage, READING_LEVELS, WORDS } from './reading.js?v=2.7.0-science';
 
@@ -85,17 +87,14 @@ export function recommendAdventure({ items = {}, reading: selected, readingPract
   return { activity, reason: activity.he[1] };
 }
 
-export function latestPlayedDraft({ drafts, journeyDrafts, numberDrafts, scienceDrafts, picnicDrafts = {}, deliveryDrafts = {}, boatyardDrafts = {}, theaterDrafts = {}, playDrafts = {} }) {
-  const activeClassic = d => d.index || d.resolved || d.attempted.length || d.counted.length || d.actOutMoves?.length
-    || (d.helped.includes(d.index) && !d.questions[d.index].showModel);
-  const activeJourney = ({ index, state }) => index || state.resolved || state.showModel || state.placed
-    || state.chosen?.length || state.tokens?.length || state.attempted?.length || state.quantity;
+export function latestPlayedDraft({ drafts, journeyDrafts, numberDrafts, scienceDrafts, picnicDrafts = {}, deliveryDrafts = {}, boatyardDrafts = {}, theaterDrafts = {}, playDrafts = {}, writingDrafts = {} }) {
   return [
-    ...Object.entries(playDrafts).filter(([, d]) => d && !d.done && Number.isSafeInteger(d.at) && d.at > 0)
+    ...pendingWriting(writingDrafts, LETTERS),
+    ...Object.entries(playDrafts).filter(([, d]) => playedActivity(d))
       .map(([path, value]) => ({ kind: 'play', path, value })),
-    ...Object.values(drafts).filter(d => d.mission !== 'math' && isPracticeAvailable(d.mission) && activeClassic(d)).map(value => ({ kind: 'classic', value })),
-    ...Object.values(journeyDrafts).filter(d => d.mode !== 'objects' && activeJourney(d)).map(value => ({ kind: 'journey', value })),
-    ...Object.values(numberDrafts).filter(d => d.index || d.resolved || d.hint || d.attempted.length).map(value => ({ kind: 'numbers', value })),
+    ...Object.values(drafts).filter(d => d.mission !== 'math' && isPracticeAvailable(d.mission) && playedClassic(d)).map(value => ({ kind: 'classic', value })),
+    ...Object.values(journeyDrafts).filter(d => d.mode !== 'objects' && playedJourney(d)).map(value => ({ kind: 'journey', value })),
+    ...Object.values(numberDrafts).filter(playedNumbers).map(value => ({ kind: 'numbers', value })),
     ...Object.entries(scienceDrafts).filter(([, d]) => isPracticeAvailable('science') && !d.complete && d.actions.length)
       .map(([path, value]) => ({ kind: 'science', path, value })),
     ...Object.entries(picnicDrafts).filter(([path, d]) => isPracticeAvailable(path) && d.at > 0).map(([path, value]) => ({ kind: 'picnic', path, value })),

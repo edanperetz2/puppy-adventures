@@ -1,0 +1,215 @@
+/* Keep the main action and its context in reach on touch screens. */
+:is(main,dialog) :is(button.text-button,button.circle-button,.journey-controls button,
+  .guide-controls button,.hub-filters button,.letter-navigate button,
+  .letter-language-tabs button,.character-mode-tabs button,.writing-steps button,
+  .letter-pad-controls button,.number-path-tabs button,.character-roster summary,
+  .letter-library summary,.letter-word-picker summary,.english-challenge summary) { min-height:44px }
+:is(main,dialog) :is(button.circle-button,.guide-controls button) { min-width:44px }
+:where(main,dialog) summary { cursor:pointer }
+:is(main,dialog) :is(button,summary,select):focus-visible { outline:3px solid #10796e; outline-offset:3px }
+
+[data-theme=orbit] .orbit-bar nav button,
+[data-theme=orbit] main :is(.back-button,[data-action=home].text-button,.journey-top button,.play-nav button) { min-height:44px }
+[data-theme=orbit] .home-page .welcome-listen,
+[data-theme=orbit] .layout-picker button { min-width:44px; min-height:44px }
+[data-theme=orbit] .orbit-tools :is(.parent-button,.sound-toggle,.theme-button) { min-width:44px; min-height:44px }
+[data-theme=orbit] .orbit-tools .companion-stickers { --sticker-size:44px }
+@media(max-width:380px) {
+  [data-theme=orbit] .orbit-brand b { font-size:12px }
+  [data-theme=orbit] .orbit-bar { width:96% }
+  [data-theme=orbit] .orbit-tools { gap:2px }
+}
+@media(max-width:345px) { [data-theme=orbit] .orbit-brand b { display:none } }
+
+/* A compact lesson header with large individual targets. Keep the letter out
+   of this header when the child elects to write from memory. */
+main.letter-lesson-page .letter-lesson-topline { margin-bottom:8px; gap:7px }
+main.letter-lesson-page .letter-mode-tabs { margin-bottom:10px }
+main.letter-lesson-page .letter-language-tabs { padding:3px; gap:4px }
+main.letter-lesson-page .letter-language-tabs button { min-width:0; padding:5px 9px }
+main.letter-lesson-page[data-writing-form] .letter-lesson-card { padding:14px }
+main.letter-lesson-page[data-writing-form] .question-heading {
+  margin:0 0 8px; min-height:0; padding:4px 12px; gap:8px; border-radius:16px;
+}
+.letter-lesson-page[data-writing-form] .question-heading > div { display:flex; align-items:center; gap:14px }
+.letter-lesson-page[data-writing-form] #writing-letter-title { margin:0; min-height:0; font-size:20px }
+.letter-lesson-page #writing-letter-title > .letter-shape { width:50px; height:50px }
+.letter-lesson-page .writing-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px auto }
+.letter-lesson-page .writing-steps button { font-size:15px; line-height:1.55; min-width:0; padding:4px 1px }
+.letter-lesson-page .letter-form-tabs { width:100%; margin-block:0 }
+.letter-lesson-page .writing-steps { width:100% }
+.letter-lesson-page .letter-library-grid { grid-template-columns:repeat(auto-fit,minmax(44px,1fr)) }
+.letter-lesson-page .letter-pad-controls button { min-width:44px }
+.letter-lesson-page #letter-writing-progress { margin:5px auto 8px; font-size:14px; line-height:1.55; text-align:center; color:#62577e }
+.letter-lesson-page .letter-lesson-layout { gap:18px }
+.letter-lesson-page .letter-lesson-layout > * { min-width:0 }
+.letter-lesson-page .letter-pad-card { padding:10px; text-align:center }
+.letter-lesson-page .letter-pad-card h2 { margin:0 0 6px; font-size:16px }
+.letter-lesson-page #letter-writing-pad :is(.letter-pad,.free-writing-pad) {
+  display:block; margin:6px auto; width:min(100%,clamp(226px,35svh,344px)); height:auto; aspect-ratio:1;
+}
+.letter-lesson-page .letter-pad-caption { margin:6px 0; min-height:1.6em; font-size:14px }
+.letter-lesson-page .letter-pad-controls { gap:5px }
+.letter-lesson-page .letter-pad-controls button { padding:6px; font-size:13px; gap:3px }
+[data-theme=orbit] main.letter-lesson-page .letter-pad-controls button { background:white; color:#4a3184; border:1px solid #cdc2f5; box-shadow:0 2px #ded6fb }
+[data-theme=orbit] main.letter-lesson-page .letter-pad-controls [data-action=letter-demo] { background:#6543ca; color:white }
+#letter-writing-pad:has(.free-writing-model) {
+  display:grid; grid-template-columns:minmax(0,1fr) 72px; align-items:center; gap:6px;
+}
+#letter-writing-pad > :is(.paper-writing,.free-writing-pad,.ink-controls,.parent-note,[data-w=hide]) { grid-column:1/-1 }
+#letter-writing-pad .journey-instruction { font-size:15px; line-height:1.45; margin:0; text-align:start }
+#letter-writing-pad .free-writing-model {
+  display:grid; place-items:center; margin:0; padding:4px; width:72px; height:72px; font-size:38px;
+  background:#fff; border:1px solid #d3c9f9; border-radius:15px; color:#5942a7;
+}
+#letter-writing-pad [data-w=hide] { min-height:44px; padding:5px 10px; font-size:15px; margin:0 }
+#letter-writing-pad .ink-controls { display:flex; flex-wrap:wrap; margin:0; gap:7px }
+#letter-writing-pad .ink-controls button { flex:1 0 auto; min-width:0; padding:7px; margin:0; font-size:14px }
+#letter-writing-pad .ink-controls button:disabled { opacity:.62; box-shadow:none }
+#letter-writing-pad .parent-note { margin:6px; font-size:13px }
+main.letter-recognition-page .letter-recognition-start { padding:12px; gap:8px; margin:10px 0 }
+.letter-recognition-page .letter-recognition-start small { font-size:13px }
+main .letter-writing-preview { min-width:0; flex-wrap:wrap }
+main .letter-writing-preview .letter-shape { width:clamp(32px,6vw,65px); height:auto; flex-shrink:1 }
+@media(min-width:700px) {
+  main .letter-lesson-layout { grid-template-columns:minmax(0,1fr) minmax(310px,46%) }
+  main.letter-lesson-page[data-writing-form] .letter-lesson-card {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,42%); align-items:center; gap:8px 12px;
+  }
+  main.letter-lesson-page[data-writing-form] .letter-lesson-card > :not(.question-heading,.letter-form-tabs) { grid-column:1/-1 }
+  main.letter-lesson-page[data-writing-form] :is(.letter-form-tabs,.writing-steps,#letter-writing-progress,.question-heading) { margin:0; width:100%; max-width:none }
+  main.letter-lesson-page[data-writing-form] .letter-form-tabs button { flex:1 }
+}
+@media(max-width:699px) {
+  main.letter-lesson-page { padding:8px 12px 28px }
+  main.letter-lesson-page .letter-lesson-topline { flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:center }
+  main.letter-lesson-page .letter-lesson-topline .text-button { margin:0; font-size:13px; padding:4px; gap:3px }
+  main.letter-lesson-page .letter-lesson-topline .letter-language-tabs { flex:1 0 170px }
+  main.letter-lesson-page .letter-language-tabs button { font-size:13px; padding-inline:3px }
+  main.letter-lesson-page[data-writing-form] .letter-lesson-card { padding:9px; display:grid; grid-template-columns:105px minmax(0,1fr); column-gap:6px; align-items:center }
+  main.letter-lesson-page[data-writing-form] .letter-lesson-card > :not(.question-heading,.letter-form-tabs) { grid-column:1/-1; min-width:0 }
+  main.letter-lesson-page[data-writing-form] .question-heading { background:transparent; padding:0; margin:0; gap:2px }
+  .letter-lesson-page[data-writing-form] .question-heading .section-kicker,
+  .letter-lesson-page[data-writing-form] .memory-model-hidden #writing-letter-title {
+    position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden;
+  }
+  .letter-lesson-page[data-writing-form] .memory-model-hidden .question-heading { justify-content:center; background:#eeeaff; border-radius:15px }
+  .letter-lesson-page[data-writing-form] .letter-form-tabs button { line-height:1.35; font-size:13px }
+  .letter-lesson-page[data-writing-form] .letter-form-tabs .form-example { display:none }
+  main.letter-lesson-page[data-writing-form] .letter-mode-tabs { margin-top:15px }
+  main.letter-lesson-page #letter-writing-pad .free-writing-pad { width:min(100%,clamp(225px,30svh,295px)) }
+  .letter-lesson-page #letter-writing-pad .free-writing-model { width:58px; height:58px }
+  .letter-lesson-page #letter-writing-pad:has(.free-writing-model) { grid-template-columns:minmax(0,1fr) 58px }
+  main.letter-lesson-page #letter-writing-progress { font-size:13px; margin:2px auto 6px }
+  main.letter-lesson-page .letter-lesson-layout { width:100% }
+  main.letter-lesson-page .writing-steps button { font-size:clamp(12px,3.5vw,15px) }
+  main.letter-lesson-page .letter-lesson-layout .letter-pad-card { grid-row:1; margin:0 auto; padding:8px }
+  .letter-lesson-page .letter-pad-card h2 { position:absolute; clip-path:inset(50%); height:1px; overflow:hidden }
+  main.letter-recognition-page .letter-lesson-card { padding:12px }
+  .letter-recognition-page .letter-recognition-preview { margin-block:9px; gap:6px }
+  .letter-recognition-page .letter-recognition-preview > div { padding:5px; font-size:32px }
+  .letter-recognition-page .letter-recognition-preview .letter-shape { width:58px; height:58px }
+  .letter-recognition-page :is(.letter-route-description,.letter-route-progress) { margin-block:6px }
+}
+
+/* Phonics puts the model, the speaker and the choices together. */
+main .journey-board:is([data-task=sound],[data-task=blend]) .listen-orb {
+  display:flex; flex-direction:row; align-items:center; justify-content:center; gap:9px;
+  width:fit-content; max-width:100%; height:auto; min-height:52px; min-width:64px; aspect-ratio:auto;
+  padding:9px 18px; margin:10px auto 14px; border-radius:18px; font-size:16px;
+}
+main .journey-board:is([data-task=sound],[data-task=blend]) .listen-orb .ui-icon { width:29px; height:29px; margin:0 }
+main .journey-board[data-task] .phonics-example { width:fit-content; display:flex; align-items:center; gap:16px; margin:8px auto; direction:ltr }
+main .journey-board[data-task] .phonics-example svg { width:84px; height:78px }
+main .journey-board:is([data-task=sound],[data-task=blend]) :is(.journey-instruction,.journey-choices) { margin:10px auto }
+main .journey-board:is([data-task=sound],[data-task=blend]) .journey-choices button { min-height:82px; padding:10px }
+main .journey-board:is([data-task=sound],[data-task=blend]) .journey-feedback:empty { min-height:0; margin:0 }
+main.character-menu-page .character-start { margin:12px auto 18px; padding:14px; gap:10px }
+main.character-menu-page .character-start p { margin:4px auto }
+@media(max-width:700px) {
+  main.character-menu-page .character-welcome { margin-block:8px; padding:14px; gap:10px }
+  main.character-menu-page .character-welcome p { margin:7px 0 }
+  main.character-menu-page .character-welcome h1 { font-size:27px; margin:0 }
+  main.character-menu-page .character-start button { min-height:48px; margin:0 }
+}
+
+/* The featured sticker is playable. Only the grid is paginated. */
+main.album-page .album-heading {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(118px,31%); align-items:center;
+  gap:16px; padding:20px; text-align:start; margin:8px auto 16px; position:relative;
+}
+[data-theme=orbit] main.album-page .album-heading {
+  padding:20px; background:url('./assets/orbit-stars.svg') center/430px,
+    radial-gradient(ellipse at 10% 5%,#9042bc,transparent 58%),linear-gradient(120deg,#4735a7,#271567);
+}
+[data-theme=orbit] main.album-page .album-heading::before { display:none }
+main.album-page .album-summary h1 { font-size:clamp(23px,4.4vw,42px); margin:4px 0 }
+main.album-page .album-summary p { padding:0; margin:4px 0; font-size:clamp(14px,2vw,18px) }
+main.album-page .album-summary :is(.eyebrow,.album-next-reward) { font-size:13px; line-height:1.5 }
+main.album-page .album-progress { width:100%; margin:10px 0 }
+.album-featured { display:grid; place-items:center; gap:6px; text-align:center; font-size:14px }
+[data-theme=orbit] .album-featured { color:white }
+.album-featured .album-spotlight {
+  display:grid; place-items:center; width:clamp(84px,20vw,132px); aspect-ratio:1; padding:7px;
+  border:4px solid white; border-radius:32%; background:linear-gradient(#fffbdb,#ffdaa0);
+  box-shadow:0 5px #e6ad54,0 8px 23px #30157644; margin:0 auto 5px;
+}
+.album-spotlight > svg { width:100% }
+main.album-page .album-featured .album-latest {
+  padding:7px 9px; margin:0; border-radius:15px; font-size:14px; color:#45257e; background:#fff;
+  border:1px solid #ddd3f6; font-weight:700; min-height:44px;
+}
+main.album-page .album-pagination { margin:10px auto; align-items:end }
+main.album-page .album-page-range { margin:7px auto; font-size:14px }
+main.album-page .album-page-meter { font-size:15px; line-height:1.4 }
+main.album-page .sticker-grid { margin:10px auto 20px; gap:12px; padding:16px }
+main.album-page .album-activities { margin:22px auto; max-width:660px; display:flex; flex-wrap:wrap; justify-content:center; align-items:stretch; gap:12px }
+main.album-page .album-activities button {
+  flex:1 1 248px; margin:0; display:flex; align-items:center; justify-content:center; gap:9px;
+  font-size:17px; font-weight:700; border:1px solid #cec6ed; border-radius:18px; padding:14px; color:#53369b; background:#faf9ff;
+}
+.album-activities .album-park small { display:block; font-size:14px; margin-top:4px }
+.album-park > svg:first-child { width:42px; height:42px }
+.album-park .ui-icon { width:20px }
+@media(max-width:700px) {
+  [data-theme] main.album-page { padding:8px 12px 32px; width:100%; margin-inline:auto }
+  [data-theme] main.album-page .album-heading { padding:14px; gap:8px }
+  main.album-page .album-pagination:not(.album-bottom-pages) { display:grid; grid-template-columns:1fr 1.12fr 1fr; gap:6px }
+  main.album-page .album-page-select { min-width:0; font-size:12px }
+  main.album-page .album-pagination .secondary-button { padding:8px 3px; font-size:13px; min-width:0 }
+  main.album-page .sticker-grid { padding:10px; gap:8px; grid-template-columns:repeat(4,minmax(0,1fr)) }
+  main.album-page .sticker-grid .sticker { border-radius:14px; padding:5px; min-width:0 }
+}
+main.park-page .park-tools { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-block:10px }
+main.park-page .park-tools button { margin:0; padding:6px 12px; font-size:14px; min-height:44px }
+main.park-page .park-tray { margin-top:0 }
+@media(max-width:700px) {
+  main.park-page .park-heading { margin-block:8px; gap:8px }
+  main.park-page .park-heading p { margin:4px auto; font-size:15px }
+  main.park-page .park-heading h1 { margin-block:0; font-size:23px }
+}
+
+/* Counts remain visible without the colored proportions. */
+.evidence-chart { background:#f8f7ff; padding:14px; border-radius:18px; border:1px solid #e2dcf7 }
+.evidence-chart dl { margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 18px }
+.evidence-chart dl div { display:flex; align-items:center; gap:6px; color:#433b65 }
+.evidence-chart dd { margin:0; margin-inline-start:auto; font-size:19px; font-weight:800; font-variant-numeric:tabular-nums }
+.evidence-chart dt { font-weight:600; font-size:14px; line-height:1.45 }
+.evidence-chart dl div::before { content:""; width:10px; height:10px; border-radius:4px; background:var(--stage); flex-shrink:0 }
+.evidence-bar { display:flex; height:13px; border-radius:8px; overflow:hidden; background:#e6e0f4; margin-bottom:12px }
+.evidence-bar span { background:var(--stage) }
+[data-evidence=first] { --stage:#a299c2 }
+[data-evidence=modeled],[data-evidence=example] { --stage:#4284c9 }
+[data-evidence=practice] { --stage:#ad5fb2 }
+[data-evidence=supported],[data-evidence=hint] { --stage:#e79928 }
+[data-evidence=retry] { --stage:#c66c65 }
+[data-evidence=independent] { --stage:#7149c4 }
+[data-evidence=remembered] { --stage:#16836e }
+@media(max-width:380px) { .evidence-chart dl { grid-template-columns:1fr } }
+
+@media(min-width:700px) and (max-height:830px) {
+  main.letter-lesson-page[data-writing-form] { padding-block-start:6px }
+  main.letter-lesson-page #letter-writing-pad .free-writing-pad { width:min(100%,30svh); min-width:220px }
+  #letter-writing-pad .free-writing-model { width:56px; height:56px }
+  #letter-writing-pad:has(.free-writing-model) { grid-template-columns:minmax(0,1fr) 56px }
+}

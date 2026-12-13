@@ -1,3 +1,4 @@
+import { applyHebrewText } from './hebrew-display.js';
 import { art, pup, uiIcon } from './art.js';
 import { unlockedPark } from './learning.js';
 import { escapeHtml as esc } from './profiles.js';
@@ -15,16 +16,23 @@ export function parkArt(type,name=''){
   if(type==='pond')return '<span class="park-pond" aria-hidden="true">≈</span>';
   return art(type);
 }
-export function mountPark(root,{learner,stickers,name,speak,onHome}) {
+export function mountPark(root,{learner,stickers,name,speak,onHome,nikud=true}) {
   const events=new AbortController(),available=unlockedPark(stickers);let selected=available[0];
+  let undo = null;
+  const canUndo = () => undo && learner.park[undo.cell]?.nonce === undo.nonce;
   const render=()=>{
     const scroll = root.querySelector('.park-tray')?.scrollLeft || 0;
     const active = root.contains(document.activeElement) ? document.activeElement.dataset : null;
     root.innerHTML=`<div class="journey-top"><button data-p="home" class="text-button">${uiIcon('home')} לְבֵית הַחֲבֵרִים</button><span>${learner.storageFailed?'הַשְּׁמִירָה לֹא הֻשְׁלְמָה':learner.getCode()?learner.pending?'הַשִּׁנּוּיִים שְׁמוּרִים בַּמַּכְשִׁיר · מְחַכִּים לְחִבּוּר':learner.status==='synced'?'הַפָּארְק שָׁמוּר בָּאַלְבּוֹם הַמְּשֻׁתָּף':'הַפָּארְק שָׁמוּר בַּמַּכְשִׁיר':'הַפָּארְק שָׁמוּר בַּמַּכְשִׁיר הַזֶּה'}</span></div>
-      <section class="park-heading"><div><span class="section-kicker">מְשַׂחֲקִים וּבוֹנִים בַּדִּמְיוֹן</span><h1 tabindex="-1">הַפָּארְק שֶׁל <bdi data-learning-text>${esc(name)}</bdi></h1><p>בּוֹחֲרִים קִשּׁוּט וְנוֹגְעִים בַּדֶּשֶׁא. נוֹגְעִים שׁוּב כְּדֵי לְהַחְלִיף.</p></div>${pup('tofi')}</section>
+      <section class="park-heading"><div><span class="section-kicker">מְשַׂחֲקִים וּבוֹנִים בַּדִּמְיוֹן</span><h1 tabindex="-1">הַפָּארְק שֶׁל <bdi data-learning-text>${esc(name)}</bdi></h1><p>בּוֹחֲרוֹת קִשּׁוּט וְנוֹגְעוֹת בַּדֶּשֶׁא. נוֹגְעוֹת שׁוּב כְּדֵי לְהַחְלִיף.</p></div>${pup('tofi')}</section>
       <div class="puppy-park" role="group" aria-label="הפארק שלי · ארבעים מקומות לבנייה"><div class="park-sky">☀ <span>☁</span> ☁</div><div class="park-grid" dir="ltr">${Array.from({length:40},(_,cell)=>{const type=learner.park[cell]?.type;return `<button data-p="cell" data-cell="${cell}" aria-label="מקום ${cell+1}${type?` · ${names[type]}`:' פנוי'}">${type?parkArt(type,name):'<span>+</span>'}</button>`;}).join('')}</div><div class="park-friends">${pup('luli')}${pup('bobi')}${pup('tofi')}</div></div>
+      <div class="park-tools">
+        <strong>${available.length} מִתּוֹךְ ${Object.keys(names).length} קִשּׁוּטִים</strong>
+        <button class="secondary-button" data-p="undo" ${canUndo() ? '' : 'disabled'}>${uiIcon('again')} בִּטּוּל הַצַּעַד הָאַחֲרוֹן</button>
+      </div>
       <div class="park-tray" role="group" aria-label="קישוטים לבחירה">${Object.keys(names).map(type=>`<button data-p="select" data-type="${type}" aria-pressed="${selected===type}" ${available.includes(type)?'':'disabled'}>${parkArt(type,name)}<span>${names[type]}</span>${available.includes(type)?'':`<small>עוֹד ${Math.max(0,(Object.keys(names).indexOf(type)-2)*3-stickers)} מַדְבֵּקוֹת</small>`}</button>`).join('')}<button data-p="select" data-type="" aria-pressed="${selected===''}">${uiIcon('again')} מְפַנִּים מָקוֹם</button></div>
       <p class="parent-note">הַקִּשּׁוּטִים נִפְתָּחִים עִם הַמַּדְבֵּקוֹת. אֶפְשָׁר לִבְנוֹת כַּמָּה שֶׁרוֹצִים, בְּלִי לְבַזְבֵּז מַדְבֵּקוֹת.</p>`;
+    applyHebrewText(root, nikud);
     const tray = root.querySelector('.park-tray');
     tray.scrollLeft = scroll;
     if (active?.p === 'select' || active?.p === 'cell') {
@@ -33,6 +41,27 @@ export function mountPark(root,{learner,stickers,name,speak,onHome}) {
       current?.focus({ preventScroll: true });
     }
   };
-  root.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b||b.disabled)return;if(b.dataset.p==='home'){onHome();return;}if(b.dataset.p==='select'){selected=b.dataset.type;render();return;}if(b.dataset.p==='cell'){learner.decorate(Number(b.dataset.cell),selected);render();}}, {signal:events.signal});
+  root.addEventListener('click', event => {
+    const button = event.target.closest('[data-p]');
+    if (!button || button.disabled) return;
+    const {p, type, cell} = button.dataset;
+    if (p === 'home') return onHome();
+    if (p === 'select') selected = type;
+    if (p === 'cell') {
+      const previous = learner.park[cell]?.type || '';
+      if (previous === selected) return;
+      const nonce = learner.decorate(Number(cell), selected);
+      undo = {cell, previous, nonce};
+    }
+    if (p === 'undo' && canUndo()) {
+      const last = undo;
+      undo = null;
+      learner.decorate(Number(last.cell), last.previous);
+      render();
+      root.querySelector(`[data-cell="${last.cell}"]`)?.focus({preventScroll:true});
+      return;
+    }
+    render();
+  }, {signal:events.signal});
   render();speak('journey-park-intro');return {update:render,destroy:()=>events.abort()};
 }

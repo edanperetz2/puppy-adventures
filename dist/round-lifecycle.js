@@ -1,8 +1,8 @@
 import { finishSession } from './engine.js?v=2.7.1-pepper';
 
-export function checkpointScoredRound(round, drafts, key, encode = value => value) {
+export function checkpointScoredRound(round, drafts, key, encode = value => value, interacted = true) {
   if (round.awarded) return;
-  round.at = Date.now();
+  if (interacted) round.at = Date.now();
   drafts[key] = encode(round);
 }
 

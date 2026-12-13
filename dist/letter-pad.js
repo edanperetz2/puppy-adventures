@@ -5,6 +5,7 @@ export function writingDuration(length) { return Math.max(650, Math.min(6500, le
 
 export function mountLetterPad(container, {
   motion = () => true, completeMessage = 'כל הכבוד! כתבת את האות!',
+  saved, onSave = () => {},
   onComplete = () => {}, onStartNeeded = () => {}, onDemoComplete = () => {},
 } = {}) {
   const svg = container.querySelector('svg');
@@ -39,14 +40,35 @@ export function mountLetterPad(container, {
     direction.querySelector('.letter-direction-line').setAttribute('d', trail.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' '));
     direction.querySelector('.letter-direction-tip').setAttribute('d', `M${end.x - 7 * Math.cos(angle - .55)} ${end.y - 7 * Math.sin(angle - .55)}L${end.x} ${end.y}L${end.x - 7 * Math.cos(angle + .55)} ${end.y - 7 * Math.sin(angle + .55)}`);
   }
-  function reset() {
+  function preparePad() {
     cancel(); mode = 'trace'; stroke = 0; progress = 0; shown = 0; pointer = null; previousTracePoint = null;
     for (const path of ink) { path.style.strokeDashoffset = '1'; path.style.opacity = '0'; }
     startMarker(0); caption.textContent = 'מתחילות בנקודה הירוקה · אפשר באצבע או בעכבר';
   }
+  // Save distance along the teaching path independently of viewport size.
+  // Watching a demonstration cannot advance or replace a child's strokes.
+  function snapshot() {
+    if (mode !== 'trace' || stroke === guides.length) return;
+    const fraction = progress / (points[stroke].length - 1);
+    if (stroke || fraction) { saved = {stroke, fraction}; onSave(saved); }
+  }
+  function restore() {
+    preparePad();
+    if (!Number.isInteger(saved?.stroke) || saved.stroke < 0 || saved.stroke >= guides.length
+        || !Number.isFinite(saved.fraction) || saved.fraction < 0 || saved.fraction > 1) return;
+    stroke = saved.stroke;
+    progress = Math.round(saved.fraction * (points[stroke].length - 1));
+    ink.forEach((path, i) => {
+      if (i > stroke) return;
+      path.style.strokeDashoffset = String(i < stroke ? 0 : 1 - saved.fraction);
+      path.style.opacity = '1';
+    });
+    startMarker(stroke, progress);
+    caption.textContent = 'ממשיכות מהנקודה הירוקה';
+  }
   function step() {
     if (destroyed) return;
-    if (mode !== 'steps' || shown === guides.length) reset();
+    if (mode !== 'steps' || shown === guides.length) preparePad();
     cancel(); mode = 'steps';
     ink[shown].style.strokeDashoffset = '0'; ink[shown].style.opacity = '1'; startMarker(shown);
     caption.textContent = `קו ${shown + 1} מתוך ${guides.length}`;
@@ -55,7 +77,7 @@ export function mountLetterPad(container, {
   function demo() {
     if (destroyed) return;
     if (!motion()) { step(); return; }
-    reset(); mode = 'demo'; marker.setAttribute('hidden', ''); direction.setAttribute('hidden', '');
+    preparePad(); mode = 'demo'; marker.setAttribute('hidden', ''); direction.setAttribute('hidden', '');
     let index = 0, beginning = null, pauseUntil = 0;
     function frame(now) {
       if (destroyed || mode !== 'demo') return;
@@ -74,6 +96,7 @@ export function mountLetterPad(container, {
         index++; beginning = null;
         pencil.setAttribute('hidden', '');
         if (index === guides.length) {
+          if (saved) { restore(); onDemoComplete(); return; }
           pencil.setAttribute('hidden', ''); startMarker(0);
           caption.textContent = 'עכשיו תורך! התחילי בנקודה הירוקה';
           onDemoComplete();
@@ -102,7 +125,7 @@ export function mountLetterPad(container, {
   }
   svg.addEventListener('pointerdown', event => {
     if (event.button !== 0 || pointer !== null || destroyed) return;
-    if (mode !== 'trace' || stroke === guides.length) reset();
+    if (mode !== 'trace' || stroke === guides.length) restore();
     const point = pointAt(event); if (!point) return;
     const start = points[stroke][progress];
     if (Math.hypot(point.x - start.x, point.y - start.y) > 30) {
@@ -117,18 +140,25 @@ export function mountLetterPad(container, {
     if (pointer !== event.pointerId) return;
     move(event); pointer = null;
     if (svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
-    if (progress < points[stroke].length - 3) { startMarker(stroke, progress); caption.textContent = 'אפשר להמשיך מהנקודה הירוקה'; return; }
+    if (progress < points[stroke].length - 3) { snapshot(); startMarker(stroke, progress); caption.textContent = 'אפשר להמשיך מהנקודה הירוקה'; return; }
     ink[stroke].style.strokeDashoffset = '0'; ink[stroke].style.opacity = '1'; stroke++; progress = 0; previousTracePoint = null;
     if (stroke === guides.length) {
+      saved = null; onSave(null);
       marker.setAttribute('hidden', ''); direction.setAttribute('hidden', ''); caption.textContent = completeMessage; onComplete();
-    } else { startMarker(stroke); caption.textContent = `נהדר! עכשיו קו ${stroke + 1} מתוך ${guides.length}`; }
+    } else { snapshot(); startMarker(stroke); caption.textContent = `נהדר! עכשיו קו ${stroke + 1} מתוך ${guides.length}`; }
   }, { signal: events.signal });
   function releasePointer() {
+    if (pointer !== null) snapshot();
     pointer = null; previousTracePoint = null;
     if (mode === 'trace' && stroke < guides.length) startMarker(stroke, progress);
   }
   svg.addEventListener('pointercancel', releasePointer, { signal: events.signal });
   svg.addEventListener('lostpointercapture', releasePointer, { signal: events.signal });
-  reset();
-  return { demo, step, reset, destroy() { destroyed = true; cancel(); events.abort(); } };
+  restore();
+  return {
+    demo, step,
+    reset() { saved = null; preparePad(); onSave(null); },
+    flush() { if (pointer !== null) snapshot(); },
+    destroy() { destroyed = true; cancel(); events.abort(); },
+  };
 }

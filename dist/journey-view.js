@@ -1,3 +1,4 @@
+import { applyHebrewText } from './hebrew-display.js';
 import { art, pup, uiIcon } from './art.js';
 import { WORDS, ANIMALS, COLORS } from './content.js?v=2.2.0-voices';
 import { JOURNEYS, PHONICS, STORY_RELATIONS, journeyQuestions, soundExample } from './journey.js?v=2.2.5-practice';
@@ -71,13 +72,19 @@ export function mountJourney(root,{plan,nikud=true,speak,onSave,onObservation,on
   const phase = () => adventurePhase(plan.index, questions.length);
   const atEnd = () => plan.index === questions.length - 1;
   const say=(keys,explicit=false)=>speak(keys,explicit);
-  function persist(){plan.at=Date.now();onSave(plan);}
-  function help(){if(!plan.helped.includes(plan.index))plan.helped.push(plan.index);persist();}
-  function prepare() {
+  function persist(interacted = true) {
+    if (interacted) { plan.started = true; plan.at = Date.now(); }
+    onSave(plan);
+  }
+  function help(interacted = true) {
+    if (!plan.helped.includes(plan.index)) plan.helped.push(plan.index);
+    if (interacted) persist();
+  }
+  function prepare(interacted = false) {
     const task = q();
     if (task.kind === 'story' && task.page.english) say([task.prompt, `en-${task.page.english}`]);
     onObservation({ item: task.key, domain: JOURNEYS[plan.mode].domain, exposure: true }, 'seen');
-    if (task.model || (task.kind === 'story' && phase() === 'warmup')) help();
+    if (task.model || (task.kind === 'story' && phase() === 'warmup')) help(false);
     plan.state = { chosen: [], tokens: [], quantity: 0, attempted: [], ...plan.state };
     if (task.tiles) {
       plan.state.chosen = [...new Set(plan.state.chosen.filter(id => task.tiles.some(tile => tile.id === id)))].slice(0, task.pieces.length);
@@ -85,7 +92,7 @@ export function mountJourney(root,{plan,nikud=true,speak,onSave,onObservation,on
     plan.state.tokens = plan.state.tokens.filter(n => n < (task.page?.count || task.total || 100));
     if (task.operation === 'takeaway') plan.state.tokens = plan.state.tokens.slice(0, task.known);
     plan.state.quantity = Math.min(plan.state.quantity, task.operation === 'tens' ? 100 : plan.max);
-    persist();
+    persist(interacted);
   }
   function replay(explicit = false, opening = false) {
     const task = q();
@@ -100,7 +107,7 @@ export function mountJourney(root,{plan,nikud=true,speak,onSave,onObservation,on
       clips.push(task.prompt);
       if (s().showModel) clips.push(task.clip);
     } else if (task.kind === 'story') {
-      help();
+      help(explicit && !s().resolved);
       clips.push(task.prompt.replace(/-prompt$/, ''), task.prompt);
       if (task.page.english) clips.push(`en-${task.page.english}`);
     } else if (task.kind === 'context' && (s().showModel || s().resolved)) {
@@ -171,7 +178,7 @@ export function mountJourney(root,{plan,nikud=true,speak,onSave,onObservation,on
       const listen = showsSoundLetter(task)
         ? `<button class="listen-orb" data-j="replay">${uiIcon('sound')}<span>${hebrew('שׁוּב אֶת הַהוֹרָאוֹת')}</span></button>`
         : `<button class="listen-orb" data-j="listen" aria-label="שמיעת מילת הדוגמה">${uiIcon('sound')}</button>`;
-      return `<p class="journey-instruction">${sound?'מַקְשִׁיבִים לַמִּלָּה וּמְחַפְּשִׂים אֶת הַצְּלִיל הָרִאשׁוֹן.':'הַקְשִׁיבִי לַמִּלָּה וּבַחֲרִי אֵיךְ כּוֹתְבִים אוֹתָהּ.'}</p>
+      return `<p class="journey-instruction">${sound?'מַקְשִׁיבוֹת לַמִּלָּה וּמְחַפְּשׂוֹת אֶת הַצְּלִיל הָרִאשׁוֹן.':'הַקְשִׁיבִי לַמִּלָּה וּבַחֲרִי אֵיךְ כּוֹתְבִים אוֹתָהּ.'}</p>
         ${pieces}${example}${listen}
         <div class="journey-choices">${task.choices.map(c=>`<button data-j="answer" data-answer="${sound?c.id:c}" ${s().resolved?'disabled':''} dir="ltr">${sound?`<b class="sound-choice">${c.capital}<small>${c.small}</small></b>`:`<b class="sound-choice">${c.toUpperCase()}</b>`}</button>`).join('')}</div>
         <p class="parent-note">${sound?'מקשיבים לצליל בתחילת מילת דוגמה שלמה. אין צורך לקרוא את המילה.':'אפשר לחזור למסלול הצלילים בכל זמן.'}</p>`;
@@ -247,16 +254,17 @@ export function mountJourney(root,{plan,nikud=true,speak,onSave,onObservation,on
   function render(){
     const task=q(),done=s().resolved;
     root.innerHTML=`<div class="journey-top"><button class="text-button" data-j="home">${uiIcon('home')} הַהַרְפַּתְקָה נִשְׁמֶרֶת</button><span>צַעַד ${plan.index+1} מִתּוֹךְ ${questions.length}</span></div><div class="step-track">${questions.map((_,i)=>`<span class="step-dot ${i<plan.index?'done':i===plan.index?'current':''}">${i<plan.index?'✓':i+1}</span>`).join('')}</div>
-      <section class="journey-board ${done?'journey-done':''} ${celebrating?'journey-celebrate':''}">${questionHeading(task)}
+      <section data-task="${task.kind}" class="journey-board ${done?'journey-done':''} ${celebrating?'journey-celebrate':''}">${questionHeading(task)}
       ${plan.mode==='workshop'?wordView(task):plan.mode==='stories'?storyView(task):plan.mode==='objects'?objectsView(task):englishView(task)}
       <div class="journey-feedback" role="status" aria-live="polite">${message|| (done?'כָּל הַכָּבוֹד! אֶפְשָׁר לְהַמְשִׁיךְ.':'אֶפְשָׁר לְנַסּוֹת וּלְבַקֵּשׁ עֶזְרָה. אֲנַחְנוּ כָּאן בְּיַחַד ♡')}</div><div class="journey-controls">${done?`<button class="primary-button" data-j="next">${atEnd()?'לַמַּדְבֵּקָה שֶׁלִּי':'מַמְשִׁיכִים'} ${uiIcon('arrow')}</button>`:`<button class="hint-button" data-j="hint">${uiIcon('hint')} רֶמֶז קָטָן</button>`}</div></section>`;
+    if (root.ownerDocument) applyHebrewText(root, nikud);
   }
   function tile(id){if(s().resolved)return;const task=q();if(s().chosen.includes(id))return;s().chosen.push(id);persist();if(task.kind==='chunks')say(chunkClip(task.word.id,id));
     if(task.kind==='missing'){const value=task.tiles.find(t=>t.id===id).text;if(value===task.pieces[task.missing])resolved();else{s().chosen=[];retry();}}else render();}
   function place(relation){if(s().resolved)return;if(relation===q().page.relation){s().placed=true;resolved();}else retry();}
   root.addEventListener('click',e=>{
     const b=e.target.closest('[data-j]');if(!b||b.disabled||b.dataset.suppressClick)return;const task=q(),action=b.dataset.j;
-    if(action==='home'){persist();onHome();return;}
+    if(action==='home'){persist(false);onHome();return;}
     if(action==='replay'){replay(true);return;}
     if(action==='listen'){if(task.readPicture&&!s().resolved)help();say(task.clip,true);return;}
     if(action==='match-option-voice' && task.kind==='english-picture' && task.level==='picture-words'){
@@ -269,7 +277,7 @@ export function mountJourney(root,{plan,nikud=true,speak,onSave,onObservation,on
     if(action==='pair-color'){say(`en-${task.target.color}`,true);return;}
     if(action==='pair-object'){say(`journey-en-${task.target.object}`,true);return;}
     if(action==='phoneme'){say(soundExample(b.dataset.phoneme),true);return;}
-    if(action==='next'&&s().resolved){if(atEnd()){onComplete(plan);return;}plan.index++;plan.state={};message='';celebrating=false;prepare();render();window.scrollTo({top:0,behavior:'auto'});root.querySelector('h1').focus({preventScroll:true});if(q().kind!=='story'||phase()==='warmup')replay();return;}
+    if(action==='next'&&s().resolved){if(atEnd()){onComplete(plan);return;}plan.index++;plan.state={};message='';celebrating=false;prepare(true);render();window.scrollTo({top:0,behavior:'auto'});root.querySelector('h1').focus({preventScroll:true});if(q().kind!=='story'||phase()==='warmup')replay();return;}
     if(s().resolved)return;
     if (action === 'hint' && task.operation === 'takeaway') {
       help();

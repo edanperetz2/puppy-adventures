@@ -1,3 +1,4 @@
+import { COLORS } from './english-expansion.js';
 // Practice history is evidence of an activity, never a diagnosis or a score.
 export const LEARNING_KEY = 'learning-state';
 export const MAX_LEARNING_ITEMS = 8192;
@@ -49,13 +50,13 @@ export function applyObservations(items, events) {
 export function learningStage(item) {
   if (!item?.seen) return 'new';
   if (!item.practice && !item.independent && !item.helped) return 'seen';
-  if (item.practice && !item.independent && !item.helped) return 'practice';
+  if (item.practice && !item.independent && !item.helped) return item.mode === 'example' ? 'modeled' : 'practice';
   if (!item.independent) return 'supported';
   return item.days.length >= 2 && item.success-item.firstSuccess >= 20*3600000 ? 'remembered' : 'independent';
 }
 export function reviewPriority(item, now=Date.now()) {
   if (!item?.seen) return 3;
-  if (learningStage(item)==='practice') return 2;
+  if (!item.independent && !item.helped) return 2;
   const interval = [1,2,4,7,14][Math.min(4,Math.max(0,item.days.length-1))]*DAY;
   return (now-item.last)/interval + (item.helped >= item.independent ? 2 : 0);
 }
@@ -69,11 +70,18 @@ export function choosePractice(pool, items, key, count=10, now=Date.now(), rng=M
 }
 export function learningSummary(items, domain=null, now=Date.now()) {
   const entries=Object.entries(items).filter(([,v])=>!domain || v.domain===domain);
-  return { seen:entries.length, supported:entries.filter(([,v])=>learningStage(v)==='supported').length, independent:entries.filter(([,v])=>learningStage(v)==='independent').length, remembered:entries.filter(([,v])=>learningStage(v)==='remembered').length, practice:entries.filter(([,v])=>learningStage(v)==='practice').length, review:entries.filter(([,v])=>learningStage(v)!=='practice'&&now-v.last>=DAY&&reviewPriority(v,now)>=1).sort((a,b)=>reviewPriority(b[1],now)-reviewPriority(a[1],now)).slice(0,4).map(([id])=>id) };
+  const counts = { first:0, modeled:0, practice:0, supported:0, independent:0, remembered:0 };
+  for (const [,item] of entries) {
+    const stage = learningStage(item);
+    counts[stage === 'seen' || stage === 'new' ? 'first' : stage]++;
+  }
+  const review = entries.filter(([,v]) => (v.independent || v.helped) && now-v.last >= DAY && reviewPriority(v,now) >= 1)
+    .sort((a,b) => reviewPriority(b[1],now)-reviewPriority(a[1],now)).slice(0,4).map(([id])=>id);
+  return { seen:entries.length, ...counts, review };
 }
-export function englishPairsReady(items) {
-  const known=Object.entries(items).filter(([id,v])=>id.startsWith('english:single:') && v.independent>=2);
-  return known.length>=8 && new Set(known.flatMap(([,v])=>v.days)).size>=2;
+export function englishPairsReady(items, object='ball') {
+  const remembered = id => learningStage(items['english:single:'+id]) === 'remembered';
+  return remembered(object) && COLORS.some(color => remembered(color.id));
 }
 export function questionLearning(q) {
   if(q.type==='word-form')return {item:`word-form:${q.word.language}:${q.word.id}`,domain:'letters'};

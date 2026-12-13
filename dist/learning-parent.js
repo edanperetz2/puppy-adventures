@@ -1,5 +1,6 @@
 import { STORIES } from './journey-content.js';
-import { learningSummary, learningStage, reviewPriority } from './learning.js';
+import { verbEvidence } from './play-learning.js';
+import { learningSummary, reviewPriority } from './learning.js';
 import { WORDS, ANIMALS, COLORS, MISSIONS } from './content.js';
 import { LETTERS } from './letters.js';
 import { WORD_FORM_WORDS } from './word-form-match.js';
@@ -37,7 +38,7 @@ export function itemLabel(id){
   if(parts[0]==='objects')return `כמויות · ${parts[1]==='tens'?'עשרות':parts[1]==='bonds'?'מה חסר':parts[1]==='takeaway'?'נותנים ונשאר':'בונים'} · ${parts[2]}`;
   if(parts[0]==='math'&&parts[1]==='write')return `כתיבת מספרים · ${last}`;
   if(parts[0]==='math'&&parts[1]==='dictation')return `כתיבת מספרים משמיעה · ${last}`;
-  if(parts[0]==='math')return `חשבון · ${parts[1]==='count'?'ספירה':`${parts[2]} + ${parts[3]}`}`;
+  if(parts[0]==='math')return `חשבון · ${parts[1]==='count'?'ספירה עד '+parts[2]:`${parts[2]} + ${parts[3]}`}`;
   if (parts[0] === 'story') {
     const book = STORIES.find(story => story.id === parts[1]);
     return `${book?.title || 'סיפור'} · צעד ${Number(parts[2]) + 1}`;
@@ -52,15 +53,31 @@ export function learningStatus(learner){
   const receipt=learner.state.receipt?new Date(learner.state.receipt).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   return learner.pending?`${learner.pending} עדכוני למידה / פארק שמורים כאן ומחכים לאישור האלבום.${receipt?` אישור אחרון: ${receipt}.`:''}`:learner.status==='syncing'?'בודקים עדכונים באלבום…':receipt?`האלבום אישר את השמירה ב־${receipt}. מכשירים נוספים יקבלו אותה בחיבור הבא.`:'ההיסטוריה שמורה כאן. ממתינים לחיבור לאלבום.';
 }
-export function parentLearning(learner){
+function learningChart(counts, labels) {
+  const rows = Object.entries(labels);
+  return `<div class="evidence-chart">
+    <div class="evidence-bar" aria-hidden="true">${rows.filter(([id]) => counts[id]).map(([id]) =>
+      `<span data-evidence="${id}" style="flex-grow:${counts[id]}"></span>`).join('')}</div>
+    <dl>${rows.map(([id,label]) => `<div data-evidence="${id}"><dt>${label}</dt><dd>${counts[id]}</dd></div>`).join('')}</dl>
+  </div>`;
+}
+
+export function parentLearning(learner, verbs=null){
   const items=Object.fromEntries(Object.entries(learner.items).filter(([, item])=>isPracticeAvailable(item.domain)));
   const total=learningSummary(items);
-  const review=Object.entries(items).filter(([id,v])=>isChapterAvailable(id.split(':')[0])&&learningStage(v)!=='practice'&&reviewPriority(v)>=1).sort((a,b)=>reviewPriority(b[1])-reviewPriority(a[1])).slice(0,4);
+  const movement = isPracticeAvailable('english') && verbEvidence(verbs);
+  const review=Object.entries(items).filter(([id,v])=>isChapterAvailable(id.split(':')[0])&&(v.helped||v.independent)&&reviewPriority(v)>=1).sort((a,b)=>reviewPriority(b[1])-reviewPriority(a[1])).slice(0,4);
   const recently=Object.entries(items).sort((a,b)=>b[1].last-a[1].last).slice(0,8);
   const recall=dailyRecall(items);
   const animal=ANIMALS.find(word=>recall.animals.includes(word.id));
   const performed=theaterRecall(items);
-  return `<section class="learning-parent"><h3>הצעדים הקטנים של הלמידה</h3><p class="learning-sync-status" role="status">${esc(learningStatus(learner))}</p><div class="learning-stat-grid"><div><b>${total.seen}</b><span>פריטים שפגשנו</span></div><div><b>${total.supported}</b><span>עדיין עם תמיכה</span></div><div><b>${total.independent}</b><span>הצלחה ללא רמז</span></div><div><b>${total.remembered}</b><span>הצלחה גם ביום אחר</span></div></div><p class="parent-note">התיעוד מתחיל מהעדכון הזה. ההרפתקאות והמדבקות הקודמות נשמרו, ואין הסקה של הצלחה בפריט מסוים מהמספר הכולל. ״ביום אחר״ דורש שתי הצלחות בימים נפרדים ובמרחק של 20 שעות לפחות.</p>
+  return `<section class="learning-parent"><h3>הצעדים הקטנים של הלמידה</h3><p class="learning-sync-status" role="status">${esc(learningStatus(learner))}</p>
+    <h4>מה ראינו ב־${total.seen} פריטים שונים?</h4>
+    ${learningChart(total, {first:'היכרות בלבד',modeled:'אחרי דוגמה',practice:'תרגול חופשי',supported:'עם עזרה',independent:'ללא רמז',remembered:'גם ביום אחר'})}
+    <p class="parent-note">כל פריט נספר פעם אחת, לפי ההישג הגבוה ביותר שתועד. הצלחה ביום אחר היא זיהוי עצמאי בשני ימים שונים, בהפרש של 20 שעות לפחות.</p>
+    ${movement?`<h4>אנגלית בתנועה · הסיבוב האחרון במכשיר הזה</h4>
+      ${learningChart(movement,{example:'אחרי דוגמה',hint:'ביקשה רמז',retry:'ניסתה שוב',independent:'ללא עזרה'})}
+      <p class="parent-note">כל תשובה נספרת פעם אחת. דוגמה שהמשחק מציג בתחילת הלימוד נספרת בנפרד מבקשת רמז.</p>`:''}
     ${recall.clock||animal||performed?`<h4>מה אריאל עשתה בעצמה גם ביום אחר?</h4><ul class="daily-recall">
       ${recall.clock?'<li>הזיזה את מחוג הדקות אל מעבר לשעה במשימת הרכבת.</li>':''}
       ${animal?`<li>זיהתה את המילה <bdi lang="en" dir="ltr">${esc(animal.en.toLowerCase())}</bdi> במשימת הבריכה.</li>`:''}

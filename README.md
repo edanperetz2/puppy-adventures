@@ -26,7 +26,11 @@ New scored adventures have six steps. Existing ten-step drafts can be finished a
 
 Tap the Pikachu or Stitch sticker on any screen to hear “Pika pika” or Stitch’s ukulele. If Ava is speaking, the last sticker you tapped waits for her to finish. These taps work offline and leave the current question and album as they were.
 
-The home screen offers **ממשיכות** when there’s a round in progress. Otherwise **יוצאות להרפתקה** opens the specific game on the card. The suggestions use recent practice in Hebrew reading, single-word English, and basic numbers. The game map is always available.
+The home screen offers **ממשיכות** for the last unfinished activity Ariel worked on in this browser. Opening a question or watching the tracing demonstration leaves that choice in place. A partially traced letter resumes at the green dot. Copying and memory practice let her undo the last stroke, and the memory exercise keeps the model covered if she hid it. Otherwise **יוצאות להרפתקה** opens the suggested game. The game map is always available.
+
+The album features a playable sticker and a shortcut to its page. Decorating the park costs no stickers. The undo button reverses the last change during this visit while that decoration is still current.
+
+In **להורים → התקדמות**, each item appears once at its highest recorded level. Recall on another day requires independent answers on two dates at least 20 hours apart. For **אנגלית בתנועה**, the most recent round on this device distinguishes automatic examples, requested hints, retries and independent answers. Earlier rounds retain their original totals.
 
 In **סיפורים קטנים**, Ariel can tell the difference between a monkey playing a guitar and the same monkey taking its picture. These everyday scenes also appear in **מתמונה למשפט**. The first clue highlights a detail in the sentence and Ava asks a short question about it. A later step can practice that detail with a different sentence. The clue and picture choices stay with the saved round. Number Workshop remembers which choices were tried and lets Ariel replay a used hint after reopening.
 

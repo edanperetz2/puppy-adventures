@@ -108,7 +108,9 @@ export class LearningStore {
 
   decorate(cell, type) {
     const park = cleanPark({ [cell]: { type, at: this.now(), nonce: uuid() } });
-    if (Object.keys(park).length) this.stage({ park });
+    if (!park[cell]) return;
+    this.stage({ park });
+    return park[cell].nonce;
   }
 
   stage(change) {

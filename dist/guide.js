@@ -1,3 +1,4 @@
+import { applyHebrewText } from './hebrew-display.js';
 import { uiIcon } from './art.js';
 import { GUIDE_ITEMS, GUIDE_EXTRAS } from './guide-content.js';
 import { companionStickers } from './companion-stickers.js';
@@ -10,6 +11,7 @@ const gameNames = GUIDE_ITEMS.map(item => item.he[0]);
 let guide = null;
 
 function createGuide(onClose) {
+  let pointed = true;
   const dialog = document.createElement('dialog');
   dialog.id = 'game-guide';
   dialog.className = 'game-guide';
@@ -74,6 +76,7 @@ function createGuide(onClose) {
       card.append(title, description);
       reader.append(card);
     }
+    if (language === 'he') applyHebrewText(reader, pointed);
     reader.scrollTop = 0;
     help.textContent = 'בחרו שפה או הציגו את המדריך המלא.';
     setScale(1, false);
@@ -119,8 +122,9 @@ function createGuide(onClose) {
   image.addEventListener('load', () => { dialog.querySelector('.guide-load-error').hidden = true; });
 
   return {
-    open(button) {
+    open(button, nikud) {
       if (dialog.open) return;
+      pointed = nikud;
       opener = button || document.activeElement;
       previousOverflow = document.body.style.overflow;
       dialog.showModal();
@@ -144,7 +148,7 @@ function createGuide(onClose) {
   };
 }
 
-export function openGameGuide(opener, onClose) {
+export function openGameGuide(opener, onClose, nikud = true) {
   guide ||= createGuide(onClose);
-  guide.open(opener);
+  guide.open(opener, nikud);
 }
