@@ -1,0 +1,112 @@
+/* The saved garden, the picture hunt and the album share one navigation row. */
+.park-page #park-root {
+  container-type:inline-size; max-width:760px; margin:auto; color:#30285b;
+  --park-ink:#43327c; --park-glow:#6843d6; --park-shade:#382684; --park-foam:#ece8ff;
+}
+[data-theme=classic] .park-page #park-root { --park-glow:#287b71; --park-shade:#165750; --park-ink:#245d5c; --park-foam:#dbf4e6 }
+.park-bar,.park-pages,.park-clue,.park-nav,.park-nav button,.park-tools button,.park-page .park-clue button,.park-bar button {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+}
+.park-bar h1 { font-size:clamp(21px,6.3cqw,34px); margin:0; color:var(--park-ink); text-align:center }
+.park-bar button,.park-nav button,.park-pages button,.park-tools button,.park-clue button {
+  min-height:45px; min-width:45px; padding:7px 11px; border-radius:16px; border:1px solid #ded9f8;
+  color:var(--park-ink); background:#fff; box-shadow:0 3px #dbd4f2; font:inherit; font-weight:700;
+  font-size:clamp(15px,4.5cqw,21px); justify-content:center;
+}
+.park-bar svg,.park-tools svg,.park-clue svg { width:21px; height:21px }
+.park-nav { margin:14px 0; background:var(--park-foam); padding:5px; border-radius:21px; gap:3px }
+.park-nav button { min-width:0; flex:1; padding:4px 2px; border:0; box-shadow:none; background:none }
+.park-nav button svg { width:clamp(24px,8cqw,38px); height:auto }
+.park-nav button[aria-pressed=true],.park-tools button[aria-pressed=true] {
+  background:linear-gradient(165deg,var(--park-glow),var(--park-shade)); color:#fff; box-shadow:0 3px 0 var(--park-shade);
+}
+.park-visit,.park-book { background:white; padding:7px; border-radius:25px; box-shadow:0 4px #ddd7f5,0 9px 25px #35286d17; text-align:center }
+.park-vista,.park-postcard {
+  position:relative; isolation:isolate; border-radius:20px; height:clamp(213px,61cqw,360px);
+  overflow:hidden; background:linear-gradient(#adbff3,#ffd5bc); box-shadow:inset 0 1px 6px #35286d33;
+}
+.park-vista:before,.park-postcard:before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:url("./assets/park-horizon.webp") center bottom / cover;
+}
+.park-vista[data-place=pond]:before { background-position:0 bottom }
+.park-vista:is([data-place=tree],[data-place=flower],[data-place=picnic]):before { background-position:90% bottom }
+.park-vista:is([data-place=rocket],[data-place=house]):before,.park-postcard[data-sky="2"]:before { background-position:25% bottom; filter:brightness(.64) saturate(1.2) }
+.park-vista:is([data-place=rocket],[data-place=house]):after,.park-postcard:after {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(circle at 30% 29%,#fff 1px,transparent 2px) 0 0 / 17% 22%,linear-gradient(#161055fa,#5a2da7aa 45%,#693f850f);
+}
+.park-vista button { position:absolute; background:none; padding:0; border:0; box-shadow:none; border-radius:44%; min-width:46px; min-height:46px }
+.park-vista button:focus-visible,.park-postcard button:focus-visible { outline:4px solid #4721a0; box-shadow:0 0 0 8px white }
+.park-vista .park-featured { width:41%; height:61%; bottom:6%; left:29.5%; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 8px 4px #3850324d) }
+.park-vista svg,.park-picker i svg,.park-postcard svg,.park-empty svg { width:100%; height:100%; display:block; pointer-events:none }
+.park-featured .park-sign { font-size:clamp(12px,3.8cqw,26px); padding:8px }
+.park-featured .park-pond { width:100%; height:60%; box-shadow:0 0 0 5px #f8edb3, inset 0 6px 12px #166f9261; color:white; font-size:clamp(32px,12cqw,66px); background:linear-gradient(#20b0da,#86ede8) }
+.park-host { position:absolute; bottom:2%; left:2%; width:22%; height:40%; pointer-events:none }
+.park-vista .park-spot {
+  width:18%; aspect-ratio:1; border-radius:50%; font-size:clamp(27px,8.3cqw,55px); font-weight:800; color:white;
+  border:3px solid white; background:radial-gradient(ellipse at 29% 19%,#e9dbff,#a676ff 25%,#7041e3 67%,#482997);
+  box-shadow:inset 0 -5px #46208040,0 4px #56357355,0 6px 22px #26345c3d;
+}
+.park-spot[data-index="0"] { right:7%; top:35%; rotate:10deg }
+.park-spot[data-index="1"] { left:42%; top:4%; rotate:-5deg }
+.park-spot[data-index="2"] { left:9%; top:20%; rotate:-10deg }
+.park-vista .park-spot.found { padding:1%; border-color:#fff; background:#fff8dcf5; rotate:0deg; box-shadow:0 4px #bc854764,0 0 16px #fff197 }
+.park-glitter { pointer-events:none; position:absolute; top:8%; left:0; width:100%; color:#ffec87; word-spacing:8cqw; text-shadow:0 1px 3px #7c4c2c; font-size:clamp(24px,8cqw,60px); white-space:nowrap; z-index:-1 }
+.park-clue,.park-pages { font-size:clamp(16px,4.6cqw,22px); min-height:51px; padding:6px 7px 0; color:var(--park-ink); font-weight:700 }
+.park-clue b { flex:none; padding:5px 10px; border-radius:18px; background:var(--park-foam) }
+.park-clue button { flex:none }
+.park-choices { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 7px; margin:16px 0 }
+.park-picker button { position:relative; color:var(--park-ink); font-weight:650 }
+.park-choices button {
+  display:flex; align-items:center; flex-direction:column; justify-content:space-between; gap:3px; min-width:0;
+  padding:4px 2px; background:white; border:2px solid #e5dff6; border-radius:17px;
+  box-shadow:0 3px #dad4f5; font-size:clamp(14px,4.1cqw,21px); line-height:1.3;
+}
+.park-picker i { display:flex; align-items:center; justify-content:center; width:100%; height:clamp(39px,12cqw,77px); font-style:normal }
+.park-picker .park-sign { font-size:clamp(8px,2.2cqw,12px); line-height:1.12; margin-bottom:7px }
+.park-picker .park-sign:after { height:9px }
+.park-picker button:disabled { opacity:.75; background:#eeeef6; color:#4b4564 }
+.park-picker button:disabled i { filter:grayscale(1) }
+.park-picker button > b,.park-picker small { position:absolute; top:0; right:0; font-size:14px; background:#15755c; border-radius:20px; color:white; padding:2px 5px }
+.park-picker small { background:#584589; direction:rtl }
+.park-choices button[aria-pressed=true] { background:var(--park-foam); border-color:var(--park-glow); box-shadow:0 3px var(--park-shade) }
+.park-page .park-foot { margin:13px auto; text-align:center; font-size:clamp(14px,4.2cqw,17px); color:#645b81; text-wrap:balance }
+.park-instruction { text-align:center; font-weight:650; margin:8px 0; color:var(--park-ink); font-size:clamp(16px,4.5cqw,21px) }
+.park-page .park-sky { height:clamp(43px,12cqw,90px); margin-bottom:7px }
+.park-page .park-grid button { min-height:44px; aspect-ratio:auto; height:clamp(44px,11.5cqw,83px) }
+.park-page .park-tray>button { padding:5px; min-height:84px; gap:3px; flex-basis:clamp(78px,22cqw,110px) }
+.park-page .park-tools button { display:inline-flex; align-items:center; gap:7px }
+.park-book { padding:10px 10px 18px; font-size:clamp(16px,4.8cqw,21px); color:var(--park-ink) }
+.park-postcard { height:clamp(248px,76cqw,406px); border:6px dashed #ffffffdb; outline:2px solid #e2d5fb; background:#ffeed7 }
+.park-postcard[data-sky="0"]:after { background:linear-gradient(#3eb6ff88,transparent 65%) }
+.park-postcard[data-sky="1"]:after { background:linear-gradient(#844fcacc,#ffa56561 59%,transparent) }
+.park-postcard[data-sky="3"]:after { background:linear-gradient(#128f9ccb,transparent 69%) }
+.park-postcard button { position:absolute; left:23%; top:7%; width:54%; height:71%; padding:8px; border:5px solid white; border-radius:42%; background:#fff8e5; box-shadow:0 7px #5e40954d,0 0 30px #ffe4a8; rotate:-5deg }
+.park-postcard > svg { position:absolute; height:41%; width:30%; right:0; bottom:12%; pointer-events:none }
+.park-postcard > strong { position:absolute; bottom:4%; left:10%; width:80%; border-radius:18px; padding:6px; background:#fffc; font-size:clamp(16px,5cqw,23px) }
+.park-stamp { position:absolute; left:3%; top:5%; width:19%; aspect-ratio:1; display:grid; place-items:center; background:#ffef98; border-radius:50%; border:2px solid white; font-size:clamp(16px,5cqw,31px); color:#583619; rotate:-9deg }
+.park-stamp svg { position:absolute; top:-13%; height:44% }
+.park-stamp strong { padding-top:10% }
+.park-book p { margin:16px 0 }
+.park-next { padding:12px; border-radius:17px; background:var(--park-foam); display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center }
+.park-next strong { grid-column:1/-1 }
+.park-next progress { width:100%; accent-color:var(--park-glow); min-height:14px; margin:0 }
+.park-empty { display:grid; justify-items:center; gap:12px; padding:12px }
+.park-empty svg { width:34%; height:auto }
+@container (min-width:570px) {
+  .park-choices { grid-template-columns:repeat(6,minmax(0,1fr)) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.still) .park-spot.newest { animation:park-pop .58s cubic-bezier(.19,.9,.37,1.65) }
+  html:not(.still) .park-vista:has(.found) .park-featured { animation:park-hop .62s ease }
+  html:not(.still) [data-place=rocket]:has(.found) .park-featured { animation:park-lift .95s ease }
+  html:not(.still) :is([data-place=tree],[data-place=flag],[data-place=flower]):has(.found) .park-featured { animation:park-wave .7s ease; transform-origin:50% 95% }
+  html:not(.still) .park-glitter { animation:park-glow 1.3s ease-out }
+  html:not(.still) .park-postcard button { animation:park-pop .48s ease }
+}
+@keyframes park-hop { 45% { translate:0 -17%; rotate:8deg } 80% { scale:1.1 .87 } }
+@keyframes park-lift { 35% { translate:35% -90%; scale:.67 } 65% { translate:-18% -27%; rotate:-36deg } }
+@keyframes park-wave { 23%,70% { rotate:9deg } 49% { rotate:-11deg } }
+@keyframes park-pop { from { scale:.25; opacity:.28 } 65% { scale:1.09 } }
+@keyframes park-glow { from { translate:0 110%; opacity:0 } 65% { scale:1.09 } }

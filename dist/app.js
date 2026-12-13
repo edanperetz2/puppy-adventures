@@ -133,7 +133,7 @@ let trialController = null;
 const trialRoute = { area:null, game:null };
 const progressScreens = ['home', 'album', 'letters-menu', 'letters-writing', 'letters-recognition', 'characters-menu'];
 const availableMissionIds = MISSION_IDS.filter(isPracticeAvailable);
-const preferenceScreens = [...progressScreens, 'learning-hub', 'reading-levels', 'science-menu', 'number-menu', 'theater-map', 'theater-round', 'theater-studio', 'theater-complete', 'trial'];
+const preferenceScreens = [...progressScreens, 'learning-hub', 'reading-levels', 'science-menu', 'number-menu', 'theater-map', 'theater-round', 'theater-studio', 'theater-complete', 'trial', 'park'];
 
 try {
   albumEpoch = gameStorage.getItem(RESET_KEY);
@@ -195,6 +195,7 @@ const album = new SharedAlbum({ config: SYNC_CONFIG, storage: gameStorage, local
     else render();
   }
   if (view === 'letters-lesson') updateWritingStatus();
+  if (changed && view === 'park') parkController?.update();
   if (changed && view === 'clock-school') clockSchool?.updateProgress();
 } });
 if (album.linked) progress = album.progress;
@@ -2184,7 +2185,7 @@ function renderJourneyComplete(){
 }
 function renderPark(){
   app.innerHTML=`${header()}<main id="main" class="park-page"><div id="park-root"></div></main>${footer()}`;
-  parkController=mountPark(document.querySelector('#park-root'),{learner,nikud:settings.nikud,stickers:progress.stickers.length,name:ARIEL.name,speak:keys=>announcements.say(keys),onHome:()=>{view='home';render();focusTitle();}});
+  parkController=mountPark(document.querySelector('#park-root'),{learner,nikud:settings.nikud,stickers:()=>progress.stickers,name:ARIEL.name,speak:keys=>announcements.say(keys),onHome:()=>{view='home';render();focusTitle();}});
 }
 
 

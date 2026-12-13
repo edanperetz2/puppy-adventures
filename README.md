@@ -38,7 +38,7 @@ The home screen offers **ממשיכות** for the last unfinished activity Ariel
 
 Choose **עוד רעיונות** or the **גם בשבילך** button below Continue to see Luli’s picks. Tap a speaker to hear a sample, or choose a card to play. Based on existing practice history, Luli can bring back a word or a number problem, suggest a small new challenge or offer a different subject. For example, independent counting can lead to a first addition game with sums up to five. A smaller range lasts for that round. The parent setting stays the same. Listening to a sample leaves the round, learning record and sticker album unchanged.
 
-The album features a playable sticker and a shortcut to its page. Decorating the park costs no stickers. The undo button reverses the last change during this visit while that decoration is still current.
+The album features a playable sticker and a shortcut to its page. In the park, **מגלות** reveals three spoken surprises per unlocked decoration. **בונות** keeps the 40 saved building spaces and **גלויות** opens playable postcards at album milestones. The first postcard opens with the first sticker. Discoveries start fresh on each visit. Decorating the park costs no stickers. The undo button reverses the last change during this visit while that decoration is still current.
 
 In **להורים → התקדמות**, each item appears once at its highest recorded level. Recall on another day requires independent answers on two dates at least 20 hours apart. For **אנגלית בתנועה**, the most recent round on this device distinguishes automatic examples, requested hints, retries and independent answers. Earlier rounds retain their original totals.
 
