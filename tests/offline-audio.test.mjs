@@ -53,7 +53,7 @@ test('A navigation can open the saved game when a connection stops responding', 
   assert.equal(timedOut, 7);
 });
 
-async function offlineFixture(legacyClip, bytes = 'verified Ava MP3', savedMaster, onset) {
+async function offlineFixture(legacyClip, bytes = 'verified Ava MP3', savedMaster, onset, extra = 0) {
   const base = 'https://game.example/';
   const digest = createHash('sha256').update(bytes).digest('hex');
   const remote = {
@@ -62,6 +62,14 @@ async function offlineFixture(legacyClip, bytes = 'verified Ava MP3', savedMaste
     'index.html': 'home',
     'assets/audio/sample.mp3': bytes,
   };
+  if (extra) {
+    const catalog = JSON.parse(remote['offline-audio.json']);
+    for (let i = 0; i < extra; i++) {
+      remote[`assets/audio/test${i}.mp3`] = bytes;
+      catalog.recordings[`./assets/audio/test${i}.mp3`] = digest;
+    }
+    remote['offline-audio.json'] = JSON.stringify(catalog);
+  }
   const calls = [], listeners = {}, stores = new Map();
   let online = true;
   const fetch = async path => {
@@ -101,9 +109,9 @@ async function offlineFixture(legacyClip, bytes = 'verified Ava MP3', savedMaste
     URL, Request, Response, Headers, Uint8Array, caches, fetch, crypto: webcrypto,
   });
   loadWorker(context);
-  async function message(type) {
+  async function message(type, onUpdate = () => {}) {
     let ended, response;
-    listeners.message({ data: { type }, ports: [{ postMessage(data) { response = data; } }], waitUntil(promise) { ended = promise; } });
+    listeners.message({ data: { type }, ports: [{ postMessage(data) { response = data; onUpdate(data); } }], waitUntil(promise) { ended = promise; } });
     await ended;
     return response;
   }
@@ -116,7 +124,7 @@ async function offlineFixture(legacyClip, bytes = 'verified Ava MP3', savedMaste
     const req = new Request(base + `assets/${folder}/sample.mp3`, { headers: { Range: range } });
     return context.gameAsset(req, new URL(req.url));
   };
-  return { calls, message, request, disconnect() { online = false; } };
+  return { calls, message, request, remote, disconnect() { online = false; } };
 }
 
 test('A first visit fetches the shell without downloading the audio pack', async () => {
@@ -191,4 +199,53 @@ test('an existing cached cat recording plays offline with the new onset at the s
   const excerpt = await fixture.request(`bytes=${from}-${from + 18}`, 'voice');
   assert.equal(excerpt.status, 206);
   assert.deepEqual(Buffer.from(await excerpt.arrayBuffer()), expected.subarray(from, from + 19));
+});
+
+test('Temporary server errors use the saved game without hiding sign-in or missing pages', async () => {
+  let status, saved;
+  const scenario = vm.createContext({
+    self: { location: { href: 'https://game.example/sw.js' }, addEventListener() {} },
+    URL, Request, Response, Headers, AbortController, setTimeout, clearTimeout,
+    fetch: async () => new Response('server', { status }),
+    caches: { open: async () => ({ match: async () => saved && new Response('saved') }) },
+  });
+  loadWorker(scenario);
+  const open = () => scenario.navigationResponse(new Request('https://game.example/'));
+  saved = true;
+  for (status of [408, 502, 503]) assert.equal(await (await open()).text(), 'saved');
+  for (status of [200, 401, 403, 404]) assert.equal((await open()).status, status);
+  saved = false;
+  status = 503;
+  assert.equal((await open()).status, 503);
+});
+
+test('Concurrent voice probes share one master and have independent byte ranges', async () => {
+  const master = await readFile(new URL('../dist/assets/audio/en-mouse.mp3', import.meta.url));
+  const fixture = await offlineFixture(null, master);
+  const [first, full, last] = await Promise.all(['bytes=0-1','bytes=0-','bytes=-16'].map(range => fixture.request(range, 'voice')));
+  const result = Buffer.from(await full.arrayBuffer());
+  assert.deepEqual(Buffer.from(await first.arrayBuffer()), result.subarray(0, 2));
+  assert.deepEqual(Buffer.from(await last.arrayBuffer()), result.subarray(-16));
+  assert.equal(fixture.calls.filter(path => path.endsWith('.mp3')).length, 1);
+});
+
+test('Failed verification stops the pack, keeps only saved clips and resumes on a new request', async () => {
+  const fixture = await offlineFixture(null, 'valid', null, null, 59);
+  const failed = Array.from({ length: 6 }, (_, i) => 'assets/audio/test' + (i + 5) + '.mp3');
+  for (const path of failed) fixture.remote[path] = 'wrong';
+  const interrupted = await fixture.message('offline-download');
+  assert.equal(interrupted.incomplete, true);
+  assert.equal(interrupted.count, 6);
+  assert.equal(fixture.calls.filter(path => path.endsWith('.mp3')).length, 12);
+  for (const path of failed) fixture.remote[path] = 'valid';
+  const updates = [];
+  let watching;
+  const done = await fixture.message('offline-download', update => {
+    if (update.busy && !watching) watching = fixture.message('offline-status', msg => updates.push(msg));
+  });
+  assert.equal(done.count, 60);
+  assert.equal(done.incomplete, false);
+  assert.equal((await watching).count, 60);
+  assert.ok(updates.some(update => update.busy && update.count > 6));
+  assert.equal(fixture.calls.filter(path => path.endsWith('.mp3')).length, 66);
 });

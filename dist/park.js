@@ -37,7 +37,9 @@ function stage(type, found, name) {
       }).join('')}
       <div class="park-host">${pup(done?'luli':'tofi')}</div>${done?glitter:''}
     </div>
-    <div class="park-clue"><span role="status">${prompt}</span>
+    <div class="park-clue">
+      <button data-action="replay" aria-label="${last == null ? 'שִׁמְעִי שׁוּב' : 'שִׁמְעִי שׁוּב · '+label(trio[last])}">${uiIcon('sound')}</button>
+      <span role="status">${prompt}</span>
       ${done?`<button data-p="again">${uiIcon('again')} שׁוּב</button>`:`<b dir="ltr">${seen.length} / 3</b>`}</div>
   </section>`;
 }
@@ -176,6 +178,13 @@ export function mountPark(root,{learner,stickers,name,speak,onHome,nikud=true}) 
     render();
   },{signal:events.signal});
   render();
-  speak('journey-park-intro');
-  return {update:refresh,destroy:()=>events.abort()};
+  // The first play on a direct link may need a gesture. Keep the targets
+  // in place and let the child request the greeting or latest word again.
+  speak('journey-park-intro', {quietFailure:true});
+  function replay() {
+    const last = found[selected]?.at(-1);
+    if (last != null) return speak('he-'+discoveries[selected][last]);
+    return speak(CLIPS['he-'+selected] ? 'he-'+selected : 'journey-park-intro');
+  }
+  return {update:refresh,replay,destroy:()=>events.abort()};
 }

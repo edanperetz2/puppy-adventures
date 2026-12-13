@@ -47,7 +47,21 @@ Timing compares three fresh visits per version on the same 390-pixel phone emula
 | 8 · Interactive laboratories | Add free play to five experiments, three boat activities and two puppet shows. Save scenery in the studio. | 2.35.0 deployed from main |
 | 9 · Ariel’s world | Explore surprises in twelve decorations, build on the original grid and open playable postcards at sticker milestones. | 2.36.0 in combined preview |
 | 10 · Parent dashboard | Compare distinct items by subject, inspect recent examples and open suggested practice from the parent dashboard. | 2.37.0 in combined preview |
-| 11 · Performance and reliability | Review startup, offline behavior, narration and accessibility on devices. | Planned |
+| 11 · Performance and reliability | Load smaller artwork on phones, resume verified audio downloads, replay speech and preserve activity links during keyboard navigation. | 2.38.0 in combined preview |
+
+### Reviewing the park, parent dashboard and offline play
+
+Use a separate sample album with 173 stickers. Keep family sync disabled during these checks.
+
+1. Open `#play/park`. Tap the tree or a question mark, then the speaker to hear the last discovery again. Find all three items under the rocket. A tick marks each completed set during this visit. The first three decorations are available with an empty album.
+2. Choose **בונות**. Place a flower, replace it and undo the change. Reload and check that the flower remains. In **גלויות**, look for the 150-sticker postcard and a count of 173 toward 175. Tap its sticker, play and return. The album should still have exactly the same stickers.
+3. Open **להורים** with a sample learning history. Filter by subject, expand recent examples and open a practice suggestion. The chart counts distinct items. Independent recall across days requires two different dates and a gap of at least 20 hours. Without history the panel explains when results will appear.
+4. Open **בלי אינטרנט**. Try both audio samples with the game muted, then close the panel and check that the game stays muted. Start the full download only when you want all recordings on that device. Interrupt it, reopen the panel and choose **המשך ההורדה** after reconnecting. A completed pack should show all 4,326 recordings after an offline reload.
+5. Tab to **דילוג למשחק** and press Enter on an activity link. Focus should move to the game and the URL should keep its `#play/…` fragment. Back should return to the guide in one step.
+
+The combined build was exercised in Chromium using emulated touch screens at 320, 390 and 768 CSS pixels. In three cold runs per release at 390 × 844, with 4× CPU throttling, 80 ms latency, 360,000 bytes/s down and no service worker, median Largest Contentful Paint fell from 6.02 s in 2.35.0 to 3.65 s. Initial resource transfer fell from about 1,895 to 1,337 KB. These results cover the local release builds. Actual Safari timings can vary.
+
+A separate upgrade test installed 2.35.0, moved to 2.38.0, rolled back to 2.35.0 and upgraded again. It checked the exact 173 sample sticker IDs, the park layout, the simulated pairing and two different unfinished rounds offline. Finishing the saved counting round brought the album to 174 stickers and both themes retained them after reload.
 
 ### Reviewing interactive laboratories
 

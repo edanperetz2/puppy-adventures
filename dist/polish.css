@@ -127,3 +127,5 @@
   .home-page .hero-world { width: min(86%, 326px); }
   .home-page .mission-go { bottom: 9px; inset-inline-end: 9px; }
 }
+#app .audio-help { padding:10px; margin:0 auto 10px; max-width:44em; background:#fff4d5; color:#674115; border-radius:14px; font-size:15px; line-height:1.5 }
+#app main:focus-visible { outline:3px solid #5547bf; outline-offset:-3px }

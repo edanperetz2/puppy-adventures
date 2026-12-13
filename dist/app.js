@@ -92,7 +92,7 @@ let pendingJoinCode = null;
 
 const app = document.querySelector('#app');
 const dialog = document.querySelector('#parent-dialog');
-let refreshDashboard;
+let refreshDashboard, closeOffline;
 const STORAGE_KEY = GAME_KEY;
 let settings = sanitizeSettings(null);
 let progress = freshProgress();
@@ -222,7 +222,14 @@ const narrator = new Narrator(status => {
   audioStatus = status;
   companions.narrationStatus(status);
   for (const replay of document.querySelectorAll('[data-action="replay"], [data-action="welcome"]')) replay.classList.toggle('is-speaking', status === 'speaking');
-  const notice = document.querySelector('#audio-notice');
+  let notice = document.querySelector('#audio-notice');
+  if (!notice && status === 'unavailable') {
+    notice = document.createElement('p');
+    notice.id = 'audio-notice';
+    notice.className = 'audio-notice audio-help';
+    notice.setAttribute('role', 'status');
+    app.querySelector('main')?.append(notice);
+  }
   if (notice) { notice.hidden = status !== 'unavailable'; notice.textContent = 'הקול לא נשמע? לחצי שוב על הרמקול. אפשר גם להיעזר בהורה.'; }
 });
 const companions = createCompanionGreetings(narrator.audio, () => settings.sound);
@@ -422,7 +429,7 @@ function header() {
 }
 
 function heroImage() {
-  return isClassic() ? scene() : '<img class="orbit-scene" src="./assets/orbit-puppies.webp" width="1672" height="941" fetchpriority="high" alt="לולי, בובי וטופי מגלים ספר קסום בין הכוכבים">';
+  return isClassic() ? scene() : '<picture><source media="(max-width: 560px)" srcset="./assets/orbit-puppies-mobile.webp"><img class="orbit-scene" src="./assets/orbit-puppies.webp" width="1672" height="941" fetchpriority="high" alt="לולי, בובי וטופי מגלים ספר קסום בין הכוכבים"></picture>';
 }
 
 function changeAppearance(trigger) {
@@ -430,7 +437,7 @@ function changeAppearance(trigger) {
   switchTheme();
   app.querySelector(':scope > .companion-stickers')?.remove();
   app.querySelector('header').outerHTML = header();
-  const image = app.querySelector('.hero-world > img');
+  const image = app.querySelector('.hero-world > picture, .hero-world > img');
   if (image) image.outerHTML = heroImage();
   arrangeHome();
   if (!trigger.isConnected) app.querySelector('.theme-button').focus({ preventScroll: true });
@@ -1218,6 +1225,7 @@ function enableSound() {
 function replay() {
   if (view === 'letters-word') { wordPad.replay(); return; }
   enableSound();
+  if (view === 'park') { parkController?.replay(); return; }
   if(view==='trial'){void trialController?.replay();return;}
   if(view==='journey'){journeyController?.replay();return;}
   if (['number-round', 'number-writing', 'number-dictation', 'fruit-cutting'].includes(view)) { numberController?.replay(); return; }
@@ -1504,6 +1512,8 @@ function revealWin(selector) {
 
 function openDialog(content) {
   refreshDashboard = null;
+  closeOffline?.();
+  closeOffline = null;
   stopStickerPlayback();
   if (!dialog.open) dialogOpener = document.activeElement;
   dialog.innerHTML = `<button class="dialog-close circle-button" aria-label="סגירה" data-dialog="close">${uiIcon('close')}</button>${companionStickers()}${content}`;
@@ -1516,6 +1526,8 @@ function openDialog(content) {
 
 function closeDialog(updatePreferences = false) {
   refreshDashboard = null;
+  closeOffline?.();
+  closeOffline = null;
   stopStickerPlayback();
   const action = dialogOpener?.dataset.action;
   dialog.close();
@@ -1563,7 +1575,16 @@ function renderSettings() {
     <section class="parent-progress" id="progress-panel"><h3>מה כבר גילינו?</h3><p id="parent-progress-summary">${progress.sessions} הרפתקאות שלמות · ${progress.stickers.length} מדבקות</p><table><thead><tr><th>תחום</th><th>צעדי משחק ללא עזרה</th><th>צעדים עם הדגמה, רמז או ניסיון נוסף</th></tr></thead><tbody>${availableMissionIds.map(id => MISSIONS[id]).map(m => `<tr><th>${m.id === 'hebrew' ? 'עברית · מילים ושמות' : m.subject}</th><td data-independent="${m.id}">${progress.skills[m.id].correct - progress.skills[m.id].assisted}</td><td data-assisted="${m.id}">${progress.skills[m.id].assisted}</td></tr>`).join('')}</tbody></table><p class="parent-note">מוצגות רק הרפתקאות שהושלמו. זהו תיעוד משחק, ולא מבחן או הערכת יכולת.</p></section>
     <div id="learning-parent">${parentLearning(learner, readPlay(gameStorage, verbPlay))}</div>
     <section id="family-panel"></section>
-    <section class="offline-panel" id="offline-panel"><h3>משחק בלי אינטרנט</h3><p role="status">מכינות את המשחק לשימוש בלי אינטרנט…</p><button class="secondary-button" type="button" disabled>הורדת ההקלטות</button></section>
+    <section class="offline-panel" id="offline-panel"><h3>משחק בלי אינטרנט</h3>
+      <div class="voice-meter" hidden><bdi dir="ltr"></bdi><progress aria-label="הקלטות שנשמרו במכשיר"></progress></div>
+      <p role="status">בודקים כמה הקלטות נשמרו במכשיר…</p>
+      <button class="secondary-button" data-download type="button" disabled>הורדת ההקלטות</button>
+      <div class="listen-check" role="group" aria-label="בדיקת קול">
+        <h4>בדיקת קול</h4>
+        <button type="button" data-sample="he-apple" aria-pressed="false">${uiIcon('sound')} תפוח</button>
+        <button type="button" data-sample="en-dog" aria-pressed="false" lang="en" dir="ltr">${uiIcon('sound')} Dog</button>
+        <p role="status">אפשר לשמוע דוגמה גם כשהקול במשחק כבוי.</p>
+      </div></section>
     <p class="parent-note character-art-credit">איורי הדמויות: PAW Patrol / Rubble &amp; Crew © Spin Master Ltd. · <a href="https://dev.pawpatrol.com/character-guide" target="_blank" rel="noopener noreferrer">מדריך הדמויות הרשמי של מפרץ ההרפתקאות</a> · <a href="https://images.squarespace-cdn.com/content/v1/5595e2eee4b0b03840079b28/1685761053151-FY46DCUKCA43ODFF4MKK/image-asset.jpeg" target="_blank" rel="noopener noreferrer">McCown Design Agency</a>. משחק השמות נכלל בתחום עברית.</p>
     <p class="privacy-note">האלבום המשפחתי משתף מדבקות, התקדמות, היסטוריית למידה ופארק עם המכשירים שחוברו אליו בקוד. הרפתקאות פתוחות נשמרות בדפדפן שבו התחילו, וציורי הכתיבה נשארים במכשיר.</p>
     <p class="parent-note">הדמות סטיץ׳ שייכת לדיסני. האיור באדיבות <a href="https://www.disneyclips.com/images/lilostitch.html" target="_blank" rel="noopener noreferrer">Disneyclips.com</a>.</p>
@@ -1595,7 +1616,13 @@ function renderSettings() {
     album, getLocalProgress: () => { save(); return progress; }, pendingCode: pendingJoinCode,
     onPaired: () => { pendingJoinCode = null; },
   });
-  mountOfflineAudio(dialog.querySelector('.offline-panel'));
+  closeOffline = mountOfflineAudio(dialog.querySelector('.offline-panel'), {
+    listen(clip) {
+      narrator.enabled = true;
+      return narrator.say(clip, { quietFailure: true });
+    },
+    silence() { narrator.stop(); narrator.enabled = settings.sound; },
+  });
   dialog.querySelector('.parent-shortcuts').onclick = event => {
     const link = event.target.closest('[data-target]');
     if (!link) return;
@@ -2213,7 +2240,7 @@ function renderJourneyComplete(){
 }
 function renderPark(){
   app.innerHTML=`${header()}<main id="main" class="park-page"><div id="park-root"></div></main>${footer()}`;
-  parkController=mountPark(document.querySelector('#park-root'),{learner,nikud:settings.nikud,stickers:()=>progress.stickers,name:ARIEL.name,speak:keys=>announcements.say(keys),onHome:()=>{view='home';render();focusTitle();}});
+  parkController=mountPark(document.querySelector('#park-root'),{learner,nikud:settings.nikud,stickers:()=>progress.stickers,name:ARIEL.name,speak:(keys,options)=>announcements.say(keys,options),onHome:()=>{view='home';render();focusTitle();}});
 }
 
 
@@ -2489,6 +2516,15 @@ window.addEventListener('online', () => {
   if (view === 'theater-map') prepareTheaterAudio('map');
   if (view === 'theater-round') prepareTheaterAudio(theaterRound.path);
   if (view === 'theater-studio') prepareTheaterAudio('studio');
+});
+// A fragment jump would discard #play/… on reload and add a second Back step.
+document.querySelector('.skip-link').addEventListener('click', event => {
+  const main = app.querySelector('main');
+  if (!main) return;
+  event.preventDefault();
+  main.tabIndex = -1;
+  main.focus({ preventScroll: true });
+  main.scrollIntoView({ block: 'start', behavior: 'instant' });
 });
 window.addEventListener('hashchange', openAlbumInvite);
 window.addEventListener('focus', () => { void album.flush();void learner.flush(); });

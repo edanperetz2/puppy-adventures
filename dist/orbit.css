@@ -855,3 +855,10 @@ html[data-theme=orbit] .classic-only { display:none }
   [data-theme=orbit] button { transition:none }
   [data-theme=orbit] button:hover:not(:active) { transform:none }
 }
+
+.hero-world > picture { display:contents }
+@media (max-width:560px) {
+  [data-theme=orbit] { --places:url('./assets/orbit-places-mobile.webp') }
+  [data-theme=orbit] .missions .mission-card .mission-art,
+  [data-theme=orbit] .trial-entry-art { background-image:url('./assets/orbit-toys-mobile.webp') }
+}

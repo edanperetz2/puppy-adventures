@@ -1,6 +1,6 @@
 // Classic workers also support browsers without module service workers.
 importScripts('./narration-mp3.js?v=2');
-const CACHE = 'puppy-adventures-shell-2.37.0';
+const CACHE = 'puppy-adventures-shell-2.38.0';
 const RECORDINGS = 'puppy-adventures-recordings-v1';
 const BASE = new URL('./', self.location.href);
 const asset = path => new URL(path, BASE).href;
@@ -51,7 +51,10 @@ async function serveRange(request, response) {
 }
 
 function audioCatalog(shell) {
-  return catalogPromise ??= shell.match(asset('offline-audio.json')).then(response => response.json());
+  return catalogPromise ??= shell.match(asset('offline-audio.json')).then(response => response.json()).catch(error => {
+    catalogPromise = null;
+    throw error;
+  });
 }
 
 function recordingKey(url, sha) {
@@ -80,7 +83,7 @@ async function refreshSavedVoices(shell) {
   }
 }
 
-async function getRecording(url, sha, shell, recordings) {
+async function getRecording(url, sha, shell, recordings, requireSave = false) {
   const key = recordingKey(url, sha);
   const cached = await shell.match(url) || await recordings.match(key);
   if (cached) return cached;
@@ -92,7 +95,8 @@ async function getRecording(url, sha, shell, recordings) {
   if (previous && await rememberRecording(previous, recordings, key, sha)) return previous;
 
   const response = await fetch(url, { cache: 'no-cache' });
-  await rememberRecording(response, recordings, key, sha);
+  const saved = await rememberRecording(response, recordings, key, sha);
+  if (requireSave && !saved) throw new Error('Recording could not be verified or saved');
   return response;
 }
 
@@ -113,6 +117,27 @@ async function rememberRecording(response, cache, key, sha) {
   } catch { return false; }
 }
 
+// Safari often asks for a probe, then the full clip. Share the work but
+// give each request its own Response so ranges can be read independently.
+const voices = new Map();
+function preparedVoice(filename, master, sha, catalog, shell) {
+  if (voices.has(filename)) return voices.get(filename);
+  if (voices.size >= 6) voices.delete(voices.keys().next().value);
+  const forget = () => { if (voices.get(filename) === task) voices.delete(filename); };
+  const task = (async () => {
+    const response = await getRecording(asset(master), sha, shell, await caches.open(RECORDINGS));
+    if (!response.ok) { forget(); return { response }; }
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    // A changed CDN take must not inherit the old take's trim or stay in memory.
+    const verified = await recordingMatches(bytes, sha);
+    if (!verified) forget();
+    const onset = verified ? catalog.onsets?.[filename.slice(0, -4)] : undefined;
+    return { voice: prepareNarrationMp3(bytes, onset) };
+  })().catch(error => { forget(); throw error; });
+  voices.set(filename, task);
+  return task;
+}
+
 async function gameAsset(request, url) {
   const shell = await caches.open(CACHE);
   // Derive playback from the existing verified offline pack, including packs
@@ -123,13 +148,8 @@ async function gameAsset(request, url) {
     const catalog = await audioCatalog(shell);
     const sha = catalog.recordings[master];
     if (!sha) return Response.error();
-    const response = await getRecording(asset(master), sha, shell, await caches.open(RECORDINGS));
-    if (!response.ok) return response;
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    const onset = catalog.onsets?.[filename.slice(0, -4)];
-    // A CDN may have moved to a newer take while this worker still has the
-    // previous catalog. A measured frame range belongs only to its own master.
-    const voice = prepareNarrationMp3(bytes, onset && await recordingMatches(bytes, sha) ? onset : undefined);
+    const { response, voice } = await preparedVoice(filename, master, sha, catalog, shell);
+    if (response) return response.clone();
     return serveRange(request, new Response(voice, { headers: {
       'Content-Type': 'audio/mpeg', 'Content-Length': String(voice.length), 'Accept-Ranges': 'bytes',
     } }));
@@ -155,12 +175,15 @@ async function navigationResponse(request) {
   const controller = new AbortController();
   let timer;
   try {
-    return await Promise.race([
+    const response = await Promise.race([
       fetch(request, { signal: controller.signal }),
       new Promise((_, reject) => {
         timer = setTimeout(() => { controller.abort(); reject(new Error('Navigation timed out')); }, 3200);
       }),
     ]);
+    if (response.status !== 408 && response.status < 500) return response;
+    const shell = await caches.open(CACHE);
+    return await shell.match(asset('index.html')) || response;
   } catch {
     const shell = await caches.open(CACHE);
     return await shell.match(asset('index.html')) || Response.error();
@@ -179,18 +202,19 @@ self.addEventListener('fetch', event => {
 
 async function installRecordings(shell, recordings, missing, report) {
   let finished = 0;
-  const workers = Array.from({ length: 6 }, async (_, lane) => {
-    for (let i = lane; i < missing.length; i += 6) {
-      const [path, sha] = missing[i];
-      const response = await getRecording(asset(path), sha, shell, recordings).catch(() => null);
-      void response?.body?.cancel().catch(() => {});
-      finished++;
-      if (finished % 25 === 0) report(finished);
-    }
-  });
-  await Promise.all(workers);
+  for (let i = 0; i < missing.length; i += 6) {
+    const results = await Promise.allSettled(missing.slice(i, i + 6).map(async ([path, sha]) => {
+      const response = await getRecording(asset(path), sha, shell, recordings, true);
+      void response.body?.cancel().catch(() => {});
+      if (++finished % 25 === 0) report(finished);
+    }));
+    // Stop on a lost connection or full storage. Resume by scanning the
+    // verified cache next time, even if the page or worker has restarted.
+    if (results.every(result => result.status === 'rejected')) break;
+  }
 }
 
+const watchers = new Set();
 self.addEventListener('message', event => {
   const { type } = event.data || {};
   const port = event.ports[0];
@@ -205,16 +229,20 @@ self.addEventListener('message', event => {
       return entries.filter(([path, sha]) => !stored.has(asset(path)) && !stored.has(recordingKey(asset(path), sha)));
     };
     let missing = await missingVoices();
-    if (type === 'offline-download' && missing.length) {
-      const already = entries.length - missing.length;
-      if (!downloading) {
-        downloading = installRecordings(shell, voiceCache, missing, count => {
-          port.postMessage({ bytes, count: already + count, total: entries.length, busy: true });
-        }).finally(() => { downloading = null; });
-      }
-      await downloading;
+    const total = entries.length;
+    const already = total - missing.length;
+    if (type === 'offline-download' && missing.length && !downloading) {
+      downloading = installRecordings(shell, voiceCache, missing, count => {
+        for (const watcher of watchers) watcher.postMessage({ bytes, count: already + count, total, busy: true });
+      }).finally(() => { downloading = null; });
+    }
+    const attempt = downloading;
+    if (attempt) {
+      port.postMessage({ bytes, count: already, total, busy: true });
+      watchers.add(port);
+      try { await attempt; } finally { watchers.delete(port); }
       missing = await missingVoices();
     }
-    port.postMessage({ bytes, count: entries.length - missing.length, total: entries.length, done: true, incomplete: type === 'offline-download' && missing.length > 0 });
+    port.postMessage({ bytes, count: total - missing.length, total, done: true, incomplete: Boolean(attempt && missing.length) });
   })().catch(() => port.postMessage({ done: true, error: true })));
 });
