@@ -1,7 +1,7 @@
 import { hebrewText } from './hebrew-display.js';
 import { art, uiIcon } from './art.js';
 import { trialRecording } from './trial-voice.js';
-import { scienceGames } from './trial-science.js';
+import { mountShadowPlay, scienceGames } from './trial-science.js';
 import { boatyardGames } from './trial-boatyard.js';
 import { numberGames } from './trial-numbers.js';
 import { theaterGames, mountTrialStudio } from './trial-theater.js';
@@ -129,6 +129,12 @@ export function mountTrialPath(root, {storage,route,nikud,motion,sound,enableSou
       ${storageProblem?'<p role="status">השמירה במכשיר אינה זמינה כרגע.</p>':''}`;
     if(selected)root.querySelectorAll('[data-trial-choice]').forEach(el=>el.disabled=true);
     lastLine=feedback||step.prompt;
+    if (selected && game.id === 'shadow') {
+      mountShadowPlay(root.querySelector('.tsc-room-night'), line => {
+        root.querySelector('.trial-response [role="status"]').textContent = nikud ? line : strip(line);
+        void speak(line);
+      }, events.signal);
+    }
   }
   function cleanupStudio(){studio?.destroy(); studio=null;}
   function navigate(areaId=null,gameId=null,restart=false){

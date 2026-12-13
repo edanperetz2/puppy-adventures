@@ -40,7 +40,16 @@ Timing compares three fresh visits per version on the same 390-pixel phone emula
 | 1 · Album safety | Keep earned stickers through upgrades, retries and rollback. Provide a parent backup and restore flow. | 2.28.0 on main |
 | 2 · Continue and feedback | Resume active lessons, make writing and controls easier to reach, and show more precise learning feedback. | 2.29.0 on main |
 | 3 · Interactive stickers | Turn a tap on any earned sticker into a large, illustrated play space. Let Ariel move it, gather three objects, celebrate and play again. | 2.30.0 confirmed live in the app |
-| 4 · Game guide | Browse topics, find a game in Hebrew or English, hear a sample and start it directly. Show which games earn stickers. | 2.31.0 private preview |
+| 4 · Game guide | Browse topics, find a game in Hebrew or English, hear a sample and start it directly. Show which games earn stickers. | 2.31.0 deployed from main |
+| 5 · Story and shadows | Carry a personal stamp through a story. Explore how a moving puppet changes the size of its shadow. | 2.32.0 private preview |
+
+### Reviewing the picture and shadow experiment
+
+Use a test album. In **ציור לסבתא** (`#play/story-grandma-letter`), choose the pencil. Pick a stamp, change it, then leave and resume the story. The picture should show the latest stamp and only the details from the pages played. One route draws the sun, clouds and a butterfly. The other draws a heart and flowers. Tap the envelope twice, answer the last question and check that Grandma’s star appears. Finishing the story earns one sticker while space remains. Reopening the envelope earns none.
+
+The optional `letterStamp` stays on the existing story draft in this browser. Older versions can discard the stamp if they resave the draft. The page, round ID, answers and album do not depend on it.
+
+In **גדול וקטן באור ובצל** (`#play/trial-shadow`), turn on the lamp. Move the duck towards the lamp and then towards the screen. After step three, tap the two pictures or drag the handle below the puppet. The screen and lamp stay fixed. Try the same comparison with the cat or rabbit after the final answer. Check the spoken explanation and both sizes with reduced motion. Reopening returns to the saved answer. The trial uses its own six steps and earns no stickers.
 
 ### Reviewing the guide
 

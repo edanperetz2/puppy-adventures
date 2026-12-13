@@ -16,6 +16,11 @@ function experiment(id, title, icon, draw, steps) {
   })) };
 }
 
+const shadowResults = {
+  near: 'קָרוֹב לַמְּנוֹרָה, הַצֵּל גָּדוֹל יוֹתֵר.',
+  far: 'קָרוֹב לַמָּסָךְ, הַצֵּל קָטָן יוֹתֵר.',
+};
+
 export const scienceGames = [
   experiment('floating', 'צָף אוֹ שׁוֹקֵעַ?', 'rock', tankScene, [
     ['הַכְנִיסִי אֶת הַפְּקָק לַמַּיִם.', ['cork'], null, 'הַפְּקָק צָף עַל הַמַּיִם.'],
@@ -53,9 +58,9 @@ export const scienceGames = [
     ['הַדְלִיקִי אֶת הַמְּנוֹרָה.', ['lamp'], null, 'הַבֻּבָּה מַסְתִּירָה אוֹר. רוֹאִים צֵל עַל הַמָּסָךְ.'],
     ['קָרְבִי אֶת הַבֻּבָּה לַמְּנוֹרָה.', ['near'], null, 'הַצֵּל גָּדַל.'],
     ['קָרְבִי אֶת הַבֻּבָּה לַמָּסָךְ.', ['far'], null, 'הַצֵּל קָטַן.'],
-    ['אֵיפֹה תָּשִׂימִי אֶת הַבֻּבָּה לְצֵל גָּדוֹל?', ['near','far'], ['near'], 'קָרוֹב לַמְּנוֹרָה, הַצֵּל גָּדוֹל יוֹתֵר.'],
+    ['אֵיפֹה תָּשִׂימִי אֶת הַבֻּבָּה לְצֵל גָּדוֹל?', ['near','far'], ['near'], shadowResults.near],
     ['בַּחֲרִי בֻּבָּה חֲדָשָׁה.', ['cat','rabbit'], null, 'גַּם לַבֻּבָּה הַזֹּאת יֵשׁ צֵל.'],
-    ['אֵיפֹה תָּשִׂימִי אֶת הַבֻּבָּה לְצֵל קָטָן?', ['near','far'], ['far'], 'קָרוֹב לַמָּסָךְ, הַצֵּל קָטָן יוֹתֵר.'],
+    ['אֵיפֹה תָּשִׂימִי אֶת הַבֻּבָּה לְצֵל קָטָן?', ['near','far'], ['far'], shadowResults.far],
   ]),
 ];
 
@@ -135,22 +140,84 @@ function iceScene(index, answers, selected, choices, seed) {
   return room('frost', pair(cups, seed, index === 0 && !selected ? 'ice' : ''), [0,2,4].includes(index) ? tools(choices, selected) : '');
 }
 
+// The comparison is free exploration after a result, never a seventh answer.
+// Keep the same puppet in each thumbnail and mirror their order with the rig.
+function shadowComparison(actor, position, flipped) {
+  const positions = flipped ? ['far','near'] : ['near','far'];
+  return `<div class="tsc-compare" role="group" aria-label="השוואת הצללים" dir="ltr">
+    ${positions.map(range => `<label dir="rtl">
+      <input type="radio" name="shadow-position" value="${range}" ${position === range ? 'checked' : ''}>
+      <span class="tsc-sample">${puppet(actor,true)}</span>
+      <span>${names[range]}<b>${range === 'near' ? 'צֵל גָּדוֹל' : 'צֵל קָטָן'}</b></span>
+    </label>`).join('')}
+  </div>`;
+}
+
+// Only the comparison has a handle. Dragging previews continuous positions
+// and snaps to the same two stops that are available by tap or keyboard.
+export function mountShadowPlay(room, explain, signal) {
+  const handle = room?.querySelector('.tsc-handle');
+  if (!handle) return;
+  const rig = room.querySelector('.tsc-rig');
+  let drag;
+  room.addEventListener('change', event => {
+    const input = event.target;
+    if (input.name !== 'shadow-position' || !Object.hasOwn(shadowResults,input.value)) return;
+    rig.dataset.moving = 'false';
+    rig.dataset.range = input.value;
+    explain(shadowResults[input.value]);
+  }, {signal});
+
+  handle.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    const direction = rig.classList.contains('tsc-flipped') ? -1 : 1;
+    const start = rig.dataset.range === 'near' ? 36 : 61;
+    drag = {id:event.pointerId, start, position:start, x:event.clientX,
+      perPixel:direction * 100 / rig.getBoundingClientRect().width};
+    handle.setPointerCapture(event.pointerId);
+    rig.dataset.moving = 'false';
+    rig.classList.add('tsc-scrubbing');
+  }, {signal});
+  handle.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const x = drag.start + (event.clientX - drag.x) * drag.perPixel;
+    drag.position = Math.max(36, Math.min(61,x));
+    rig.style.setProperty('--pos', drag.position + '%');
+    rig.style.setProperty('--projection', String(20 / (drag.position - 16)));
+  }, {signal});
+  function finish(event) {
+    if (drag?.id !== event.pointerId) return;
+    const {position} = drag;
+    drag = null;
+    rig.classList.remove('tsc-scrubbing');
+    rig.style.removeProperty('--pos');
+    rig.style.removeProperty('--projection');
+    if (event.type !== 'pointerup') return;
+    const range = position < 48.5 ? 'near' : 'far';
+    room.querySelector(`[name="shadow-position"][value="${range}"]`).click();
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) handle.addEventListener(type,finish,{signal});
+}
+
 function shadowScene(index, answers, selected, choices, seed) {
-  const position = index === 0 ? 'middle' : index === 1 ? selected || 'middle' : index === 2 ? selected || 'near'
-    : index === 3 ? selected || 'far' : index === 5 ? selected || 'near' : 'near';
+  const before = ['middle','middle','near','far','near','near'][index];
+  const moving = choices.includes('near') || choices.includes('far');
+  const position = moving && selected ? selected : before;
   const actor = index === 4 ? selected || 'duck' : index === 5 ? answers[4] || 'duck' : 'duck';
   const lit = index !== 0 || Boolean(selected);
-  const controls = choices.filter(id => id === 'near' || id === 'far').map(id =>
-    button(id, `<span>${icon('position')}</span>`, `tsc-mark tsc-mark-${id}`, '', selected)).join('');
-  const lamp = choices.includes('lamp') ? button('lamp', icon('lamp'), 'tsc-lamp tsc-target', '', selected)
-    : `<span class="tsc-lamp">${icon('lamp')}</span>`;
-  const before = index === 1 ? 'middle' : index === 2 ? 'near' : index === 3 ? 'far' : 'near';
-  const moving = selected && (choices.includes('near') || choices.includes('far'));
-  const stage = `<div class="tsc-rig ${mirrored(seed) ? 'tsc-flipped' : ''}" data-range="${position}" data-from="${before}" data-lit="${lit}" data-moving="${Boolean(moving)}">
-    <div class="tsc-screen">${puppet(actor, true)}</div><div class="tsc-beam"></div>
+  const compare = moving && selected && index >= 2;
+  const controls = moving && !selected ? choices.map(id =>
+    button(id, `<span>${icon('position')}</span>`, `tsc-mark tsc-mark-${id}`, '', selected)).join('') : '';
+  const light = `<span class="tsc-light-head"></span><span class="tsc-light-base"></span>`;
+  const lamp = !lit ? button('lamp', light, 'tsc-lamp tsc-target', '', selected)
+    : `<span class="tsc-lamp">${light}</span>`;
+  const stage = `<div class="tsc-rig ${mirrored(seed) ? 'tsc-flipped' : ''}" data-range="${position}" data-from="${before}" data-lit="${lit}" data-moving="${Boolean(moving && selected)}">
+    <div class="tsc-beam"></div><div class="tsc-screen">${puppet(actor, true)}</div>
     ${lamp}<div class="tsc-puppet">${puppet(actor)}</div><div class="tsc-rail"></div>${controls}
+    ${compare ? '<div class="tsc-handle" aria-hidden="true"></div>' : ''}
   </div>`;
-  return room('night', stage, index === 4 ? tools(choices, selected, seed) : '');
+  const tray = index === 4 ? tools(choices, selected, seed) : compare ? shadowComparison(actor,position,mirrored(seed)) : '';
+  return room('night', stage, tray);
 }
 
 function mirrored(seed) { return (Number(seed) >>> 0) % 2 === 1; }
@@ -237,7 +304,6 @@ const drawings = {
   soap: '<path d="M32 4c-3 12-15 20-15 31a15 15 0 0 0 30 0C47 24 36 14 32 4Z" fill="#b58dde" stroke="#7553a2" stroke-width="2.6"/><path d="M24 33q0 8 6 10" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="49" cy="14" r="5" fill="#dfccef" stroke="#9574b8" stroke-width="2"/>',
   water: '<path d="M32 4c-3 12-15 20-15 31a15 15 0 0 0 30 0C47 24 36 14 32 4Z" fill="#73c5dc" stroke="#4388a2" stroke-width="2.6"/><path d="M24 33q0 8 6 10" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/>',
   pepper: '<g transform="rotate(23 32 28)"><path d="M20 18h24l4 32q-16 5-32 0Z" fill="#b48e70" stroke="#805943" stroke-width="2.4"/><path d="M18 24h28v21H18Z" fill="#f5d99d"/><circle cx="27" cy="34" r="2.2" fill="#523831"/><circle cx="33" cy="37" r="2.2" fill="#523831"/><circle cx="37" cy="32" r="2.2" fill="#523831"/><rect x="18" y="8" width="28" height="12" rx="4" fill="#8ea4ac"/><path d="M24 12h2m4 0h2m4 0h2" stroke="#425962" stroke-width="2.4"/></g>',
-  lamp: '<path d="M16 48h33M31 46V29" stroke="#775331" stroke-width="5" stroke-linecap="round"/><path d="m18 19 10-11 18 6 9 16-23-1Z" fill="#edbc53" stroke="#986c32" stroke-width="2.4"/><path d="m41 15 12 14 5-5-12-13Z" fill="#fff2ad"/>',
   position: '<path d="M11 39q20 7 41-1" stroke="#178c80" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M32 8v22m-8-8 8 9 8-9" stroke="#245d68" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>',
   cube: '<path d="m11 16 24-7 18 8-3 26-22 7-20-9Z" fill="#a5e8fc" stroke="#5a9fc0" stroke-width="2.2"/><path d="m11 16 20 8 22-7-18-8Z" fill="#e7fbfe"/><path d="m31 24 22-7-3 26-22 7Z" fill="#75c6e5"/><path d="m15 23-1 10m2 4 0 1" stroke="white" stroke-width="3" stroke-linecap="round"/>',
   ice: '<g transform="translate(-3 0) scale(.8)"><path d="m8 18 17-6 14 5-2 22-16 5L7 36Z" fill="#b1edfb" stroke="#5a9fc0" stroke-width="2.5"/><path d="m24 23 15-6-2 22-16 5Z" fill="#85d4e8"/></g><path d="m27 24 17-6 14 5-2 22-16 5-14-8Z" fill="#b1edfb" stroke="#5a9fc0" stroke-width="2.5"/><path d="m43 29 15-6-2 22-16 5Z" fill="#85d4e8"/>',

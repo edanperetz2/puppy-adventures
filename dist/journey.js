@@ -162,7 +162,8 @@ export function cleanJourney(raw) {
     if (!validEnglishPictureChoices(ENGLISH_PICTURES, raw.pictureTargets, raw.pictureChoices)) return null;
     pictureRound = { ...(raw.challenge === true ? {challenge:true} : {}), pictureTargets: [...raw.pictureTargets], pictureChoices: restoreEnglishPictureChoices(ENGLISH_PICTURES, raw.pictureTargets, raw.pictureChoices, seeded(raw.seed)) };
   }
-  const routes = raw.mode === 'stories' && length === SESSION_LENGTH ? STORIES.find(story => story.id === raw.level).routes : undefined;
+  const story = raw.mode === 'stories' && STORIES.find(entry => entry.id === raw.level);
+  const routes = length === SESSION_LENGTH ? story?.routes : undefined;
   const storyRoute = Number.isInteger(raw.storyRoute) && raw.storyRoute >= 0 && raw.storyRoute < routes?.length ? raw.storyRoute : undefined;
   const words=(Array.isArray(raw.words)?raw.words:[]).filter(id=>WORKSHOP_WORDS.some(w=>w.id===id)).slice(0,length);
   if(raw.mode==='workshop'&&!words.length)return null;
@@ -181,6 +182,11 @@ export function cleanJourney(raw) {
   const varietyFrom = Number.isInteger(raw.varietyFrom) && raw.varietyFrom >= 0 && raw.varietyFrom < length ? raw.varietyFrom : undefined;
   const plan = {id:raw.id,revision,length,shuffleAnswers:raw.shuffleAnswers===true,varietyFrom,...pictureRound,...(distinctReview ? { distinctReview } : {}),...(storyRoute !== undefined ? { storyRoute } : {}),introducing:raw.introducing!==false,mode:raw.mode,level:raw.level,seed:raw.seed>>>0,words,soundIds,blendWords,pairColors,examples,english,max,index:raw.index,state:{chosen:Array.isArray(state.chosen)?state.chosen.filter(n=>Number.isInteger(n)&&n>=0&&n<24).slice(0,24):[],tokens:Array.isArray(state.tokens)?[...new Set(state.tokens.filter(n=>Number.isInteger(n)&&n>=0&&n<100))].slice(0,100):[],quantity:Math.max(0,Math.min(100,Math.floor(state.quantity)||0)),resolved:state.resolved===true,placed:state.placed===true,showModel:state.showModel===true,attempted:Array.isArray(state.attempted)?state.attempted.filter(id=>typeof id==='string'&&/^[a-z0-9-]{1,40}$/.test(id)).slice(0,4):[]},helped:steps(raw.helped),observed:steps(raw.observed),at:Number.isSafeInteger(raw.at)?raw.at:Date.now()};
   if (raw.started === true) plan.started = true;
+  // A decoration belongs to this draft only. Old drafts have a complete picture without one.
+  if (story?.stamps && (plan.index > 0 || plan.state.resolved) &&
+      typeof raw.letterStamp === 'string' && Object.hasOwn(story.stamps, raw.letterStamp)) {
+    plan.letterStamp = raw.letterStamp;
+  }
   if (plan.mode === 'english' && plan.state.attempted.length) {
     const currentChoices = pictureRound.pictureChoices?.[plan.index] ?? journeyQuestions(plan)[plan.index].choices.map(choice =>
       choice.id ?? `${choice.color}-${choice.object}`);

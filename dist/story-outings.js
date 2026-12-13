@@ -1,6 +1,7 @@
 export const STORY_OUTINGS = [
   {
     id: 'grandma-letter', title: 'צִיּוּר לְסָבְתָא', icon: 'envelope', featured: true,
+    stamps: { rainbow: 'קשת בענן', rocket: 'טיל', boat: 'סירת מפרש' },
     routes: [[1, 2, 5, 6], [3, 4, 7, 8]],
     description: 'מְצַיְּרוֹת עִם לוּלִי וּמְבִיאוֹת לְסָבְתָא הַפְתָּעָה.',
     pup: 'luli', theme: 'picnic', pages: [
