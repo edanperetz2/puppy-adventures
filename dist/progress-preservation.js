@@ -62,8 +62,10 @@ export function recoverAwards(storage, scope, progress, awarded = []) {
 }
 
 export function pairingDevice(storage, familyKey) {
+  // A denied read does not mean the family was disconnected in another tab.
+  const raw = storage.getItem(familyKey);
   try {
-    const saved=JSON.parse(storage.getItem(familyKey));
+    const saved=JSON.parse(raw);
     const code=String(saved?.code || '').toUpperCase().replace(/[\s-]/g,'');
     return /^[0-9A-HJKMNP-TV-Z]{24}$/.test(code) && /^[0-9a-f-]{36}$/i.test(saved?.device) ? saved.device : null;
   }
@@ -80,7 +82,7 @@ export function mergeAwards(storage, scope, current, currentIds, saved, savedIds
 // Older app versions do not know this key. If an old Home tab later writes a
 // game snapshot from before the upgrade, the next launch can still restore
 // every previously earned sticker, including legacy nonsequential IDs.
-export function retainLocalAlbum(storage, epoch, current, ids) {
+export function readLocalAlbum(storage, epoch, current, ids) {
   const raw = storage.getItem(LOCAL_FLOOR_KEY);
   let saved;
   try { saved = JSON.parse(raw); } catch { /* Replace a damaged backup. */ }
@@ -88,7 +90,13 @@ export function retainLocalAlbum(storage, epoch, current, ids) {
   const merged = saved && saved.epoch === epoch
     ? mergeAwards(storage, scope, current, ids, saved.progress, saved.awarded)
     : recoverAwards(storage, scope, current, ids);
-  const next = JSON.stringify({epoch, progress:merged.progress, awarded:merged.awarded});
+  const restored = saved?.epoch === epoch ? saved.restored : undefined;
+  return { merged, restored, raw };
+}
+
+export function retainLocalAlbum(storage, epoch, current, ids) {
+  const { merged, restored, raw } = readLocalAlbum(storage, epoch, current, ids);
+  const next = JSON.stringify({epoch, progress:merged.progress, awarded:merged.awarded, restored});
   if (next !== raw) storage.setItem(LOCAL_FLOOR_KEY,next);
   return merged;
 }

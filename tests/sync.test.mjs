@@ -8,6 +8,8 @@ import { LETTERS } from '../dist/letters.js';
 import { LETTER_MODES, sanitizeLetterPractice, suggestedLetters } from '../dist/letter-progress.js';
 import { FAMILY_KEY, GAME_KEY, openAriel } from '../dist/profiles.js';
 import { syncClock } from './helpers/sync-clock.mjs';
+import { exportAlbum, readBackup, restoreAlbum } from '../dist/album-backup.js';
+import { RESET_KEY, LOCAL_FLOOR_KEY, retainLocalAlbum } from '../dist/progress-preservation.js';
 
 function storage() {
   const values = new Map();
@@ -27,7 +29,7 @@ function server() {
     }
     const devices = albums.get(request.access_code);
     const old = devices.get(request.device_key) || freshProgress();
-    const next = request.device_totals;
+    const next = request.device_totals ?? freshProgress();
     old.clockLessons |= next.clockLessons || 0;
     for (const mission of MISSION_IDS) {
       const previousCount = old.missions[mission];
@@ -532,4 +534,165 @@ test('Clock practice syncs with the original subjects and survives offline reope
   assert.equal(first.progress.skills.clock.correct, 6);
   assert.equal(first.progress.skills.clock.assisted, 2);
   assert.equal(first.progress.missions.hebrew, 1);
+});
+
+test('a lost join or create reply followed by a reload submits one contribution', async () => {
+  for (const create of [false, true]) {
+    const api = server(), code = newCode(), saved = openAriel(storage()), attempts = [];
+    if (!create) await new SharedAlbum({ config, storage: storage(), fetcher: api.fetcher }).link(code, freshProgress(), { create: true });
+    const fetcher = async (url, options) => {
+      const { access_code, device_key } = JSON.parse(options.body);
+      attempts.push([access_code, device_key]);
+      const response = await api.fetcher(url, options);
+      if (attempts.length === 1) throw Error('lost_response');
+      return response;
+    };
+    const open = () => new SharedAlbum({ config, storage: saved, fetcher });
+    await assert.rejects(open().link(code, legacyProgress(173), { create }), /lost_response/);
+    assert.equal(open().linked, false);
+    const result = await open().link(create ? newCode() : code, legacyProgress(173), { create });
+    assert.deepEqual(attempts[0], attempts[1]);
+    assert.deepEqual(result.stickers, STICKERS.slice(0, 173));
+    assert.equal(saved.getItem(FAMILY_KEY + '-joining'), null);
+  }
+});
+
+test('retries are scoped to the intended family without saving an entered code', async () => {
+  const saved = openAriel(storage()), first = newCode(), other = newCode(), ids = [];
+  const fetcher = async (_url, init) => {
+    ids.push(JSON.parse(init.body).device_key);
+    throw Error('lost');
+  };
+  for (const code of [first, other, first]) {
+    const album = new SharedAlbum({config, storage: saved, fetcher});
+    await assert.rejects(album.link(code, legacyProgress(3)), /lost/);
+    assert.ok(!saved.getItem(FAMILY_KEY + '-joining').includes(code));
+  }
+  assert.notEqual(ids[0], ids[1]);
+  assert.equal(ids[0], ids[2]);
+});
+
+test('a failed final pairing write keeps the album local and can retry the committed upload', async () => {
+  const api = server(), saved = storage(), code = newCode(), original = saved.setItem;
+  let block = true;
+  saved.setItem = (k, v) => {
+    if (block && k === FAMILY_KEY) throw Error('full');
+    original(k, v);
+  };
+  const a = new SharedAlbum({ config, storage: saved, fetcher: api.fetcher });
+  await assert.rejects(a.link(code, legacyProgress(173), { create: true }), /storage_unavailable/);
+  assert.equal(a.linked, false);
+  block = false;
+  await a.link(code, legacyProgress(174));
+  assert.equal(a.progress.sessions, 174);
+});
+
+test('an incomplete success cannot confirm a join or remove the newest pending sticker', async () => {
+  const api = server(), saved = openAriel(storage()), code = newCode();
+  let stale = true;
+  const fetcher = (...args) => stale ? Promise.resolve(Response.json(legacyProgress(172))) : api.fetcher(...args);
+  const open = () => new SharedAlbum({config, storage: saved, fetcher});
+  const local = legacyProgress(173);
+  await assert.rejects(open().link(code, local, {create: true}), /sync_unavailable/);
+  assert.equal(saved.getItem(FAMILY_KEY), null);
+  stale = false;
+  const first = open();
+  await first.link(code, legacyProgress(172), {create: true});
+  stale = true;
+  first.complete('hebrew', 0, null, crypto.randomUUID());
+  await first.flush();
+  const reopened = open();
+  assert.equal(reopened.pending, true);
+  assert.deepEqual(reopened.progress.stickers, STICKERS.slice(0,173));
+  stale = false;
+  await reopened.flush();
+  assert.equal(reopened.pending, false);
+  assert.deepEqual(open().progress.stickers, STICKERS.slice(0,173));
+});
+
+test('a paired round won while storage reads are denied can be backed up and retried', async () => {
+  const api = server(), saved = openAriel(storage()), code = newCode();
+  const open = () => new SharedAlbum({config, storage: saved, fetcher: api.fetcher});
+  const album = open();
+  await album.link(code, legacyProgress(172), {create: true});
+  const read = saved.getItem;
+  saved.getItem = () => { throw Error('access_denied'); };
+  const id = crypto.randomUUID();
+  const result = album.complete('math', 0, null, id);
+  await album.flush();
+  assert.equal(result.sticker, STICKERS[172]);
+  assert.equal(album.storageFailed, true);
+  const copy = await readBackup(await exportAlbum(album.progress, album.state.completedIds));
+  assert.equal(copy.progress.sessions, 173);
+  saved.getItem = read;
+  await album.flush();
+  assert.equal(album.storageFailed, false);
+  assert.equal(open().complete('math', 0, null, id).sticker, null);
+  assert.equal(open().progress.sessions, 173);
+});
+
+test('a restored album refuses a family with fewer rounds before writing any totals', async () => {
+  const api = server(), code = newCode(), saved = openAriel(storage()), writes = [];
+  await new SharedAlbum({config, storage: storage(), fetcher: api.fetcher}).link(code, legacyProgress(10), {create: true});
+  const data = await readBackup(await exportAlbum(legacyProgress(173), []));
+  const restored = restoreAlbum(saved, null, freshProgress(), [], data);
+  const album = new SharedAlbum({config, storage: saved, fetcher: async (url, options) => {
+    writes.push(JSON.parse(options.body).device_totals);
+    return api.fetcher(url, options);
+  }});
+  await assert.rejects(album.link(code, restored.progress), /different_album/);
+  assert.deepEqual(writes, [null]);
+  assert.equal(album.linked, false);
+  assert.equal(retainLocalAlbum(saved, null, freshProgress(), []).progress.sessions, 173);
+});
+
+test('backup contains only album data, detects corruption and preserves exact nonsequential rewards', async () => {
+  const code = newCode(), device = crypto.randomUUID(), id = crypto.randomUUID();
+  const original = legacyProgress(173);
+  original.stickers.push(STICKERS[722]);
+  original.letterPractice.english.writing[3] = 19;
+  const text = await exportAlbum({ ...original, code, device, settings: { name: 'private' }, voice: 'audio/webm' }, [id]);
+  for (const secret of [code, device, 'private', 'audio/webm']) assert.ok(!text.includes(secret));
+  await assert.rejects(readBackup(text.replace('sticker-0723', 'sticker-0724')), /invalid_backup/);
+  await assert.rejects(readBackup(text.slice(0,-10)));
+  await assert.rejects(readBackup(' '.repeat(525000)));
+  const file = await readBackup(text), saved = openAriel(storage());
+  const restored = restoreAlbum(saved, null, freshProgress(), [], file);
+  assert.deepEqual(restored.progress.stickers, [...STICKERS.slice(0, 173),STICKERS[722]]);
+  assert.equal(restored.progress.letterPractice.english.writing[3], 19);
+  assert.deepEqual(restored.awarded, [id]);
+  assert.deepEqual(retainLocalAlbum(saved, null, freshProgress(), []).progress, restored.progress);
+  assert.deepEqual(restoreAlbum(saved, null, restored.progress, restored.awarded, file).progress, restored.progress);
+});
+
+test('an older file, a changed reset generation, or a paired profile cannot overwrite an album', async () => {
+  const saved = openAriel(storage()), file = await readBackup(await exportAlbum(legacyProgress(173), []));
+  retainLocalAlbum(saved, null, legacyProgress(181), []);
+  const old = saved.getItem(LOCAL_FLOOR_KEY);
+  assert.throws(() => restoreAlbum(saved, null, freshProgress(), [], file), /different_album/);
+  saved.setItem(FAMILY_KEY, JSON.stringify({code:newCode()}));
+  assert.throws(() => restoreAlbum(saved, null, freshProgress(), [], file), /scope_changed/);
+  saved.removeItem(FAMILY_KEY);
+  saved.setItem(RESET_KEY, crypto.randomUUID());
+  assert.throws(() => restoreAlbum(saved, null, freshProgress(), [], file), /scope_changed/);
+  assert.equal(saved.getItem(LOCAL_FLOOR_KEY),old);
+});
+
+test('a restored album can earn locally then rejoin its original family without re-uploading 173 rounds', async () => {
+  const api = server(), code = newCode(), saved = openAriel(storage());
+  const source = new SharedAlbum({ config, storage: storage(), fetcher: api.fetcher });
+  await source.link(code, legacyProgress(173), { create:true });
+  const initial = crypto.randomUUID();
+  const file = await readBackup(await exportAlbum(source.progress, [initial]));
+  const restored = restoreAlbum(saved, null, freshProgress(), [], file);
+  const earned = finishSession(restored.progress, 'english', 1, null, 10).progress;
+  retainLocalAlbum(saved, null, earned, restored.awarded);
+  const reopened = new SharedAlbum({ config, storage: saved, fetcher: api.fetcher });
+  await reopened.link(code, earned);
+  assert.equal(reopened.state.own.sessions, 1);
+  assert.equal(reopened.complete('hebrew',0,null,initial).sticker, null);
+  assert.deepEqual(reopened.progress.stickers, STICKERS.slice(0,174));
+  await source.flush();
+  assert.equal(source.progress.sessions, 174);
+  assert.equal(source.progress.skills.english.correct, 10);
 });

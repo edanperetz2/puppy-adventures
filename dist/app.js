@@ -1,7 +1,7 @@
 import { hebrewText, applyHebrewText } from './hebrew-display.js';
 import { isClassic, switchTheme, themeButton, icon, layoutPicker, setLayout } from './appearance.js';
 import { LearningStore } from './learning-sync.js?v=2.2.2-six';
-import { questionLearning } from './learning.js';
+import { LEARNING_KEY, questionLearning } from './learning.js';
 import { packRound, unpackRound, cleanDrafts, roundKey } from './session-state.js?v=2.7.1-pepper';
 import { JOURNEYS, newJourney, cleanJourney, resumeJourney, englishPairsReady, journeyLength } from './journey.js?v=2.2.5-practice';
 import { MATCH_LEVELS } from './english-picture-match.js';
@@ -21,6 +21,8 @@ import { RESET_KEY, RECEIPT_PREFIX, higherProgress, localScope, mergeAwards, pai
 import { FAMILY_KEY } from './profiles.js?v=2.2.3-ariel';
 import { SYNC_CONFIG } from './sync-config.js';
 import { mountFamilyPanel, updateFamilyStatus } from './family-ui.js?v=2.2.6-album';
+import { restoreAlbum } from './album-backup.js';
+import { albumStatus, mountBackup, updateBackup } from './backup-ui.js';
 import { analogClock, CLOCK_LEVELS } from './clock.js';
 import { mountClockSchool } from './clock-school.js?v=2.2.4-practice';
 import { sanitizeClockPosition, recordClockLesson } from './clock-learning.js?v=2.2.4-practice';
@@ -91,6 +93,8 @@ const STORAGE_KEY = GAME_KEY;
 let settings = sanitizeSettings(null);
 let progress = freshProgress();
 let storageAvailable = true;
+let updateReady = false;
+const saveWarning = document.querySelector('#save-warning');
 let albumEpoch = null, lastGameRaw = null, savedLocalFields = {};
 let protectedAlbumValue = '';
 let refreshAfterDialog = false;
@@ -170,7 +174,7 @@ try {
     progress = recovered.progress; awardedRounds = recovered.awarded;
     protectedAlbumValue=JSON.stringify([progress,awardedRounds]);
   }
-} catch { /* Normal saves still work when auxiliary browser storage is unavailable. */ }
+} catch { storageAvailable = false; }
 savedLocalFields = fieldVersions(gameFields());
 
 const album = new SharedAlbum({ config: SYNC_CONFIG, storage: gameStorage, localProgress: progress, onChange: source => {
@@ -193,6 +197,7 @@ const album = new SharedAlbum({ config: SYNC_CONFIG, storage: gameStorage, local
 } });
 if (album.linked) progress = album.progress;
 learner = new LearningStore({ storage:gameStorage, config:SYNC_CONFIG, getCode:()=>album.code, onChange:()=>{
+  showSaveState();
   const status=dialog.querySelector('.learning-sync-status');if(status)status.textContent=learningStatus(learner);
   if(view==='park')parkController?.update();
   if(view==='letters-lesson')updateWritingStatus();
@@ -263,7 +268,7 @@ function latestGame(raw) {
 }
 function save(reset=false) {
   try {
-    if (!currentAlbumScope()) return false;
+    if (!currentAlbumScope()) { storageAvailable = false; showSaveState(); return false; }
     const raw=gameStorage.getItem(STORAGE_KEY), latest=latestGame(raw);
     const fields=gameFields(), versions=fieldVersions(fields);
     let expired=[];
@@ -294,10 +299,68 @@ function save(reset=false) {
     for(const key of expired) gameStorage.removeItem(key);
     storageAvailable = true;
   } catch { storageAvailable = false; }
+  showSaveState();
   return storageAvailable;
 }
+
+function showSaveState() {
+  const failed = !storageAvailable || album.storageFailed;
+  const learningFailed = learner?.storageFailed;
+  saveWarning.hidden = !(failed || learningFailed);
+  const message = failed
+    ? 'השמירה במכשיר לא הושלמה. אל תסגרו את המשחק לפני שמירה או גיבוי.'
+    : 'השינויים בפארק או בלמידה טרם נשמרו. השאירו את המשחק פתוח ונסו שוב.';
+  const notice = saveWarning.querySelector('p');
+  if (!saveWarning.hidden && notice.textContent !== message) notice.textContent = message;
+  const location = app.querySelector('[data-album-state]');
+  if (location) location.textContent = albumStatus(album, failed);
+  const local = app.querySelector('.album-connect-note p');
+  if (local) local.hidden = failed;
+  updateBackup(dialog.querySelector('#backup-panel'), {album, count:progress.stickers.length, failed, learningFailed, updateReady});
+}
+
+async function retrySave() {
+  checkpoint();
+  if (album.linked && album.storageFailed) album.persist();
+  void album.flush();
+  await learner.flush();
+  showSaveState();
+  return storageAvailable && !album.storageFailed && !learner.storageFailed;
+}
+
+function backupSnapshot() {
+  // Include in-memory awards even if the browser refuses all writes.
+  if (album.linked) {
+    try { if (!album.refreshDevice()) throw Error('scope_changed'); }
+    catch (error) { if (!album.linked) throw error; }
+    return { progress: higherProgress(progress, album.progress), awarded: album.state.completedIds || [] };
+  }
+  save();
+  return { progress, awarded: awardedRounds };
+}
+
+function restoreBackup(backup) {
+  if (album.linked || album.joining || !currentAlbumScope()) throw Error('scope_changed');
+  const result = restoreAlbum(gameStorage, albumEpoch, progress, awardedRounds, backup);
+  progress = result.progress;
+  awardedRounds = result.awarded;
+  albumPageIndex = null;
+  save();
+  updateParentProgress();
+  refreshAfterDialog = true;
+  return progress.stickers.length;
+}
+
+saveWarning.querySelector('[data-save="retry"]').onclick = retrySave;
+saveWarning.querySelector('[data-save="parent"]').onclick = parentGate;
 window.addEventListener('storage', event=>{
-  if(event.key && (event.key.endsWith(RESET_KEY) || event.key.endsWith(FAMILY_KEY)) && !currentAlbumScope()) location.reload();
+  try {
+    if ((event.key === gameStorage.storageKey(RESET_KEY) || event.key === gameStorage.storageKey(FAMILY_KEY)) && !currentAlbumScope()) location.reload();
+    if (event.key === gameStorage.storageKey(LEARNING_KEY) && currentAlbumScope()) learner.refresh();
+  } catch {
+    storageAvailable = false;
+    showSaveState();
+  }
 });
 
 function openAlbumInvite() {
@@ -905,7 +968,7 @@ function renderAlbum() {
   const nextButton = `<button class="secondary-button" data-action="album-page" data-page="${page.index + 1}" ${page.index === page.pageCount - 1 ? 'disabled' : ''}>לעמוד הבא</button>`;
   app.innerHTML = `${header()}<main id="main" class="album-page"><button class="text-button back-button" data-action="home">${uiIcon('home')} לבית החברים</button>
     ${playEntry('postcard')}
-    <div class="album-heading"><span class="eyebrow">מזכרות מההרפתקאות שלנו</span><h1 tabindex="-1">המדבקות שלי</h1><p>כבר גילית <b>${page.collected}</b> מתוך <b>${STICKERS.length.toLocaleString('en-US')}</b> מדבקות!</p><progress class="album-progress" value="${page.collected}" max="${STICKERS.length}" aria-label="${page.collected} מתוך ${STICKERS.length} מדבקות נאספו"></progress><p class="album-next-reward">${page.collected === STICKERS.length ? 'כל המדבקות באלבום שלך! אפשר להמשיך לגלות ולשחק ♡' : 'בכל הרפתקה שלמה מגלות מדבקה חדשה ♡'}</p></div>
+    <div class="album-heading"><span class="eyebrow" data-album-state></span><h1 tabindex="-1">המדבקות שלי</h1><p>כבר גילית <b>${page.collected}</b> מתוך <b>${STICKERS.length.toLocaleString('en-US')}</b> מדבקות!</p><progress class="album-progress" value="${page.collected}" max="${STICKERS.length}" aria-label="${page.collected} מתוך ${STICKERS.length} מדבקות נאספו"></progress><p class="album-next-reward">${page.collected === STICKERS.length ? 'כל המדבקות באלבום שלך! אפשר להמשיך לגלות ולשחק ♡' : 'בכל הרפתקה שלמה מגלות מדבקה חדשה ♡'}</p></div>
     ${!album.linked ? `<aside class="album-connect-note"><p>המדבקות שמורות בדפדפן הזה. כדי לראות את אותו האלבום בדפדפן או במכשיר נוסף, מחברים אותם לאותו קוד משפחתי.</p><button class="text-button" data-action="parents">חיבור האלבום עם הורה ${uiIcon('settings')}</button></aside>` : ''}
     <nav class="album-pagination" aria-label="דפדוף בראש האלבום">${previousButton}<label class="album-page-select"><span>עמוד ${page.index + 1} מתוך ${page.pageCount}</span><select data-album-page aria-label="בחירת עמוד באלבום">${Array.from({ length: page.pageCount }, (_, index) => `<option value="${index}" ${index === page.index ? 'selected' : ''}>עמוד ${index + 1}</option>`).join('')}</select></label>${nextButton}</nav>
     <p class="album-page-range" role="status">מדבקות <bdi dir="ltr">${page.start + 1}–${page.end}</bdi></p>
@@ -1000,6 +1063,7 @@ function render() {
   else if (view === 'complete') renderComplete();
   else if (view === 'album') renderAlbum();
   else renderHome();
+  showSaveState();
 }
 
 function focusTitle() {
@@ -1388,6 +1452,7 @@ function renderSettings() {
       <button data-target="family-panel">אלבום משפחתי</button>
       <button data-target="offline-panel">בלי אינטרנט</button>
     </nav>
+    <section id="backup-panel"></section>
     <form id="settings-form">
     <label class="setting-toggle"><span><b>ניקוד בעברית</b><small>ברירת המחדל: מילים מנוקדות</small></span><input name="nikud" type="checkbox" ${settings.nikud ? 'checked' : ''}></label>
     <label class="setting-row"><span>מילים בעברית</span><select name="reading">${Object.entries(READING_LEVELS).map(([key, stage]) => `<option value="${key}" ${settings.reading === key ? 'selected' : ''}>${stage.number ? `שלב ${stage.number}: ` : ''}${stage.name} · ${stage.range}</option>`).join('')}</select></label>
@@ -1406,13 +1471,19 @@ function renderSettings() {
     <p class="privacy-note">האלבום המשפחתי משתף מדבקות, התקדמות, היסטוריית למידה ופארק עם המכשירים שחוברו אליו בקוד. הרפתקאות פתוחות נשמרות בדפדפן שבו התחילו, וציורי הכתיבה נשארים במכשיר.</p>
     <p class="parent-note">הדמות סטיץ׳ שייכת לדיסני. האיור באדיבות <a href="https://www.disneyclips.com/images/lilostitch.html" target="_blank" rel="noopener noreferrer">Disneyclips.com</a>.</p>
     <p class="parent-note">איורים נוספים: <a href="assets/Twemoji-LICENSE.txt" target="_blank" rel="noopener">Twemoji · רישיון ושמות היוצרים</a>. כל התמונות שמורות בתוך המשחק.</p>
-    <p class="save-notice" ${storageAvailable ? 'hidden' : ''}>הדפדפן לא מאפשר שמירה כרגע. אפשר לשחק, אבל ההתקדמות עלולה להיעלם בסגירה.</p>
     <button class="text-button reset-button" data-dialog="reset">${album.linked ? 'ניתוק מהאלבום ואיפוס המכשיר הזה' : 'איפוס ההתקדמות במכשיר הזה'}</button>`);
   function refreshLearning(){void Promise.all([album.flush(),learner.flush()]).then(()=>{const panel=dialog.querySelector('#learning-parent');if(panel){panel.innerHTML=parentLearning(learner);panel.querySelector('[data-learning-refresh]').onclick=refreshLearning;}});}
   updateParentProgress();
+  mountBackup(dialog.querySelector('#backup-panel'), {
+    album, snapshot: backupSnapshot, restore: restoreBackup, retry: retrySave,
+    version: document.querySelector('meta[name="game-version"]').content,
+    reload: async () => { if (await retrySave() && dialog.open) location.reload(); },
+  });
+  showSaveState();
+  if (!saveWarning.hidden) dialog.querySelector('#backup-actions').open = true;
   dialog.querySelector('[data-learning-refresh]').onclick=refreshLearning;
   mountFamilyPanel(dialog.querySelector('#family-panel'), {
-    album, getLocalProgress: () => progress, pendingCode: pendingJoinCode,
+    album, getLocalProgress: () => { save(); return progress; }, pendingCode: pendingJoinCode,
     onPaired: () => { pendingJoinCode = null; },
   });
   mountOfflineAudio(dialog.querySelector('.offline-panel'));
@@ -1439,10 +1510,15 @@ function renderSettings() {
     dialog.querySelector('[data-dialog="cancel-reset"]').onclick = renderSettings;
     dialog.querySelector('[data-dialog="confirm-reset"]').onclick = () => {
       try {
+        if (!currentAlbumScope() || album.joining) throw Error('scope_changed');
         const next=crypto.randomUUID();
         gameStorage.setItem(RESET_KEY,next);albumEpoch=next;
+        gameStorage.removeItem(FAMILY_KEY + '-joining');
         for(const key of gameStorage.receiptKeys(RECEIPT_PREFIX)) gameStorage.removeItem(key);
-      } catch { /* A local-only reset still clears what this tab can access. */ }
+      } catch {
+        dialog.querySelector('p').textContent = 'לא ניתן לאפס כרגע. בדקו את השמירה והחיבור לאלבום ונסו שוב.';
+        return;
+      }
       try { for(const kind of Object.keys(playGames))gameStorage.removeItem(playKey(kind)); } catch { /* Browser storage can be unavailable. */ }
       try { clearTrialSaves(gameStorage); } catch { /* A blocked browser store cannot be cleared. */ }
       try { gameStorage.removeItem(STITCH_KEY); gameStorage.removeItem(PIKACHU_KEY); } catch { /* Storage may be unavailable. */ }
@@ -2171,6 +2247,10 @@ window.addEventListener('pagehide', () => { stopStickerPlayback(); checkpoint();
 render();
 openAlbumInvite();
 startOpeningWelcome();
-if (album.linked) {void album.flush();void learner.flush();}
+if (album.linked) void album.flush();
+void learner.flush();
 
+if (navigator.serviceWorker?.controller) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => { updateReady = true; showSaveState(); });
+}
 registerOffline();

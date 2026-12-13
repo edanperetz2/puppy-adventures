@@ -36,6 +36,16 @@ Open **להורים** to change sound, motion, vowel marks and practice ranges. 
 
 Open the game online once to install the offline game and starter sounds. Additional recordings cache as they play. For the complete voice library, use **להורים → משחק בלי אינטרנט → הורדת ההקלטות** on each device. The parent panel shows the download size and when the recordings are ready.
 
+### Back up and recover an album
+
+In the browser that shows the earned stickers, open **להורים → שמירה וגיבוי → גיבוי ושחזור של האלבום → שמירת קובץ גיבוי**. Check the sticker count in the download name and keep the JSON file private. The panel shows the game version and, when available, the last family confirmation.
+
+If a save warning appears, leave the game open. Download a copy, free up space without clearing the game's site data, then tap **לנסות לשמור שוב**. Offline play can still save locally. A pending family update will retry when the connection returns.
+
+For another device, use the existing family code first. An unpaired browser can also load a backup with **בחירת קובץ לשחזור**. Compare the date and both sticker counts, then confirm. The game refuses a damaged file or one that would remove existing progress. Recovery does not require a reset. After restoring, joining an existing family requires it to already contain the saved totals. Only progress earned since the backup is added.
+
+The file contains stickers, summary counters and recent round IDs for preventing duplicate awards. Individual learning records, park layouts, drawings, audio, settings and unfinished rounds stay outside the file.
+
 ## Develop and deploy
 
 When Ariel reports a problem in one activity, use her example to reproduce it. Trace the shared behavior, check the other games that use it, and verify the fix in both the reported activity and another affected path.

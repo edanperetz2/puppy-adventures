@@ -46,7 +46,7 @@ export function itemLabel(id){
   return id;
 }
 export function learningStatus(learner){
-  if(learner.status==='storage-error')return 'השמירה במכשיר לא הצליחה. השאירו את המשחק פתוח ונסו שוב.';
+  if(learner.storageFailed || learner.status==='storage-error')return 'השמירה במכשיר לא הצליחה. השאירו את המשחק פתוח ונסו שוב.';
   if(!learner.getCode())return 'היסטוריית הלמידה והפארק שמורים במכשיר הזה. חברו אלבום לשיתוף בין המכשירים.';
   if(learner.status==='throttled')return 'הלמידה והפארק שמורים במכשיר. ננסה לשתף את העדכונים שוב אוטומטית בעוד מעט.';
   const receipt=learner.state.receipt?new Date(learner.state.receipt).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'';

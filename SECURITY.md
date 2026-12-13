@@ -4,6 +4,15 @@ This is a small, free family game. It uses a random family code instead of a
 child login. Treat that code and invitation links as private: anyone holding a
 code can join that album. Each child should have a separate album code.
 
+## Album files
+
+Parents can download an unencrypted JSON copy of stickers, progress counters
+and recent round IDs. Keep it private and restore only files you trust. The
+SHA-256 checksum detects accidental corruption. Anyone who can edit the file
+can also recompute the checksum. The file contains no family code, invitation,
+device ID or pairing credentials. Import reads the file locally and requires
+confirmation in an unpaired browser.
+
 ## Public configuration
 
 The Supabase project URL and `sb_publishable_…` key in `dist/sync-config.js` are

@@ -1,0 +1,40 @@
+/* Save controls work in both appearances, with large targets for touch. */
+#save-warning:not([hidden]) {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
+  background:#fff1d4; color:#663606; border-bottom:1px solid #e7ba70;
+}
+#save-warning p { margin:0; text-align:center; font-size:15px; font-weight:600; line-height:1.45 }
+#save-warning button { font-size:14px; min-height:44px; padding:9px 14px; border-radius:14px; background:#733f10; color:white; font-weight:600 }
+#save-warning [data-save=parent] { background:white; border:1px solid #ce9656; color:#62370f }
+#backup-panel {
+  --save-accent:#18715c; --save-back:#f0f8ef; --save-border:#c9e2cf;
+  border:1px solid var(--save-border); background:var(--save-back); border-radius:19px;
+  margin:12px 0 16px; padding:15px; font-size:14px; line-height:1.5; text-align:right;
+}
+[data-theme=orbit] #backup-panel { --save-accent:#5531af; --save-back:#f5f3ff; --save-border:#dcd7f8 }
+#backup-panel [hidden] { display:none!important }
+#backup-panel p, #backup-panel h3 { margin:0; line-height:1.5; font-size:14px }
+#backup-panel h3 { font-size:17px }
+.backup-summary { display:flex; gap:10px; align-items:center }
+.backup-symbol { border-radius:13px; color:var(--save-accent); background:white; display:grid; place-items:center; width:42px; height:42px; flex:none }
+.backup-symbol svg { width:23px; height:23px }
+.backup-summary strong { margin-inline-start:auto; flex:none; padding:5px 9px; border-radius:12px; background:white; color:var(--save-accent); font-size:14px }
+#backup-panel summary { color:var(--save-accent); cursor:pointer; min-height:44px; padding:11px 0 6px; font-weight:600; border-top:1px solid var(--save-border); margin-top:11px }
+#backup-panel small { display:block; margin-top:10px }
+.backup-buttons { display:flex; flex-wrap:wrap; gap:8px; margin:11px 0 }
+#backup-panel button { min-height:46px; white-space:normal; font-size:15px; padding:9px 14px; flex:1 1 163px; justify-content:center }
+#backup-panel :is(.backup-failure,.backup-preview,[data-update-ready],.backup-message:not(:empty)) {
+  margin-top:12px; background:white; padding:12px; border-radius:13px
+}
+#backup-panel .backup-failure { color:#683509; background:#ffedcf }
+#backup-panel :is(.backup-failure,[data-update-ready]) button { margin-top:10px; width:100% }
+#backup-panel .backup-preview .backup-buttons { margin-bottom:0 }
+#backup-panel .backup-message:empty { display:none }
+@media(max-width:450px) {
+  #backup-panel { padding:12px }
+  .backup-summary { gap:6px }
+  .backup-symbol { display:none }
+  #backup-panel .backup-summary p { font-size:13px }
+  #backup-panel button { width:100% }
+}

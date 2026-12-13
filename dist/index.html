@@ -51,10 +51,17 @@
   <link rel="stylesheet" href="./postcard-play.css">
   <link rel="stylesheet" href="./sticker-reactions.css">
   <link rel="stylesheet" href="./orbit.css">
-  <script type="module" src="./app.js?v=2.27.0"></script>
+  <link rel="stylesheet" href="./save.css">
+  <meta name="game-version" content="2.28.0">
+  <script type="module" src="./app.js?v=2.28.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">דילוג למשחק</a>
+  <aside id="save-warning" hidden>
+    <p role="alert"></p>
+    <button type="button" data-save="retry">לנסות לשמור שוב</button>
+    <button type="button" data-save="parent">גיבוי עם הורה</button>
+  </aside>
   <div id="app"></div>
   <div id="sticker-announcement" role="status" aria-live="polite" aria-atomic="true"></div>
   <dialog id="parent-dialog" aria-labelledby="parent-title"></dialog>
