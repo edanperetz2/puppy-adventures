@@ -43,11 +43,30 @@ Timing compares three fresh visits per version on the same 390-pixel phone emula
 | 4 · Game guide | Browse topics, find a game in Hebrew or English, hear a sample and start it directly. Show which games earn stickers. | 2.31.0 deployed from main |
 | 5 · Story and shadows | Carry a personal stamp through a story. Explore how a moving puppet changes the size of its shadow. | 2.32.0 deployed from main |
 | 6 · Personalized learning | Keep Continue first and offer Luli’s suggested practice, review and next steps in English, Hebrew and math. | 2.33.0 private preview |
-| 7 · Living stories | Carry earlier choices into the other ten stories. | Planned |
+| 7 · Living stories | Carry earlier choices into the other ten stories. | 2.34.0 private preview |
 | 8 · Interactive laboratories | Expand hands-on experiments, boats and theatre. | Planned |
 | 9 · Ariel’s world | Add interactive park decorations, discoveries and sticker milestones. | Planned |
 | 10 · Parent dashboard | Visualize progress and make suggestions for practice easier to find. | Planned |
 | 11 · Performance and reliability | Review startup, offline behavior, narration and accessibility on devices. | Planned |
+
+### Reviewing living stories
+
+Use a test album and open **סיפור שמשחקים**. Answer the opening question and try two pictures. The last selection stays on the bookmark after leaving and resuming on the same browser. Complete the last question, play the ending twice using **שוב**, then choose **למדבקה שלי**. Only finishing the round earns a sticker, while the album has space. You can skip the picture tray or the ending.
+
+| Story link | What the first choice changes |
+| --- | --- |
+| `#play/story-picnic` | Share your fruit with the three puppies. |
+| `#play/story-lost-ball` | Find the ball with your symbol. |
+| `#play/story-garden` | Water three sprouts to grow the flowers you chose. |
+| `#play/story-shared-book` | Turn the pages to follow your animal to the bridge. |
+| `#play/story-toy-workshop` | Fill a shelf with three matching toys. |
+| `#play/story-fruit-stand` | Pack your fruit and an orange for Luli. |
+| `#play/story-after-rain` | Clear the sky and fly a kite with your drawing. |
+| `#play/story-little-party` | Pop the balloons to reveal your decorations. |
+| `#play/story-garden-concert` | Play the instruments from this route in order, then your encore. |
+| `#play/story-treasure-map` | Look for the chosen landmark and open the box. |
+
+Only the picture ID (`storyChoice`) goes into the existing local draft. Older versions can discard the picture when saving. Skipping a choice or resuming an older draft gives a stable default picture. Reopening a solved last page starts the free activity again. The story questions, hints, recorded sentences and sticker rules stay the same. Check a ten-page draft, sound off, reduced motion, unpointed Hebrew and keyboard input.
 
 ### Reviewing Luli’s picks
 

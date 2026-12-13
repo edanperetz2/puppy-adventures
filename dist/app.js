@@ -2167,6 +2167,7 @@ function startJourney(mode,level,challenge=false,pick){
 function renderJourney(){
   app.innerHTML=`${header()}<main id="main" class="journey-page"><div id="journey-root"></div></main>${footer()}`;
   journeyController=mountJourney(document.querySelector('#journey-root'),{plan:journeyPlan,nikud:settings.nikud,speak:(keys,explicit=false)=>explicit?clockSpeak(keys):announcements.say(keys),
+    playInstrument:id=>narrator.playInstrument(id),
     onSave:plan=>{journeyDrafts[journeyKey(plan)]=plan;save();},
     onObservation:(info,kind)=>learner.record({...info,eventId:`${journeyPlan.id}:${info.exposure?'seen:':''}${journeyPlan.index}`},kind),
     onHome:()=>{checkpoint();view='home';journeyPlan=null;render();focusTitle();},

@@ -4,6 +4,7 @@ import { MATCH_LEVELS, makeEnglishPictureBank, chooseEnglishPictureTargets, engl
 import { distinctSpokenWords, clearListeningOptions } from './english-listening-contrast.js';
 import { distinctWordPictures } from './vocabulary.js';
 import { WORKSHOP_WORDS, STORIES } from './journey-content.js';
+import { validStoryChoice } from './story-choices.js';
 import { WORD_CONTEXTS } from './word-contexts.js';
 import { choosePractice, englishPairsReady } from './learning.js';
 import { GIVING_CLIPS } from './journey-audio.js?v=2.2.0-voices';
@@ -189,6 +190,9 @@ export function cleanJourney(raw) {
   const plan = {id:raw.id,revision,length,shuffleAnswers:raw.shuffleAnswers===true,varietyFrom,...pictureRound,...(distinctReview ? { distinctReview } : {}),...(storyRoute !== undefined ? { storyRoute } : {}),introducing:raw.introducing!==false,mode:raw.mode,level:raw.level,seed:raw.seed>>>0,words,soundIds,blendWords,pairColors,examples,english,max,index:raw.index,state:{chosen:Array.isArray(state.chosen)?state.chosen.filter(n=>Number.isInteger(n)&&n>=0&&n<24).slice(0,24):[],tokens:Array.isArray(state.tokens)?[...new Set(state.tokens.filter(n=>Number.isInteger(n)&&n>=0&&n<100))].slice(0,100):[],quantity:Math.max(0,Math.min(100,Math.floor(state.quantity)||0)),resolved:state.resolved===true,placed:state.placed===true,showModel:state.showModel===true,attempted:Array.isArray(state.attempted)?state.attempted.filter(id=>typeof id==='string'&&/^[a-z0-9-]{1,40}$/.test(id)).slice(0,4):[]},helped:steps(raw.helped),observed:steps(raw.observed),at:Number.isSafeInteger(raw.at)?raw.at:Date.now()};
   if (raw.started === true) plan.started = true;
   // A decoration belongs to this draft only. Old drafts have a complete picture without one.
+  if (story && (plan.index > 0 || plan.state.resolved) && validStoryChoice(story.id, raw.storyChoice)) {
+    plan.storyChoice = raw.storyChoice;
+  }
   if (story?.stamps && (plan.index > 0 || plan.state.resolved) &&
       typeof raw.letterStamp === 'string' && Object.hasOwn(story.stamps, raw.letterStamp)) {
     plan.letterStamp = raw.letterStamp;

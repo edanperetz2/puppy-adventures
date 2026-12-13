@@ -22,7 +22,13 @@ function fixture(t) {
       return gain;
     }
     createOscillator() {
-      return { frequency: {}, connect: target => target, start() { tones.push(this); }, stop() {} };
+      return {
+        frequency: {
+          setValueAtTime(value) { this.value = value; },
+          exponentialRampToValueAtTime(value) { this.end = value; },
+        },
+        connect: target => target, start() { tones.push(this); }, stop() {},
+      };
     }
   } };
   t.after(() => {
@@ -71,6 +77,31 @@ test('navigating or muting drops a queued reward without playing it over the nex
   narrator.enabled = false;
   await Promise.resolve();
   assert.equal(tones.length, 0);
+});
+
+test('the four concert phrases respect mute, interrupt each other and stop on navigation', t => {
+  const { narrator, tones, bus } = fixture(t);
+  narrator.enabled = false;
+  narrator.playInstrument('guitar');
+  assert.equal(narrator.context, null);
+  narrator.enabled = true;
+  narrator.playInstrument('constructor');
+  assert.equal(tones.length, 0);
+  const melodies = new Set();
+  for (const instrument of ['drum','flute','guitar','trumpet']) {
+    const previous = bus(), offset = tones.length;
+    narrator.playInstrument(instrument);
+    if (previous) assert.equal(previous.disconnected, true);
+    assert.equal(tones.length, offset + 3);
+    melodies.add(tones.slice(offset).map(tone => tone.frequency.value).join(','));
+  }
+  assert.equal(melodies.size, 4);
+  assert.ok(tones[0].frequency.end < tones[0].frequency.value);
+  tones[2].onended();
+  assert.equal(narrator.chimeOutput, bus(), 'a late callback cannot cut off a new instrument');
+  narrator.stop();
+  assert.equal(bus().disconnected, true);
+  assert.equal(narrator.chimeOutput, null);
 });
 
 test('loading a new recording retains the requested hint speed and releases the shared element at normal speed', async t => {

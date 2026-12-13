@@ -129,6 +129,47 @@ export class Narrator {
     });
   }
 
+  // A short, original phrase for each instrument in the garden concert.
+  // Reuse the chime output so muting or leaving also silences the band.
+  playInstrument(instrument) {
+    if (!this.enabled) return;
+    const parts = {
+      drum: ['sine', 155, 120, 175],
+      guitar: ['triangle', 261.63, 329.63, 392],
+      flute: ['sine', 523.25, 587.33, 659.25],
+      trumpet: ['sawtooth', 392, 523.25, 523.25],
+    };
+    if (!Object.hasOwn(parts, instrument)) return;
+    this.stop();
+    try {
+      this.context ||= new (window.AudioContext || window.webkitAudioContext)();
+      const ctx = this.context, [wave, ...notes] = parts[instrument];
+      if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+      const output = this.chimeOutput = ctx.createGain();
+      output.connect(ctx.destination);
+      const start = ctx.currentTime;
+      notes.forEach((freq, i) => {
+        const voice = ctx.createOscillator(), envelope = ctx.createGain();
+        const at = start + i * 0.16, end = at + (i === 2 ? 0.32 : 0.18);
+        voice.type = wave;
+        voice.frequency.setValueAtTime(freq, at);
+        if (instrument === 'drum') voice.frequency.exponentialRampToValueAtTime(54, at + 0.11);
+        const peak = instrument === 'trumpet' ? 0.035 : 0.11;
+        envelope.gain.setValueAtTime(0, at);
+        envelope.gain.linearRampToValueAtTime(peak, at + 0.012);
+        if (instrument === 'flute' || instrument === 'trumpet') envelope.gain.setValueAtTime(peak, end - 0.07);
+        envelope.gain.exponentialRampToValueAtTime(0.001, end);
+        voice.connect(envelope).connect(output);
+        if (i === 2) voice.onended = () => {
+          output.disconnect();
+          if (this.chimeOutput === output) this.chimeOutput = null;
+        };
+        voice.start(at);
+        voice.stop(end);
+      });
+    } catch { /* The lit instrument and music notes work without audio. */ }
+  }
+
   chime() {
     if (!this.enabled) return;
     try {

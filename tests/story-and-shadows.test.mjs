@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanJourney, journeyQuestions, newJourney, resumeJourney } from '../dist/journey.js';
+import { STORIES } from '../dist/journey-content.js';
+import { CLIPS, WORDS } from '../dist/content.js';
+import { hasArt } from '../dist/art.js';
+import { STORY_CHOICES, storyPicture } from '../dist/story-choices.js';
+import { storyEnding, startEnding } from '../dist/living-stories.js';
 import { mountJourney } from '../dist/journey-view.js';
 import { scienceGames, mountShadowPlay } from '../dist/trial-science.js';
 import { restoreTrialRound } from '../dist/trial-path.js';
@@ -10,13 +15,13 @@ const saved = value => JSON.parse(JSON.stringify(value));
 
 function readPage(plan) {
   let click, snapshot;
-  const observations = [], completions = [];
+  const observations = [], completions = [], sounds = [];
   const host = {
     addEventListener(name, listener) { if (name === 'click') click = listener; },
     querySelector() { return null; },
   };
   const controller = mountJourney(host, {
-    plan, speak() {}, onSave(value) { snapshot = saved(value); },
+    plan, speak(key) { sounds.push(key); }, playInstrument(id) { sounds.push(id); }, onSave(value) { snapshot = saved(value); },
     onObservation(info, type) { observations.push([info.item, type]); },
     onComplete(value) { completions.push(value.id); },
   });
@@ -24,9 +29,145 @@ function readPage(plan) {
     get html() { return host.innerHTML; },
     resume() { return resumeJourney(snapshot); },
     tap(j, data) { click({ target: { closest: () => ({dataset: {j, ...data}}) } }); },
-    observations, completions, destroy: controller.destroy,
+    observations, completions, sounds, destroy: controller.destroy,
   };
 }
+
+test('each of the other ten books offers three recorded, changeable pictures after the first answer', () => {
+  assert.deepEqual(Object.keys(STORY_CHOICES).sort(), STORIES.filter(s => !s.stamps).map(s => s.id).sort());
+  for (const [book, choices] of Object.entries(STORY_CHOICES)) {
+    assert.equal(new Set(choices).size, 3);
+    const plan = newJourney('stories', book);
+    const before = journeyQuestions(plan);
+    const page = readPage(plan);
+    assert.doesNotMatch(page.html, /story-choice|story-play|data-keepsake/);
+    page.tap('story-choice', {choice:choices[0]});
+    assert.equal(plan.storyChoice, undefined);
+    page.tap('answer', {answer:before[0].answer});
+    const observations = saved(page.observations);
+    assert.equal(page.html.match(/data-j="story-choice"/g).length, 3);
+    assert.match(page.html, /data-j="next"/);
+    for (const choice of choices) {
+      assert.ok(hasArt(choice) && WORDS.some(word => word.id === choice && word.pointed) && CLIPS['he-' + choice]);
+      page.tap('story-choice', {choice});
+      assert.equal(page.sounds.at(-1), 'he-' + choice);
+      assert.equal(page.resume().storyChoice, choice);
+      assert.ok(page.html.includes(`data-choice="${choice}" aria-pressed="true"`));
+      const draft = page.resume();
+      assert.equal(draft.id, plan.id);
+      assert.equal(draft.state.resolved, true);
+      assert.deepEqual(journeyQuestions(draft), before);
+      const next = readPage({...draft, index:1, state:{}});
+      assert.ok(next.html.includes(`data-keepsake="${choice}"`));
+      assert.doesNotMatch(next.html, /data-j="story-choice"|data-j="story-play"/);
+      next.destroy();
+    }
+    page.tap('story-choice', {choice:'__proto__'});
+    assert.equal(page.resume().storyChoice, choices.at(-1));
+    assert.deepEqual(page.observations, observations);
+    assert.deepEqual(page.completions, []);
+    page.destroy();
+  }
+});
+
+test('untrusted, misplaced or missing choices cannot break a saved story', () => {
+  const plan = {...newJourney('stories', 'garden'), seed:1, storyChoice:'sunflower'};
+  assert.equal(cleanJourney(plan).storyChoice, undefined);
+  const later = {...plan, index:3};
+  for (const storyChoice of ['pear', 'constructor', '__proto__', ['tulip'], {}, null, undefined]) {
+    const draft = resumeJourney({...later, storyChoice});
+    assert.equal(draft.storyChoice, undefined);
+    assert.equal(storyPicture(draft), 'tulip');
+    assert.equal(draft.index, 3);
+    assert.equal(draft.id, later.id);
+  }
+  assert.equal(cleanJourney({...later, level:'grandma-letter'}).storyChoice, undefined);
+  assert.equal(cleanJourney({...newJourney('sounds', 'sounds'), index:1, storyChoice:'flower'}).storyChoice, undefined);
+});
+
+test('the ending follows the actual route on every six-page and legacy ten-page story', () => {
+  let routes = 0;
+  for (const [book, choices] of Object.entries(STORY_CHOICES)) {
+    const fresh = newJourney('stories', book);
+    const paths = new Set();
+    for (const variant of [{seed:0},{seed:1},{seed:2},{seed:3},{length:10},
+        ...(book === 'lost-ball' ? [{seed:1,varietyFrom:undefined}] : [])]) {
+      const plan = cleanJourney({...fresh, ...variant, index:(variant.length ?? 6) - 1, state:{resolved:true}});
+      const questions = journeyQuestions(plan);
+      const path = questions.map(q => q.key).join('|');
+      if (paths.has(path)) continue;
+      paths.add(path);
+      if (questions.length === 6) routes++;
+      const fallback = readPage(plan);
+      assert.match(fallback.html, /data-j="story-play"/);
+      assert.match(fallback.html, /data-j="next"/);
+      fallback.tap('next');
+      assert.deepEqual(fallback.completions,[plan.id]);
+      fallback.destroy();
+      for (const storyChoice of choices) {
+        const draft = {...plan, storyChoice};
+        const play = startEnding(), moves = [];
+        for (let step = 0; step < 6; step++) {
+          const view = storyEnding(draft, questions, play);
+          assert.ok(view.html.includes(`data-keepsake="${storyChoice}"`));
+          if (view.moves.has('again')) break;
+          const [key, action] = [...view.moves].find(([,action]) => action.ok);
+          assert.ok(view.html.includes(`data-move="${key}"`));
+          if (action.sound?.startsWith('play-')) moves.push(action.sound.slice(5));
+          else assert.ok(CLIPS[action.sound], action.sound);
+          play.hits.push(key);
+        }
+        assert.ok(storyEnding(draft, questions, play).moves.has('again'));
+        if (book === 'garden-concert') {
+          const band = questions.map(q => q.page.target).filter(id => ['flute','drum','guitar','trumpet'].includes(id));
+          assert.deepEqual(moves, [...band,storyChoice]);
+        }
+      }
+    }
+  }
+  assert.equal(routes,30); // 29 current routes plus the original lost-ball path.
+});
+
+test('the lost ball carries the chosen symbol before and after moving it', () => {
+  const plan = {...newJourney('stories', 'lost-ball'), seed:0, index:1, storyChoice:'heart'};
+  const page = readPage(plan);
+  assert.match(page.html, /class="story-source".*class="tale-ball"/);
+  page.tap('place',{place:'on'});
+  assert.match(page.html, /class="story-placed on"><span class="tale-ball"/);
+  assert.equal(page.resume().storyChoice,'heart');
+  page.destroy();
+});
+
+test('finding treasure, retrying, playing again or reopening cannot score another answer', () => {
+  const plan = {...newJourney('stories','treasure-map'), index:5, storyChoice:'mountain'};
+  const page = readPage(plan);
+  assert.doesNotMatch(page.html,/data-move=/);
+  page.tap('answer',{answer:'crown'});
+  const snapshot = page.resume(), observations = saved(page.observations);
+  page.tap('story-play',{move:'chest'});
+  page.tap('story-play',{move:'tent'});
+  assert.equal(page.sounds.at(-1),'try-again');
+  assert.doesNotMatch(page.html,/data-move="chest"/);
+  page.tap('story-play',{move:'mountain'});
+  assert.match(page.html,/data-move="chest"/);
+  page.tap('story-play',{move:'chest'});
+  const success = page.html;
+  assert.match(success,/data-move="again"/);
+  page.tap('story-play',{move:'again'});
+  assert.doesNotMatch(page.html,/data-move="again"/);
+  for (const move of ['mountain','chest']) page.tap('story-play',{move});
+  assert.equal(page.html,success);
+  assert.deepEqual(page.resume(),snapshot);
+  assert.deepEqual(page.observations, observations);
+  assert.deepEqual(page.completions, []);
+  page.destroy();
+  const reopened = readPage(snapshot);
+  assert.match(reopened.html,/data-move="mountain"/);
+  assert.doesNotMatch(reopened.html,/data-move="again"/);
+  reopened.tap('next');
+  assert.deepEqual(reopened.completions,[plan.id]);
+  reopened.destroy();
+});
 
 test('stamping the first page is optional, editable and saved separately from answers', () => {
   const plan = newJourney('stories','grandma-letter');

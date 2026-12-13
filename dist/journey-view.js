@@ -8,6 +8,8 @@ import { chunkClip, GIVING_CLIPS } from './journey-audio.js?v=2.2.0-voices';
 import { journeyReadingText } from './journey-content.js';
 import { englishPictureView } from './english-picture-view.js';
 import { dropTargetAt } from './drag.js';
+import { STORY_CHOICES, validStoryChoice } from './story-choices.js';
+import { placementPicture, scenery, storyBookmark, storyTray, startEnding, storyEnding } from './living-stories.js';
 import { letterScene, stampTray, toggleLetter } from './grandma-letter.js';
 
 const color = id => COLORS.find(c=>c.id===id)?.hex || '#7baebc';
@@ -59,15 +61,18 @@ function storyMemory(questions,index,resolved){
   }
   return state;
 }
-function storyProps(memory,page){
-  const props=memory.props.filter(id=>!['apple','ball'].includes(id)).slice(-3);
-  return '<div class="story-props">'+props.map(id=>'<span>'+learningPicture(id)+'</span>').join('')+'</div>'+
-    Object.entries(memory.placements).filter(([id])=>!(page.task==='place'&&id===page.target)).map(([id,rel])=>'<div class="story-placed '+rel+'">'+art(id)+'</div>').join('')+
-    Object.entries(memory.groups).filter(([id])=>!(page.task==='count'&&id===page.target)).map(([id,n])=>'<div class="story-past-group">'+Array.from({length:n},()=>art(id)).join('')+'</div>').join('');
+// Keep the last three discoveries in reading scenes. A count or placement
+// gets the stage to itself, with no stray objects to count or drag.
+function discoveries(questions, index, done) {
+  const seen = questions.slice(0, index + Number(Boolean(done))).map(task => task.page.target);
+  const recent = [...new Set(seen.reverse())].slice(0, 3);
+  return recent.length ? `<div class="tale-discoveries" aria-hidden="true">${recent.map(id =>
+    `<span>${learningPicture(id)}</span>`).join('')}</div>` : '';
 }
 
-export function mountJourney(root,{plan,nikud=true,speak,onSave,onObservation,onComplete,onHome}) {
+export function mountJourney(root,{plan,nikud=true,speak,playInstrument,onSave,onObservation,onComplete,onHome}) {
   const events=new AbortController(), questions=journeyQuestions(plan);let message='',celebrating=false;
+  let ending = startEnding(), moves;
   const q=()=>questions[plan.index],s=()=>plan.state;
   const hebrew = text => journeyReadingText(text, nikud);
   const phase = () => adventurePhase(plan.index, questions.length);
@@ -125,7 +130,9 @@ export function mountJourney(root,{plan,nikud=true,speak,onSave,onObservation,on
   function resolved(){
     if(s().resolved)return;s().resolved=true;
     if(!plan.observed.includes(plan.index)){plan.observed.push(plan.index);onObservation({item:q().key,domain:JOURNEYS[plan.mode].domain},plan.helped.includes(plan.index)?'helped':'independent');}
-    message='כָּל הַכָּבוֹד! הִצְלַחְנוּ בְּיַחַד!';persist();celebrating=true;render();say(['journey-success',...(q().kind==='context'?[`journey-context-${q().word.id}`]:q().word?.id?[`he-${q().word.id}`]:q().clip?[q().clip]:[])]);root.querySelector('[data-j="next"]')?.focus({preventScroll:false});
+    message='כָּל הַכָּבוֹד! הִצְלַחְנוּ בְּיַחַד!';persist();celebrating=true;render();say(['journey-success',...(q().kind==='context'?[`journey-context-${q().word.id}`]:q().word?.id?[`he-${q().word.id}`]:q().clip?[q().clip]:[])]);
+    const optional = root.querySelector('[data-j="story-choice"][aria-pressed="true"], .tale-touch');
+    (optional || root.querySelector('[data-j="next"]'))?.focus({preventScroll:false});
   }
   function retry(){help();message='נַנְסֶה שׁוּב. אֶפְשָׁר לְקַבֵּל רֶמֶז ♡';persist();render();say('try-again');}
   function workshopShowsWord(task) {
@@ -141,23 +148,59 @@ export function mountJourney(root,{plan,nikud=true,speak,onSave,onObservation,on
       <div class="word-tiles" dir="rtl" role="group" aria-label="חלקי המילה">${task.tiles.map(t=>`<button data-j="tile" data-tile="${t.id}" ${selected.includes(t.id)||s().resolved?'disabled':''}>${t.text}${task.kind==='chunks'?'<span aria-hidden="true">♪</span>':''}</button>`).join('')}</div>
       <div class="journey-controls"><button class="secondary-button" data-j="undo" ${!selected.length||s().resolved?'disabled':''}>${uiIcon('again')} מְנַסִּים אַחֶרֶת</button>${!missing?`<button class="primary-button" data-j="check" ${selected.length!==pieces.length||s().resolved?'disabled':''}>בּוֹדְקִים ${uiIcon('check')}</button>`:''}</div>`;
   }
+  function endingView() {
+    const view = storyEnding(plan, questions, ending);
+    moves = view.moves;
+    return view.html;
+  }
+  function playEnding(move) {
+    const action = moves?.get(move);
+    if (!action) return;
+    if (move === 'again') ending = startEnding(ending.turn + 1);
+    else {
+      ending.retry = !action.ok;
+      if (action.ok) ending.hits.push(move);
+      if (!action.ok) say('try-again');
+      else if (action.sound?.startsWith('play-')) playInstrument?.(action.sound.slice(5));
+      else if (action.sound) say(action.sound);
+    }
+    const panel = root.querySelector('.tale-play');
+    if (!panel) { render(); return; }
+    panel.innerHTML = endingView();
+    applyHebrewText(panel, nikud);
+    const target = panel.querySelector('.now, [data-move="again"]') || panel.querySelector('button:enabled');
+    target?.focus({preventScroll:true});
+  }
   function storyView(task){
     const p = task.page, done = s().resolved;
     const labels = { on: 'עַל הַשֻּׁלְחָן', under: 'מִתַּחַת לַשֻּׁלְחָן', beside: 'לְיַד הַשֻּׁלְחָן' };
-    const memory = storyMemory(questions, plan.index, done);
     const dropZones = p.task === 'place' && !done
       ? `<div class="story-drop-zones" aria-hidden="true" hidden>${STORY_RELATIONS.map(relation => `<span data-drop-place="${relation}" class="story-drop ${relation}">${labels[relation]}</span>`).join('')}</div>`
       : '';
-    const movedObject = s().placed ? `<div class="story-placed ${p.relation}">${art(p.target)}</div>` : '';
+    const object = p.task === 'place' ? placementPicture(plan, p.target) : '';
+    const movedObject = s().placed ? `<div class="story-placed ${p.relation}">${object}</div>` : '';
     const countObjects = p.task === 'count' ? `<div class="story-counted" style="--count-columns:${Math.min(4,p.count)}">${Array.from({length:p.count},(_,i)=>`<button data-j="count" data-token="${i}" aria-label="ספירת פריט ${i+1}" class="${s().tokens.includes(i)?'counted':''}">${learningPicture(p.target)}${s().tokens.includes(i)?`<b>${s().tokens.indexOf(i)+1}</b>`:''}</button>`).join('')}</div>` : '';
     const letter = task.story.id === 'grandma-letter';
+    if (!letter && done && Object.hasOwn(STORY_CHOICES, task.story.id)) {
+      if (plan.index === 0) return storyTray(plan, task.story.pup);
+      if (atEnd()) return `<div class="tale-play" aria-live="polite">${endingView()}</div>`;
+    }
+    const table = p.task === 'place' || (!plan.index && p.target === 'table');
+    const reading = !table && !countObjects;
     const scene = letter
-      ? letterScene(task, plan, memory, { countObjects, movedObject, dropZones })
-      : `<div class="story-scene ${s().placed?'story-changed':''}"><div class="story-tree">${art('tree')}</div><div class="story-pup">${pup(task.story.pup)}</div><div class="story-table">${art('table')}</div>${storyProps(memory,p)}${countObjects}${movedObject}${dropZones}</div>`;
+      ? letterScene(task, plan, storyMemory(questions, plan.index, done), { countObjects, movedObject, dropZones })
+      : `<div class="story-scene living-scene ${reading?'tale-reading':''} ${s().placed?'story-changed':''}">
+          ${scenery(task.story.id)}${storyBookmark(plan)}
+          ${['garden','picnic','lost-ball','after-rain'].includes(task.story.id) ? `<div class="story-tree">${art('tree')}</div>` : ''}
+          <div class="story-pup">${pup(task.story.pup)}</div>
+          ${table ? `<div class="story-table">${art('table')}</div>` : ''}
+          ${reading ? discoveries(questions, plan.index, done) : ''}
+          ${countObjects}${movedObject}${dropZones}
+        </div>`;
     if (letter && done) return scene + (plan.index === 0 ? stampTray(task.story.stamps, plan.letterStamp) : '');
     const places = task.choices.length ? task.choices : STORY_RELATIONS;
     const answers = p.task === 'place'
-      ? `<div class="story-source"><button data-j="source" aria-label="גרירת ${WORDS.find(word=>word.id===p.target)?.he||p.target} למקום המתאים" ${done?'disabled':''}>${art(p.target)}</button><span>גוֹרְרִים לַמָּקוֹם. אֶפְשָׁר גַּם לִבְחֹר לְמַטָּה.</span></div>
+      ? `<div class="story-source"><button data-j="source" aria-label="גרירת ${WORDS.find(word=>word.id===p.target)?.he||p.target} למקום המתאים" ${done?'disabled':''}>${object}</button><span>גוֹרְרִים לַמָּקוֹם. אֶפְשָׁר גַּם לִבְחֹר לְמַטָּה.</span></div>
         <div class="quantity-tools" role="group" aria-label="בחירת מקום">${places.map(relation => `<button data-j="place" data-place="${relation}" ${done?'disabled':''}>${labels[relation]}</button>`).join('')}</div>`
       : `<div class="journey-choices">${task.choices.map(id=>`<button data-j="answer" data-answer="${id}" aria-label="${p.task==='count'?id:WORDS.find(w=>w.id===id)?.he||ANIMALS.find(w=>w.id===id)?.he||COLORS.find(w=>w.id===id)?.he||id}" ${done?'disabled':''}>${p.task==='count'?`<b class="quantity-number">${id}</b>`:learningPicture(id)}</button>`).join('')}</div>`;
     return `${scene}<p class="journey-instruction">${hebrew(p.prompt)}</p>${answers}`;
@@ -283,6 +326,19 @@ export function mountJourney(root,{plan,nikud=true,speak,onSave,onObservation,on
     if(action==='pair-object'){say(`journey-en-${task.target.object}`,true);return;}
     if(action==='phoneme'){say(soundExample(b.dataset.phoneme),true);return;}
     if(action==='letter' && task.story?.id==='grandma-letter' && atEnd()){toggleLetter(b);return;}
+    if (action === 'story-choice' && plan.index === 0 && s().resolved && validStoryChoice(task.story?.id, b.dataset.choice)) {
+      plan.storyChoice = b.dataset.choice;
+      persist();
+      celebrating = false;
+      render();
+      root.querySelector('[data-j="story-choice"][aria-pressed="true"]')?.focus({preventScroll:true});
+      say('he-' + plan.storyChoice);
+      return;
+    }
+    if (action === 'story-play' && atEnd() && s().resolved && task.kind === 'story') {
+      playEnding(b.dataset.move);
+      return;
+    }
     if(action==='stamp' && plan.index===0 && s().resolved && task.story?.stamps &&
         Object.hasOwn(task.story.stamps,b.dataset.stamp)){
       plan.letterStamp=b.dataset.stamp;
