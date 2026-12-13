@@ -8,6 +8,7 @@ import { CATALOG, GROUPS, inGroup, linkedActivity } from './activity-catalog.js'
 import { mountJourney } from './journey-view.js?v=2.2.5-practice';
 import { mountPark } from './park.js';
 import { mountFreeWriting, WRITING_STEPS } from './free-writing.js?v=2.3.3-dictation';
+import { mountDashboard } from './parent-dashboard.js';
 import { parentLearning, learningStatus } from './learning-parent.js?v=2.3.3-dictation';
 import { CLIPS, MISSIONS, MISSION_IDS, STICKERS, WORDS, READING_LEVELS } from './content.js?v=2.7.1-pepper';
 import { DEFAULT_SETTINGS, SESSION_LENGTH, createSession, freshProgress, sanitizeSettings, sanitizeProgress } from './engine.js?v=2.7.1-pepper';
@@ -91,6 +92,7 @@ let pendingJoinCode = null;
 
 const app = document.querySelector('#app');
 const dialog = document.querySelector('#parent-dialog');
+let refreshDashboard;
 const STORAGE_KEY = GAME_KEY;
 let settings = sanitizeSettings(null);
 let progress = freshProgress();
@@ -201,6 +203,7 @@ const album = new SharedAlbum({ config: SYNC_CONFIG, storage: gameStorage, local
 if (album.linked) progress = album.progress;
 learner = new LearningStore({ storage:gameStorage, config:SYNC_CONFIG, getCode:()=>album.code, onChange:()=>{
   showSaveState();
+  refreshDashboard?.();
   const status=dialog.querySelector('.learning-sync-status');if(status)status.textContent=learningStatus(learner);
   if(view==='park')parkController?.update();
   if(view==='letters-lesson')updateWritingStatus();
@@ -321,6 +324,11 @@ function showSaveState() {
   if (location) location.textContent = albumStatus(album, failed);
   const local = app.querySelector('.album-connect-note p');
   if (local) local.hidden = failed;
+  const attention = dialog.querySelector('[data-save-notice]');
+  if (attention) {
+    attention.hidden = saveWarning.hidden && !updateReady;
+    attention.textContent = !saveWarning.hidden ? 'השמירה לא הושלמה · מעבר לשמירה וגיבוי' : 'גרסה חדשה מוכנה · מעבר לעדכון';
+  }
   updateBackup(dialog.querySelector('#backup-panel'), {album, count:progress.stickers.length, failed, learningFailed, updateReady});
 }
 
@@ -1495,6 +1503,7 @@ function revealWin(selector) {
 }
 
 function openDialog(content) {
+  refreshDashboard = null;
   stopStickerPlayback();
   if (!dialog.open) dialogOpener = document.activeElement;
   dialog.innerHTML = `<button class="dialog-close circle-button" aria-label="סגירה" data-dialog="close">${uiIcon('close')}</button>${companionStickers()}${content}`;
@@ -1506,6 +1515,7 @@ function openDialog(content) {
 }
 
 function closeDialog(updatePreferences = false) {
+  refreshDashboard = null;
   stopStickerPlayback();
   const action = dialogOpener?.dataset.action;
   dialog.close();
@@ -1529,11 +1539,16 @@ function parentGate() {
 
 function renderSettings() {
   openDialog(`<div class="parent-cover"><span class="section-kicker">מתאימות את ההרפתקה</span><h2 id="parent-title">פינת ההורים</h2></div>
-    <nav class="family-links orbit-only" aria-label="מעבר מהיר בפינת ההורים">
-      <button data-target="progress-panel">התקדמות</button>
-      <button data-target="family-panel">אלבום משפחתי</button>
-      <button data-target="offline-panel">בלי אינטרנט</button>
-    </nav>
+    <div class="parent-shortcuts">
+      <nav class="family-links" aria-label="מעבר מהיר בפינת ההורים">
+        <button data-target="settings-form">הגדרות</button>
+        <button data-target="backup-panel">גיבוי</button>
+        <button data-target="family-panel">משפחה</button>
+        <button data-target="offline-panel">בלי אינטרנט</button>
+      </nav>
+      <button class="insight-notice" data-save-notice data-target="backup-panel" hidden></button>
+      <section id="parent-dashboard" aria-label="תקציר הלמידה"></section>
+    </div>
     <section id="backup-panel"></section>
     <form id="settings-form">
     <label class="setting-toggle"><span><b>ניקוד בעברית</b><small>ברירת המחדל: מילים מנוקדות</small></span><input name="nikud" type="checkbox" ${settings.nikud ? 'checked' : ''}></label>
@@ -1556,6 +1571,18 @@ function renderSettings() {
     <button class="text-button reset-button" data-dialog="reset">${album.linked ? 'ניתוק מהאלבום ואיפוס המכשיר הזה' : 'איפוס ההתקדמות במכשיר הזה'}</button>`);
   function refreshLearning(){void Promise.all([album.flush(),learner.flush()]).then(()=>{const panel=dialog.querySelector('#learning-parent');if(panel){panel.innerHTML=parentLearning(learner, readPlay(gameStorage, verbPlay));panel.querySelector('[data-learning-refresh]').onclick=refreshLearning;}});}
   updateParentProgress();
+  refreshDashboard = mountDashboard(dialog.querySelector('#parent-dashboard'), {
+    read: () => ({progress,items:learner.items,picks:homeChoices(null),letters:CATALOG[settings.letterLanguage+'-letters']}),
+    launch: pick => {
+      if (!leaveForGuide()) {
+        dialog.querySelector('#backup-actions').open = true;
+        dialog.querySelector('#backup-panel').scrollIntoView({block:'start'});
+        return;
+      }
+      closeDialog();
+      startGuideActivity(pick.activity,true,pick);
+    },
+  });
   mountBackup(dialog.querySelector('#backup-panel'), {
     album, snapshot: backupSnapshot, restore: restoreBackup, retry: retrySave,
     version: document.querySelector('meta[name="game-version"]').content,
@@ -1569,7 +1596,7 @@ function renderSettings() {
     onPaired: () => { pendingJoinCode = null; },
   });
   mountOfflineAudio(dialog.querySelector('.offline-panel'));
-  dialog.querySelector('.family-links').onclick = event => {
+  dialog.querySelector('.parent-shortcuts').onclick = event => {
     const link = event.target.closest('[data-target]');
     if (!link) return;
     const panel = document.getElementById(link.dataset.target);
@@ -1609,6 +1636,7 @@ function renderSettings() {
 }
 
 function updateParentProgress() {
+  refreshDashboard?.();
   const summary = dialog.querySelector('#parent-progress-summary');
   if (summary) summary.textContent = `${progress.sessions} הרפתקאות שלמות · ${progress.stickers.length} מדבקות`;
   for (const mission of availableMissionIds) {
@@ -2278,6 +2306,10 @@ function leaveForGuide() {
 
 function launchGuideActivity(item, push, pick) {
   if (!leaveForGuide()) return;
+  startGuideActivity(item,push,pick);
+}
+
+function startGuideActivity(item,push,pick) {
   if (push) history.pushState({ puppyPlay: item.id }, '', pageUrl() + '#play/' + item.id);
   linkedView = null;
   if (item.route.language) settings.letterLanguage = item.route.language;

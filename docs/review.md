@@ -46,7 +46,7 @@ Timing compares three fresh visits per version on the same 390-pixel phone emula
 | 7 · Living stories | Carry earlier choices into the other ten stories. | 2.34.0 deployed from main |
 | 8 · Interactive laboratories | Add free play to five experiments, three boat activities and two puppet shows. Save scenery in the studio. | 2.35.0 deployed from main |
 | 9 · Ariel’s world | Explore surprises in twelve decorations, build on the original grid and open playable postcards at sticker milestones. | 2.36.0 in combined preview |
-| 10 · Parent dashboard | Visualize progress and make suggestions for practice easier to find. | Planned |
+| 10 · Parent dashboard | Compare distinct items by subject, inspect recent examples and open suggested practice from the parent dashboard. | 2.37.0 in combined preview |
 | 11 · Performance and reliability | Review startup, offline behavior, narration and accessibility on devices. | Planned |
 
 ### Reviewing interactive laboratories

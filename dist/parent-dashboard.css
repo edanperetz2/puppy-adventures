@@ -1,0 +1,66 @@
+#parent-dialog .parent-shortcuts { container-type:inline-size; --report:#5233af; --report-tint:#f1eeff; color:#29224e }
+[data-theme=classic] #parent-dialog .parent-shortcuts { --report:#1f685e; --report-tint:#e2f4eb }
+#parent-dialog .parent-shortcuts .family-links {
+  display:grid; grid-template-columns:repeat(3,1fr) 1.35fr; gap:5px; margin:0 0 10px;
+}
+#parent-dialog .parent-shortcuts .family-links button,#parent-dashboard .insight-tabs button {
+  border:1px solid #dfd9f6; min-width:0; min-height:44px; padding:4px; margin:0; border-radius:13px; background:white;
+  font-size:clamp(13px,4cqw,16px); color:var(--report); font-weight:650; line-height:1.22;
+}
+#parent-dialog #parent-dashboard { font-size:16px; line-height:1.4; text-align:right }
+#parent-dashboard .insight-stats {
+  display:grid; grid-template-columns:1fr 1fr; border-radius:18px; gap:1px; align-items:center;
+  color:#fff; padding:10px 3px; background:radial-gradient(ellipse at 13% 145%,#d898fe45 0 40%,transparent 40.5%),
+  linear-gradient(106deg,#302078,var(--report) 50%,#216c8b);
+}
+.insight-stats>span { display:flex; gap:7px; justify-content:center; align-items:center; font-size:clamp(13px,4.2cqw,17px) }
+.insight-stats>span+span { border-inline-start:1px solid #ffffff40 }
+.insight-stats svg { width:clamp(26px,9cqw,43px); height:auto; color:#a2ffed }
+.insight-stats b { display:block; font-size:clamp(24px,7.2cqw,34px); line-height:1.1; font-variant-numeric:tabular-nums }
+#parent-dialog #parent-dashboard h3 { font-size:clamp(17px,5cqw,22px); color:inherit; margin:16px 0 8px }
+.insight-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); background:var(--report-tint); border-radius:15px; padding:3px; gap:1px }
+#parent-dashboard .insight-tabs button { background:transparent; border-color:transparent; font-size:clamp(13px,4.2cqw,17px); padding-inline:0; box-shadow:none }
+#parent-dashboard .insight-tabs [aria-pressed=true] { background:var(--report); color:white; box-shadow:0 2px 4px #30217838 }
+.insight-chart {
+  --later:#157b72; --own:#7252da; --help:#e7a130; --start:#a0b7de;
+  display:flex; align-items:center; justify-content:space-evenly; margin:13px 0 8px; gap:10px;
+}
+.insight-ring { background:conic-gradient(var(--later) var(--a),var(--own) 0 var(--b),var(--help) 0 var(--c),var(--start) 0);
+  border-radius:50%; flex:none; width:min(35%,142px); aspect-ratio:1; padding:clamp(9px,3.7cqw,16px); box-sizing:border-box; }
+.insight-ring>div { display:flex; flex-direction:column; align-items:center; justify-content:center; background:#fff; width:100%; height:100%; border-radius:50%; line-height:1.18 }
+.insight-ring strong { font-size:clamp(18px,6.2cqw,28px) }
+.insight-ring small { font-size:14px }
+.insight-chart dl { flex:1; max-width:320px; margin:0; font-size:clamp(13px,4.4cqw,17px); display:grid; gap:6px }
+.insight-chart dl div { display:flex; align-items:center; gap:6px }
+.insight-chart dl div:before { content:""; flex:none; width:11px; height:11px; border-radius:50%; background:var(--later) }
+.insight-chart dl div:nth-child(2):before { background:var(--own) }
+.insight-chart dl div:nth-child(3):before { background:var(--help) }
+.insight-chart dl div:nth-child(4):before { background:var(--start) }
+.insight-chart dd { margin-inline-start:auto; font-weight:700; font-variant-numeric:tabular-nums }
+#parent-dialog .insight-caption,#parent-dialog .insight-empty p {
+  margin:5px 0; font-size:clamp(13px,4cqw,15px); line-height:1.45; color:#565073; text-wrap:pretty;
+}
+.insight-empty { display:flex; align-items:center; margin:12px 0; gap:12px }
+.insight-empty svg { width:21%; height:auto; flex:none }
+#parent-dashboard .insight-pick { color:#31255a; display:flex; width:100%; padding:10px; margin:12px auto;
+  text-align:right; line-height:1.35; gap:10px; align-items:center; border:1px solid #d4cee9;
+  background:linear-gradient(105deg,var(--report-tint),#f5faff); border-radius:20px; box-shadow:0 3px #e2ddf9 }
+.insight-pick > span { display:grid; min-width:0; gap:2px; font-size:clamp(14px,4.5cqw,17px) }
+.insight-pick strong { font-size:clamp(16px,5.3cqw,21px) }
+.insight-pick small { color:var(--report); font-weight:700; font-size:clamp(13px,4cqw,15px) }
+.insight-pick i { display:flex; padding:5px; background:white; border-radius:50%; width:clamp(41px,15cqw,68px); flex:none }
+.insight-pick i svg { width:100%; height:auto }
+.insight-pick > svg { margin-inline-start:auto; flex:none; width:35px; height:35px; border-radius:50%; padding:8px; background:var(--report); color:white }
+#parent-dashboard details { padding:0 4px }
+#parent-dashboard summary,#parent-dashboard .insight-more { font-size:clamp(14px,4.6cqw,17px); min-height:44px; width:100%; border:0; border-bottom:1px solid #dedbf1; padding:10px 4px; font-weight:600; color:var(--report); background:none; border-radius:0; text-align:right; cursor:pointer }
+#parent-dashboard ul { list-style:none; padding:0; margin:2px 0 }
+#parent-dashboard li { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px; margin:8px 0; font-size:15px; overflow-wrap:anywhere }
+#parent-dashboard li span { background:var(--report-tint); padding:3px 8px; border-radius:12px; color:var(--report); font-size:14px }
+#parent-dashboard .insight-more { display:flex; align-items:center; justify-content:space-between; margin:0 0 15px }
+.insight-more svg { width:21px; height:21px; rotate:-90deg }
+#parent-dialog:has(#settings-form) { width:min(94vw,670px); max-width:94vw }
+#parent-dialog :is(#settings-form,#backup-panel,#progress-panel,#family-panel,#offline-panel) { scroll-margin-top:10px }
+@media(max-width:420px) {
+  #parent-dialog:has(#settings-form) { padding:15px 12px }
+}
+.insight-notice:not([hidden]) { display:block; margin:8px 0; min-height:48px; width:100%; padding:8px; border-radius:14px; color:#744009; background:#fff0c6; font-size:16px; border:1px solid #e8bc5f; font-weight:650 }

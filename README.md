@@ -46,6 +46,8 @@ In **סיפורים קטנים**, Ariel can tell the difference between a monkey
 
 ## Save and play offline
 
+Open **להורים** and pass the parent gate to see a breakdown of distinct learning items by subject, recent examples and a practice suggestion. Choose the suggested game to start or resume it. The chart counts each item once at its highest observed stage. Independent answers on different days appear in a separate segment when they are at least 20 hours apart. These counts describe play history and do not measure ability.
+
 Open **להורים** to change sound, motion, vowel marks and practice ranges. Progress starts in the current browser, and the welcome says Ariel on every device. To share her album, create or open the existing **אלבום משפחתי** in the browser that already shows her stickers, then enter that same family code in the other browser or installed app. Paired devices share earned stickers, progress and park decorations. Unfinished rounds and writing ink stay in their originating browser. Keep the family code and pairing link private. [Album security and server limits](SECURITY.md)
 
 Open the game online once to install the offline game and starter sounds. Additional recordings cache as they play. For the complete voice library, use **להורים → משחק בלי אינטרנט → הורדת ההקלטות** on each device. The parent panel shows the download size and when the recordings are ready.
