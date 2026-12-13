@@ -287,8 +287,7 @@ html[data-theme=orbit] .classic-only { display:none }
   color:white; border:0; border-radius:16px; min-height:46px; font-weight:600;
   box-shadow:inset 0 2px 2px #ffffff38,0 3px 0 #4926af,0 6px 15px #5735c522;
 }
-[data-theme=orbit] :is(main,dialog) .secondary-button,
-[data-theme=orbit] .game-guide :is(.guide-tools button,.guide-bottom button) {
+[data-theme=orbit] :is(main,dialog) .secondary-button {
   background:white; color:#5636bb; border:1px solid var(--lavender); min-height:44px;
   border-radius:15px; box-shadow:0 2px 0 #e1dafa; font-weight:600;
 }
@@ -774,8 +773,6 @@ html[data-theme=orbit] .classic-only { display:none }
   background:linear-gradient(to left,var(--bar-color,#6948df) var(--share),#eeecfa var(--share));
 }
 [data-theme=orbit] .parent-progress [data-assisted] { --bar-color:#218778 }
-[data-theme=orbit] .game-guide .guide-viewport { background:#efecfc }
-[data-theme=orbit] .game-guide .guide-bottom a { background:#f2edff; border-color:#dfd7ff }
 [data-theme=orbit] .play-page :is(.post-choice,.verb-card,.rb-choice:not(.rb-over)):enabled:not([aria-pressed=true]) { border-color:#d7d0f0; box-shadow:var(--tile-depth) }
 
 [data-theme=orbit] .question-heading .sound-letters { color:white }
@@ -832,22 +829,10 @@ html[data-theme=orbit] .classic-only { display:none }
 [data-theme=orbit] #parent-dialog :is(.setting-row,.setting-toggle) { font-size:clamp(14px,3.5vw,17px) }
 [data-theme=orbit] #parent-dialog :is(.setting-toggle small,.parent-note,.privacy-note) { font-size:13px }
 [data-theme=orbit] #parent-dialog .setting-row select { max-width:58%; font-size:14px }
-[data-theme=orbit] .game-guide .guide-heading {
-  background:url('./assets/orbit-stars.svg') center/450px,linear-gradient(115deg,#7847d1,#352375);
-  padding-block:13px;
-}
-[data-theme=orbit] .game-guide .guide-heading :is(h2,p) { color:white }
-[data-theme=orbit] .game-guide .guide-tools { background:#f4f2ff; padding-block:8px }
-[data-theme=orbit] .game-guide .guide-tools button[aria-pressed=true] { color:white; background:var(--green); box-shadow:0 2px 0 #4224a4 }
 @media(max-width:520px) {
   [data-theme=orbit] #parent-dialog { padding:18px 14px }
   [data-theme=orbit] #parent-dialog .parent-cover { padding-block:13px }
   [data-theme=orbit] #parent-dialog .parent-cover::before { width:75%; left:-24% }
-  [data-theme=orbit] .game-guide .guide-heading { padding-inline-end:60px; min-height:70px }
-  [data-theme=orbit] .game-guide .guide-heading .circle-button { position:absolute; top:12px; left:8px }
-  [data-theme=orbit] .game-guide .companion-stickers { position:absolute; left:7px; top:74px; flex-direction:column; gap:4px; margin:0 }
-  [data-theme=orbit] .guide-languages { gap:4px; flex-wrap:wrap }
-  [data-theme=orbit] .game-guide .guide-tools { padding-inline-end:58px }
 }
 
 @media(hover:hover) and (pointer:fine) {
@@ -870,16 +855,3 @@ html[data-theme=orbit] .classic-only { display:none }
   [data-theme=orbit] button { transition:none }
   [data-theme=orbit] button:hover:not(:active) { transform:none }
 }
-
-[data-theme=orbit] .game-guide .guide-text:not([hidden]) {
-  overflow:auto; overscroll-behavior:contain; flex:1; padding:14px; background:var(--paper); display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr)); gap:12px; align-content:start;
-}
-[data-theme=orbit] .guide-text section {
-  background:linear-gradient(145deg,white 52%,#f2ebff); padding:1em; border-radius:20px;
-  border:1px solid var(--line); box-shadow:var(--lift); text-align:start; overflow-wrap:anywhere;
-}
-[data-theme=orbit] .guide-text section:nth-child(3n+2) { background:linear-gradient(145deg,white 50%,#def9f3) }
-[data-theme=orbit] .guide-text section:nth-child(3n) { background:linear-gradient(145deg,white 50%,#fff0d9) }
-[data-theme=orbit] .guide-text section h3 { margin:0 0 .25em; color:#5135b0; font-size:1.2em; line-height:1.5 }
-[data-theme=orbit] .guide-text section p { margin:0; color:var(--ink); font-size:1em; line-height:1.65 }

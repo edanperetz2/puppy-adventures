@@ -4,6 +4,12 @@ Ariel’s learning game for phones, tablets and computers. Ava gives instruction
 
 [Play Puppy Adventures](https://puppy-adventures.vercel.app/) · [Illustrated Hebrew and English guide](docs/guide/README.md) · [App review and roadmap](docs/review.md)
 
+## Find a game
+
+Open **מדריך** for the game guide. Browse the illustrated topics or search in Hebrew or English, with or without vowel marks. **עם מדבקה** shows activities that can earn a sticker on completion. **משחק חופשי** shows activities you can play without earning or spending stickers. Tap a speaker for a Hebrew sample or tap the game to open it. The poster and zoom controls are still available.
+
+The guide links to games by ID, for example `#play/numbers-count`. Browser Back from a game launched this way in the guide returns to the results. Closing the guide during a game keeps the current screen open. Links carry no album code, sticker IDs or progress. On another device the game opens with that device’s own settings and saved round.
+
 ## What you can play
 
 | Activity | Practice |

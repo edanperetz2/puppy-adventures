@@ -4,33 +4,12 @@
 .game-guide{width:min(1280px,calc(100vw - 24px));max-width:none;height:min(94vh,1050px);height:min(94dvh,1050px);max-height:94vh;max-height:94dvh;padding:0;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);overflow:hidden}
 .game-guide[open]{display:flex;flex-direction:column}
 .game-guide::backdrop{background:#292334b8}
-.guide-heading{display:flex;gap:15px;justify-content:space-between;align-items:center;padding:16px 20px 10px;flex-shrink:0}
-.guide-heading h2{font-size:25px;margin:0}
-.guide-heading p{font-size:13px;color:var(--muted);margin:5px 0 0}
-.guide-heading .circle-button{width:44px;height:44px;box-shadow:none}
-.guide-tools{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 20px 12px;flex-wrap:wrap;flex-shrink:0}
-.guide-tools button,.guide-bottom button,.guide-bottom a{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #dcd8ce;border-radius:10px;background:#fffdf7;color:var(--green);font-size:13px;font-weight:600;text-decoration:none}
-.guide-tools button:hover,.guide-bottom button:hover,.guide-bottom a:hover{background:#e7f0eb}
-.guide-tools button:disabled{opacity:.45}
-.guide-languages,.guide-zoom{display:flex;align-items:center;gap:6px}
-.guide-zoom button{min-width:44px;font-size:22px;padding:4px}
-.guide-zoom output{min-width:48px;text-align:center;font-size:12px}
 .guide-viewport{position:relative;flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;direction:ltr;background:#dedfdc;scrollbar-gutter:stable;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
 .guide-viewport:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
 .guide-image{display:block;max-width:none;max-height:none;flex:none;margin:0 auto;user-select:none;-webkit-user-select:none}
 .guide-load-error{position:sticky;inset-inline-start:16px;bottom:16px;padding:15px;max-width:320px;border-radius:12px;background:#fff5e5;font-size:14px;text-align:right;direction:rtl}
-.guide-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 20px;flex-shrink:0}
-.guide-bottom button{background:var(--green);color:white;border-color:var(--green)}
 @media(max-width:570px){
   .game-guide{width:calc(100vw - 12px);height:96vh;height:96dvh;max-height:96vh;max-height:96dvh;border-radius:16px}
-  .guide-heading{padding:12px 10px 6px;gap:8px}
-  .guide-heading h2{font-size:21px}
-  .guide-heading p{font-size:11px;line-height:1.5}
-  .guide-tools{padding:6px 10px 8px;gap:7px}
-  .guide-tools button{font-size:12px;padding:7px 9px}
-  .guide-zoom{margin-inline-start:auto}
-  .guide-bottom{padding:8px 10px}
-  .guide-bottom button,.guide-bottom a{font-size:12px;padding:7px 10px}
   .guide-nav{gap:5px}
 }
 @media(max-width:420px){
@@ -38,4 +17,235 @@
   .top-actions{width:100%;justify-content:space-between}
   .guide-nav>span{display:inline}
   .playing .topbar{height:auto;min-height:104px}
+}
+
+/* The illustrated guide shares the classroom and sticker art with the game. */
+#game-guide {
+  --space: clamp(12px,2vw,24px);
+  --guide-bg: #20594f;
+  --guide-fade: #19473f;
+  --guide-wash: #e3f3e9;
+  --guide-quiet: #575564;
+  --guide-shadow: 0 2px 0 var(--line),0 5px 15px #22135209;
+  width: min(1020px,calc(100vw - 16px)); height: min(95dvh,970px); max-height: 95dvh;
+  border: 1px solid #ffffffa6; background:var(--paper);
+}
+[data-theme=orbit] #game-guide {
+  --guide-bg: #6339c9;
+  --guide-fade: #302073;
+  --guide-wash: #eae5ff;
+  --guide-quiet: #59577b;
+  border-radius: 25px;
+}
+#game-guide[dir=ltr] { direction:ltr }
+#game-guide .guide-head h2 { color:white }
+#game-guide [hidden] { display:none!important }
+#game-guide :is(button, a) { min-height:44px; min-width:44px; touch-action:manipulation }
+#game-guide button { font-weight:600 }
+#game-guide a { color:inherit; text-decoration:none }
+#game-guide .guide-head {
+  flex:none; display:flex; gap:14px; padding:12px var(--space); align-items:center; color:white;
+  background:url('./assets/orbit-stars.svg') center /460px,linear-gradient(115deg,var(--guide-bg),var(--guide-fade));
+}
+.guide-head h2 { margin:0; display:flex; gap:10px; align-items:center; font-size:clamp(18px,3vw,26px); line-height:1.16 }
+.guide-head h2 svg { width:1.2em; height:1.2em; color:#ffdc73 }
+.guide-langs { margin-inline-start:auto; display:flex; padding:3px; background:#16094542; border-radius:16px }
+.guide-langs button { color:white; border-radius:13px; font-size:14px; padding:0 14px; background:none }
+.guide-langs [aria-pressed=true] { background:white; color:var(--green-dark) }
+#game-guide .guide-head .circle-button { width:44px; height:44px; margin:0; color:white; border:1px solid #ffffff70; background:#ffffff20; box-shadow:none }
+#game-guide .guide-head :focus-visible, #game-guide .guide-pick:focus-visible { outline-color:#fcd14c }
+.guide-head .circle-button svg { color:inherit }
+.guide-find { display:flex; align-items:center; position:relative; margin:14px var(--space) 0 }
+.guide-find label { width:100% }
+.guide-find label svg { position:absolute; top:50%; transform:translateY(-50%); inset-inline-start:15px; width:21px; color:var(--green-dark) }
+.guide-find input {
+  width:100%; padding:0 45px; height:48px; color:var(--ink); background:white; border:1px solid var(--line);
+  border-radius:16px; appearance:none; font:inherit; font-size:16px; box-shadow:0 2px 3px #2d186704;
+}
+.guide-find input::placeholder { color:var(--guide-quiet); opacity:1; font-size:15px }
+.guide-find input::-webkit-search-cancel-button { appearance:none }
+.guide-find button { position:absolute; inset-inline-end:4px; background:none; color:var(--green-dark); display:grid; place-items:center }
+.guide-filters { display:flex; align-items:center; gap:8px; padding:10px var(--space); border-bottom:1px solid var(--line) }
+.guide-filters button {
+  display:flex; align-items:center; justify-content:center; gap:5px; padding:5px 15px; border-radius:22px;
+  color:var(--guide-quiet); background:white; border:1px solid var(--line); font-size:15px;
+}
+.guide-filters svg { width:20px; height:20px; flex:none }
+.guide-filters [aria-pressed=true] { background:var(--green); color:white; border-color:var(--green-dark); box-shadow:0 2px 0 var(--green-dark) }
+.guide-text {
+  flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:1em var(--space) 1.5em;
+  overflow-wrap:anywhere; background:linear-gradient(180deg,#ffffff55,transparent 200px),var(--paper);
+}
+.guide-text:focus-visible { outline-offset:-4px }
+#game-guide .guide-pick {
+  isolation:isolate; position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+  background:url('./assets/orbit-stars.svg') center/430px,linear-gradient(115deg,var(--guide-bg),var(--guide-fade));
+  padding:.95em 1.35em; padding-inline-end:46%; border-radius:21px; color:white; box-shadow:var(--guide-shadow);
+  min-height:clamp(8em,18vw,12em); overflow:hidden;
+}
+.guide-pick > i {
+  overflow:hidden; position:absolute; inset-inline-end:0; top:0; height:100%; width:min(55%,clamp(14em,31.7vw,20em)); z-index:-1;
+  mask-image:linear-gradient(to left,transparent,black 34%);
+}
+/* Keep the artwork at the sheet's native aspect ratio, even at 200% text. */
+.guide-pick > i::before {
+  content:""; position:absolute; left:50%; top:0; transform:translateX(-50%); height:100%; aspect-ratio:16/9;
+  background:url('./assets/orbit-subjects.webp') var(--frame,0 0)/200% 200% no-repeat;
+}
+#game-guide[dir=ltr] .guide-pick > i { mask-image:linear-gradient(to right,transparent,black 34%) }
+.guide-pick[data-subject=english] { --frame:100% 0 }
+.guide-pick[data-subject=math] { --frame:100% 100% }
+.guide-pick :is(span,b) { display:inline-flex; align-items:center; gap:6px; font-size:.92em; font-weight:700 }
+.guide-pick span { color:#ffde7b }
+.guide-pick svg { width:1.15em; height:1.15em }
+.guide-pick strong { line-height:1.28; font-size:clamp(1.16em,2.6vw,1.7em); margin:.15em 0 .48em }
+.guide-pick b { border-radius:14px; min-height:44px; padding:6px 16px; color:#2b2054; background:linear-gradient(#ffef9f,#ffce44); box-shadow:0 3px #db8d1d }
+.guide-label { display:flex; align-items:center; gap:7px 12px; margin:0 0 .8em; flex-wrap:wrap }
+.guide-pick + .guide-label { margin-top:1.2em }
+.guide-label h3 { margin:0; font-size:1.28em; line-height:1.3 }
+.guide-label span { color:var(--guide-quiet); font-size:.88em; margin-inline-start:auto }
+.guide-label button,.guide-empty button { color:var(--green-dark); display:inline-flex; align-items:center; gap:6px; background:var(--guide-wash); border-radius:14px; font-size:.9em; padding:5px 12px }
+.guide-label button svg, #game-guide[dir=ltr] .guide-topic svg { transform:scaleX(-1) }
+#game-guide[dir=ltr] .guide-label button svg { transform:none }
+.guide-explain,.guide-parent p,.guide-full { color:var(--guide-quiet); line-height:1.55; margin:0 0 1em; font-size:1em }
+.guide-topics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10.3em),1fr)); gap:14px }
+[data-cover=hebrew] { --tile:#e9deff; --edge:#cbb5ff; --frame:0 0 }
+[data-cover=characters] { --tile:#ffe5ef; --edge:#fab7ce; --frame:50% 0 }
+[data-cover=letters] { --tile:#dbf6f4; --edge:#9ce1dc; --frame:100% 0 }
+[data-cover=english] { --tile:#ddecff; --edge:#a8ceff; --frame:0 100% }
+[data-cover=math] { --tile:#ffeed5; --edge:#ffd493; --frame:50% 100% }
+[data-cover=my-journey] { --tile:#e5e7ff; --edge:#b9bdf9; --frame:100% 100% }
+[data-cover=stories] { --tile:#ffe2dc; --edge:#ffb8ae; --frame:66.6667% 50%; --sheet:url('./assets/orbit-stories.webp'); --size:400% 300% }
+[data-cover=workshop] { --tile:#fff3c9; --edge:#f2d372; --frame:100% 100%; --sheet:url('./assets/orbit-activities.webp'); --size:400% 300% }
+[data-cover=trial] { --tile:#d9f7de; --edge:#a0dfb5; --frame:100% 50%; --sheet:url('./assets/orbit-activities.webp'); --size:400% 300% }
+[data-cover=collection] { --tile:#f4e2ff; --edge:#d6b6f8; --frame:100% 100%; --sheet:url('./assets/orbit-stories.webp'); --size:400% 300% }
+.guide-topic {
+  border:1px solid var(--edge); background:linear-gradient(145deg,#ffffffad,transparent 75%),var(--tile); border-radius:20px;
+  box-shadow:0 3px 0 var(--edge); display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px;
+  padding:.68em .42em; color:var(--ink); line-height:1.32; text-align:center;
+}
+.guide-topic i {
+  width:clamp(3em,7vw,4.7em); aspect-ratio:1; background:var(--sheet,url('./assets/orbit-toys.webp')) var(--frame)/var(--size,300% 200%) no-repeat;
+  filter:drop-shadow(0 3px 2px #2c184d1a); clip-path:inset(1%);
+}
+.guide-topic strong { font-size:1.06em; text-wrap:balance }
+.guide-topic span { font-weight:500; display:flex; gap:.35em; align-items:center; color:#504f70; font-size:.84em }
+.guide-topic svg { width:1.1em; height:1.1em }
+.guide-parent { margin-top:1em }
+.guide-parent summary { display:list-item; min-height:44px; padding:10px 3px; color:var(--green-dark); font-weight:600 }
+
+.guide-games { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,24em),1fr)); gap:12px }
+.guide-game { position:relative; display:flex; border-radius:19px; background:white; border:1px solid var(--line); box-shadow:var(--guide-shadow) }
+.guide-game a { display:flex; align-items:center; width:100%; padding:.9em; gap:.9em; border-radius:inherit }
+.guide-thumb { align-self:flex-start; flex:none; width:3.4em; aspect-ratio:1; border-radius:16px; background:var(--tile); display:grid; place-items:center }
+.guide-thumb :is(svg,img) { width:84%; height:auto; aspect-ratio:1 }
+.guide-info { display:flex; flex-direction:column; align-items:start; gap:5px; flex:1; min-width:0; line-height:1.4 }
+.guide-info strong { font-size:1.11em }
+.guide-info > span { font-size:.96em; color:var(--guide-quiet) }
+.guide-info small { margin-top:3px; display:flex; align-items:center; gap:4px; font-size:.81em; font-weight:600; color:#08635c; background:#dff8f2; padding:4px 9px; border-radius:10px }
+.guide-info .guide-prize { background:#fff1ca; color:#7b4302 }
+.guide-prize svg { width:1.22em; height:1.22em }
+.guide-play, .guide-listen { display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:50% }
+.guide-play { background:var(--green); color:white; box-shadow:0 3px var(--green-dark) }
+.guide-play svg { width:20px; height:20px }
+.guide-game:has(.guide-listen) .guide-play { align-self:flex-start; margin-bottom:54px }
+.guide-game .guide-listen { position:absolute; inset-inline-end:.9em; bottom:.9em; color:var(--green-dark); background:var(--guide-wash) }
+.guide-listen[aria-pressed=true] { color:white; background:var(--green-dark); outline:3px solid var(--guide-wash) }
+.guide-empty { display:grid; place-items:center; gap:16px; padding:3em 0 }
+.guide-empty > svg { width:3em; color:var(--green) }
+.guide-foot { flex:none; display:flex; padding:8px var(--space); align-items:center; justify-content:space-between; border-top:1px solid var(--line); gap:6px; background:#fff }
+#game-guide .guide-foot :is(button:not(.companion-sticker),a) {
+  display:flex; align-items:center; justify-content:center; gap:6px; background:var(--guide-wash); color:var(--green-dark); border-radius:14px; font-size:14px; padding:6px 12px;
+}
+#game-guide .guide-foot .companion-stickers { margin:0; gap:3px; --sticker-size:44px }
+#game-guide .guide-foot [data-companion=pikachu] { padding:4px }
+.guide-zoom { display:flex; align-items:center; gap:4px }
+.guide-zoom output { min-width:39px; font-size:13px; text-align:center }
+#game-guide .guide-foot .guide-zoom button { font-size:20px; padding:0 }
+.guide-zoom button:disabled { opacity:.5 }
+.guide-notice:not(:empty) { font-weight:600; text-align:center; margin:0; padding:8px; background:#ffefba }
+.guide-notice:empty { display:none }
+.guide-confirm { position:absolute; inset:0; background:#1711359c; display:grid; place-items:center; z-index:3; padding:14px }
+.guide-confirm > div { padding:24px; border-radius:22px; background:white; text-align:center; width:min(360px,100%); box-shadow:var(--shadow) }
+.guide-confirm h3 { margin:0 }
+.guide-confirm button { color:var(--green-dark); padding:6px 14px; margin:4px; border-radius:12px; background:var(--guide-wash) }
+.guide-confirm [data-guide=go] { background:var(--green); color:white }
+@media(hover:hover) {
+  .guide-topic:hover, .guide-game:hover { box-shadow:0 0 0 2px var(--green),var(--shadow) }
+  .guide-pick:hover b { filter:brightness(1.08) }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.still) .guide-topic i { transition:transform .2s }
+  html:not(.still) .guide-topic:is(:hover,:focus-visible) i { transform:rotate(-6deg) scale(1.08) }
+}
+@media(max-width:600px) {
+  #game-guide .guide-head { padding:8px 10px; gap:6px }
+  .guide-head h2 { font-size:18px; gap:6px }
+  .guide-langs button { padding:0 9px; font-size:13px }
+  .guide-find { margin-top:10px }
+  .guide-find input { height:45px }
+  .guide-find input:placeholder-shown { direction:inherit }
+  .guide-filters { padding-block:8px; gap:6px }
+  .guide-filters button { flex:auto; padding:3px 6px; font-size:14px }
+  .guide-text { padding-block:12px }
+  #game-guide .guide-pick { padding:.8em; padding-inline-end:44% }
+  .guide-pick b { font-size:.87em; padding:6px 12px }
+  .guide-pick span { font-size:.85em }
+  .guide-label { gap:.55em; margin-bottom:.6em }
+  .guide-label h3 { font-size:1.1em }
+  .guide-label:has(button) h3 { order:2; flex-basis:100% }
+  .guide-explain { font-size:.91em }
+  .guide-topics { grid-template-columns:repeat(auto-fit,minmax(min(100%,8.35em),1fr)); gap:12px }
+  .guide-topic { padding:.58em .38em; border-radius:17px }
+  .guide-topic strong { font-size:1em }
+  .guide-game a { gap:.64em; padding:.7em }
+  .guide-game .guide-listen { inset-inline-end:.7em; bottom:.7em }
+  .guide-thumb { width:2.8em }
+  .guide-info strong { font-size:1.04em }
+  .guide-info > span { font-size:.91em }
+  .guide-foot { padding:6px 9px }
+  #game-guide .guide-foot :is(button:not(.companion-sticker),a) { font-size:13px; padding:6px 8px }
+  .guide-foot .ui-icon { width:18px }
+}
+@media(max-width:408px) {
+  .guide-foot [data-guide=fit] svg { display:none }
+  .guide-head h2 svg { display:none }
+  .guide-zoom { gap:1px }
+}
+@media(max-width:366px) {
+  .guide-head h2 { font-size:16px }
+  .guide-find input::placeholder { font-size:13px }
+  #game-guide { --space:9px }
+  .guide-langs button { padding:0 6px }
+  .guide-filters button { font-size:13px; gap:3px }
+  .guide-filters svg { width:16px }
+  .guide-zoom output { position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%) }
+  .guide-zoom { gap:4px }
+  #game-guide .guide-foot :is(button:not(.companion-sticker),a) { font-size:12px; padding:5px 7px }
+}
+@media(max-height:540px) {
+  #game-guide { height:99dvh; max-height:99dvh; border-radius:14px }
+  #game-guide .guide-head { padding-block:3px }
+  .guide-find { margin-block:4px }
+  .guide-filters, .guide-foot { padding-block:3px }
+  .guide-text { padding-block:9px }
+  #game-guide .guide-pick { min-height:6.8em; padding-block:.4em }
+  .guide-pick > i { width:12em }
+  .guide-pick strong { font-size:1.08em; margin:.2em 0 }
+  .guide-pick + .guide-label { margin-block:.6em }
+  .guide-text .guide-explain { font-size:.88em; margin-bottom:.6em }
+}
+@media(max-height:540px) and (min-width:700px) {
+  #game-guide .guide-find { width:44%; margin-block:6px }
+  #game-guide .guide-filters { position:absolute; inset-inline-end:0; top:59px; padding:3px 12px; border:0 }
+  .guide-filters button { padding-inline:10px; font-size:14px }
+}
+.guide-story-art { background:url('./assets/orbit-stories.webp') var(--scene-tile)/400% 300% no-repeat; clip-path:inset(1%) }
+@media(min-width:860px) and (min-height:541px) {
+  .guide-text { padding-block-start:16px }
+  #game-guide .guide-pick { min-height:10.3em }
+  .guide-pick > i { width:18.3em }
+  .guide-topic i { width:3.95em }
+  .guide-topic { padding-block:.6em }
+  .guide-pick + .guide-label { margin-top:.88em }
 }

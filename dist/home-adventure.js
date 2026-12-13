@@ -1,30 +1,16 @@
 import { MAX_ASSISTED_TO_ADVANCE, SESSION_LENGTH } from './adventure.js?v=2.2.2-six';
-import { ENGLISH_LISTENING, LITTLE_STORIES } from './activities.js';
+import { CATALOG, readingActivity } from './activity-catalog.js';
+export { readingActivity };
 import { isChapterAvailable, isPracticeAvailable } from './availability.js';
 import { DAY } from './learning.js';
 import { playedClassic, playedJourney, playedNumbers, playedActivity, pendingWriting } from './draft-progress.js';
 import { LETTERS } from './letters.js';
-import { NUMBER_PATHS } from './number-workshop.js?v=2.3.0-numbers';
 import { nextReadingStage, READING_LEVELS, WORDS } from './reading.js?v=2.7.0-science';
 
 const stages = Object.entries(READING_LEVELS).filter(([, stage]) => stage.number);
 const levelKeys = new Map(stages.map(([key, stage]) => [stage.level, key]));
 const wordLevels = new Map(WORDS.map(word => [word.id, levelKeys.get(word.level)]));
 const supportedPeriod = 7 * DAY;
-
-export function readingActivity(key) {
-  if (key === LITTLE_STORIES.route.level) return LITTLE_STORIES;
-  const stage = READING_LEVELS[key];
-  return { id: `reading-${key}`, route: { action: 'reading-level', level: key }, he: [stage.name, stage.description], icon: stage.art || 'flower' };
-}
-
-function numberActivity(path, description) {
-  const { title, icon } = NUMBER_PATHS[path];
-  return { id: `numbers-${path}`, route: { action: 'number-start', path }, he: [title, description], icon };
-}
-
-const COUNTING = numberActivity('count', 'סוֹפְרוֹת וּבוֹחֲרוֹת מִסְפָּר.');
-const ADDING = numberActivity('add', 'מְחַבְּרוֹת שְׁתֵּי קְבוּצוֹת.');
 
 function collectAnswers(items) {
   const reading = new Map(stages.map(([key]) => [key, []]));
@@ -63,12 +49,12 @@ export function recommendAdventure({ items = {}, reading: selected, readingPract
   const answers = collectAnswers(items);
   const level = currentReadingLevel(selected, answers.reading);
   const choices = [
-    { activity: ENGLISH_LISTENING, answers: answers.english },
-    { activity: COUNTING, answers: answers.count },
+    { activity: CATALOG['english-listening'], answers: answers.english },
+    { activity: CATALOG['numbers-count'], answers: answers.count },
     { activity: readingActivity(level), answers: answers.reading.get(level) },
   ];
   if (answers.add.length || answers.count.filter(item => item.independent).length >= 4) {
-    choices.push({ activity: ADDING, answers: answers.add });
+    choices.push({ activity: CATALOG['numbers-add'], answers: answers.add });
   }
 
   const since = now - supportedPeriod;

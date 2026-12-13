@@ -4,8 +4,7 @@ import { LearningStore } from './learning-sync.js?v=2.2.2-six';
 import { LEARNING_KEY, questionLearning, unlockedPark, PARK_TYPES } from './learning.js';
 import { packRound, unpackRound, cleanDrafts, roundKey } from './session-state.js?v=2.7.1-pepper';
 import { JOURNEYS, newJourney, cleanJourney, resumeJourney, englishPairsReady, journeyLength } from './journey.js?v=2.2.5-practice';
-import { MATCH_LEVELS } from './english-picture-match.js';
-import { STORIES } from './journey-content.js';
+import { CATALOG, GROUPS, inGroup, linkedActivity } from './activity-catalog.js';
 import { mountJourney } from './journey-view.js?v=2.2.5-practice';
 import { mountPark } from './park.js';
 import { mountFreeWriting, WRITING_STEPS } from './free-writing.js?v=2.3.3-dictation';
@@ -41,7 +40,7 @@ import { WRITING_WORDS, mountWritingWord, savedWritingWord, wordPicker } from '.
 import { wordFormMenuArt, wordFormOption, differingGlyph, markedWord, wordGlyphs } from './word-form-view.js';
 import { ARIEL, openAriel, readArielInvitation, GAME_KEY, STITCH_KEY, PIKACHU_KEY } from './profiles.js?v=2.2.3-ariel';
 import { profileSpeech } from './profile-speech.js?v=2.2.0-voices';
-import { openGameGuide, GUIDE_ICON } from './guide.js?v=2.2.3-ariel';
+import { createGuide, GUIDE_ICON } from './guide.js';
 import { NUMBER_PATHS, cleanNumberRound, newNumberRound, numberClip } from './number-workshop.js?v=2.3.0-numbers';
 import { numberMenu, mountNumberRound, numberComplete, questionPicture } from './number-workshop-view.js?v=2.5.0-play';
 import { numberWritingKey, mountNumberWriting } from './number-writing.js?v=2.3.3-dictation';
@@ -54,7 +53,7 @@ import { mountActOut } from './act-out-view.js?v=2.7.1-pepper';
 import { SCIENCE_TITLE, SCIENCE_EXPERIMENTS, cleanScienceRound, scienceClip } from './science-content.js?v=2.7.1-pepper';
 import { mountScience, scienceArt, scienceMenu } from './science-view.js?v=2.7.1-pepper';
 import { mountOfflineAudio, registerOffline } from './offline-audio.js';
-import { AVAILABLE_PICNIC_MISSIONS, BOATYARD, BOATYARD_MISSIONS, DELIVERY, DELIVERY_MISSIONS, ENGLISH_LISTENING, LITTLE_STORIES, PICNIC, PICNIC_MISSIONS, THEATER, THEATER_SHOWS, isPicnicReady } from './activities.js';
+import { AVAILABLE_PICNIC_MISSIONS, BOATYARD, BOATYARD_MISSIONS, DELIVERY, DELIVERY_MISSIONS, LITTLE_STORIES, PICNIC, PICNIC_MISSIONS, THEATER, THEATER_SHOWS, isPicnicReady } from './activities.js';
 import { CLOCK_ACTIVITIES_ENABLED, isChapterAvailable, isPracticeAvailable } from './availability.js';
 import { playedClassic, playedJourney } from './draft-progress.js';
 import { latestPlayedDraft, readingActivity, recommendAdventure } from './home-adventure.js';
@@ -727,8 +726,8 @@ function characterMenuClip() { return CHARACTER_COLLECTIONS[characterCollection(
 
 function activityCount(id) { return id === 'characters' ? Object.values(characterPractice.completed).reduce((sum, count) => sum + count, 0) : progress.missions[id]; }
 
-function activityButton({ action, level, mode, path }) {
-  return `data-action="${action}"${level ? ` data-level="${level}"` : ''}${mode ? ` data-journey="${mode}"` : ''}${path ? ` data-path="${path}"` : ''}`;
+function activityButton({ action, level, mode, path, kind, mission, challenge }) {
+  return `data-action="${action}"${level ? ` data-level="${level}"` : ''}${mode ? ` data-journey="${mode}"` : ''}${path ? ` data-path="${path}"` : ''}${kind ? ` data-kind="${kind}"` : ''}${mission ? ` data-mission="${mission}"` : ''}${challenge ? ' data-challenge="true"' : ''}`;
 }
 
 function homeSuggestion() {
@@ -756,7 +755,8 @@ function homeDailyContent() {
 }
 
 function renderHome() {
-  const cards = Object.values(MISSIONS).filter(m => isPracticeAvailable(m.id)).map(m => `<button class="mission-card ${m.color}" data-action="mission" data-mission="${m.id}">
+  const subjects = Object.values(MISSIONS).filter(m => m.id === 'clock' ? CLOCK_ACTIVITIES_ENABLED : GROUPS.some(group => group.id === m.id));
+  const cards = subjects.map(m => `<button class="mission-card ${m.color}" data-action="mission" data-mission="${m.id}">
     <div class="mission-art" aria-hidden="true">${m.id === 'characters' ? characterMissionArt() : ['hebrew', 'english', 'letters', 'math'].includes(m.id) ? '<span class="location-picture"></span>' : art(m.icon, 'mission-object') + pup(m.pup, 'mission-pup')}</div>
     <div class="mission-body"><span class="subject-tag" ${m.id === 'english' ? 'lang="en" dir="ltr"' : ''}>${m.subject}</span><h3>${m.name}</h3><p>${m.subtitle}</p><span class="mission-go" aria-hidden="true">${uiIcon('arrow')}</span></div>
     ${activityCount(m.id) ? `<span class="mission-done" aria-label="כבר סיימת ${activityCount(m.id)} הרפתקאות">${uiIcon('check')}</span>` : ''}
@@ -1012,6 +1012,10 @@ function turnAlbumPage(index) {
 }
 
 function render() {
+  if (linkedView && view !== linkedView) {
+    linkedView = linkedId = null;
+    if (history.state?.puppyPlay) history.replaceState(null, '', pageUrl());
+  }
   stopStickerPlayback();
   playController?.destroy(); playController=null;
   trialController?.destroy(); trialController=null;
@@ -1576,7 +1580,7 @@ function checkpoint(interacted = false){
   if(view==='journey'&&journeyPlan)journeyDrafts[journeyKey(journeyPlan)]=journeyPlan;
   picnicController?.flush();
   dailyController?.flush();
-  save();
+  return save();
 }
 function awardRound(mission,helped,letters,id,length){
   try {
@@ -1612,9 +1616,8 @@ function describeDraft({ kind, path, value }) {
     length = value.questions.length;
   } else if (kind === 'journey') {
     const journey = JOURNEYS[value.mode];
-    title = value.mode === 'stories' ? STORIES.find(story => story.id === value.level).title
-      : value.mode === 'english' && value.level === 'single' ? ENGLISH_LISTENING.he[0]
-      : value.mode === 'english' && Object.hasOwn(MATCH_LEVELS, value.level) ? MATCH_LEVELS[value.level].title : journey.title;
+    const activity = Object.values(CATALOG).find(item => item.route.action === 'journey-start' && journeyKey(item.route) === journeyKey(value));
+    title = activity?.he[0] || journey.title;
     icon = journey.icon;
     length = journeyLength(value);
   } else if (kind === 'play') {
@@ -2063,9 +2066,11 @@ function openLearningHub(subject) {
   announcements.say('choose-activity');
 }
 function journeyKey({mode,level,challenge}) { return `${mode}:${level}${challenge ? ':challenge' : ''}`; }
-function journeyChoice(mode,level,label,description,icon,tag='',challenge=false){
-  const saved=journeyDrafts[journeyKey({mode,level,challenge})];
-  return `<button class="learning-path-card" data-action="journey-start" data-journey="${mode}" data-level="${level}" ${challenge ? 'data-challenge="true"' : ''}><span class="learning-path-art" aria-hidden="true" ${mode === 'workshop' ? `data-stage="${level}"` : ''}>${art(icon)}</span>${tag?`<small class="learning-path-tag">${tag}</small>`:''}<h3>${label}</h3><p>${description}</p>${playedJourney(saved) ? `<strong>מַמְשִׁיכוֹת מִצַּעַד ${saved.index+1} ${uiIcon('arrow')}</strong><progress class="orbit-only resume-progress" aria-label="התקדמות" value="${saved.index}" max="${journeyLength(saved)}"></progress>` : ''}</button>`;
+function journeyChoice(item, tag = '') {
+  const { route, he: [label, description], icon } = item;
+  const { mode, level } = route;
+  const saved = journeyDrafts[journeyKey(route)];
+  return `<button class="learning-path-card" ${activityButton(route)}><span class="learning-path-art" aria-hidden="true" ${mode === 'workshop' ? `data-stage="${level}"` : ''}>${art(icon)}</span>${tag?`<small class="learning-path-tag">${tag}</small>`:''}<h3>${label}</h3><p>${description}</p>${playedJourney(saved) ? `<strong>מַמְשִׁיכוֹת מִצַּעַד ${saved.index+1} ${uiIcon('arrow')}</strong><progress class="orbit-only resume-progress" aria-label="התקדמות" value="${saved.index}" max="${journeyLength(saved)}"></progress>` : ''}</button>`;
 }
 function renderLearningHub(){
   const filters = [['all', 'הַכֹּל']];
@@ -2073,31 +2078,25 @@ function renderLearningHub(){
     filters.push([id, label]);
     return `<section class="learning-group" data-group="${id}"><h2 class="learning-group-title">${title}</h2><div class="learning-paths">${cards}</div>${extra}</section>`;
   }
-  const card = (action, extra, title, description, icon) => `<button class="learning-path-card" data-action="${action}" ${extra}><span class="learning-path-art">${art(icon)}</span><h3>${title}</h3><p>${description}</p></button>`;
+  const card = ({route, he: [title, description], icon}) => `<button class="learning-path-card" ${activityButton(route)}><span class="learning-path-art">${art(icon)}</span><h3>${title}</h3><p>${description}</p></button>`;
+  const shelf = id => inGroup(id).map(item => journeyChoice(item)).join('');
   const hebrew = hub === 'hebrew';
   let sections;
   if (hebrew) {
-    const captionStage = READING_LEVELS.captions;
-    const reading = card('garden', '', 'כָּל שְׁלָבֵי הַקְּרִיאָה', 'מִמִּלִּים קְצָרוֹת וְעַד מִשְׁפָּטִים.', 'flower')
-      + card(LITTLE_STORIES.route.action, `data-level="${LITTLE_STORIES.route.level}"`, ...LITTLE_STORIES.he, LITTLE_STORIES.icon)
-      + card('reading-level', 'data-level="captions"', 'מִתְּמוּנָה לְמִשְׁפָּט', captionStage.description, captionStage.art);
-    const detective = card('play-lab', 'data-kind="detective"', hebrewText(detectivePlay.title,settings.nikud), 'מתקנות פרט בציור של סטיץ׳ לפי המשפט.', detectivePlay.icon);
-    const workshop = ['חֲלָקִים קְטַנִּים וּמִלִּים מֻכָּרוֹת', 'מִלִּים אֲרֻכּוֹת יוֹתֵר', 'עוֹד אוֹתִיּוֹת וְצֵרוּפִים', 'אֶתְגָּר לְבִנְיַן מִלִּים']
-      .map((description, i) => journeyChoice('workshop', i + 1, `שָׁלָב ${i + 1}`, description, 'pencil')).join('');
-    const shelf = [...STORIES].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
-    sections = group('reading', 'קְרִיאָה', 'קוֹרְאוֹת וּמְשַׂחֲקוֹת', reading + detective) + group('workshop', 'סַדְנָה', 'סַדְנַת הַמִּלִּים', workshop)
-      + group('stories', 'סִפּוּרִים', 'סִפּוּרִים שֶׁמְּשַׂחֲקִים', shelf.map(story => journeyChoice('stories', story.id, story.title, story.description, story.icon || 'house')).join(''));
+    const reading = card({ route: { action: 'garden' }, he: ['כָּל שְׁלָבֵי הַקְּרִיאָה', 'מִמִּלִּים קְצָרוֹת וְעַד מִשְׁפָּטִים.'], icon: 'flower' })
+      + card(LITTLE_STORIES) + card(readingActivity('captions')) + card(CATALOG.detective);
+    sections = group('reading', 'קְרִיאָה', 'קוֹרְאוֹת וּמְשַׂחֲקוֹת', reading)
+      + group('workshop', 'סַדְנָה', 'סַדְנַת הַמִּלִּים', shelf('workshop'))
+      + group('stories', 'סִפּוּרִים', 'סִפּוּרִים שֶׁמְּשַׂחֲקִים', shelf('stories'));
   } else {
-    const listening = journeyChoice(ENGLISH_LISTENING.route.mode, ENGLISH_LISTENING.route.level, ...ENGLISH_LISTENING.he, ENGLISH_LISTENING.icon)
-      + card('mission-direct', 'data-mission="english"', 'מִלִּים, צְבָעִים וּמִסְפָּרִים', 'מַקְשִׁיבוֹת לְמִלִּים מֵהַמִּשְׂחָק הַמֻּכָּר.', 'star');
-    const verbs = card('play-lab','data-kind="verbs"',hebrewText(verbPlay.title,settings.nikud),'שומעות מילה באנגלית ובוחרות מה החיה עושה.',verbPlay.icon);
-    const pairs = journeyChoice('english', 'pairs', 'צֶבַע וְכַדּוּר', 'מַכִּירוֹת אֶת הַכַּדּוּר וּמְחַבְּרוֹת לוֹ צֶבַע.', 'ball', englishPairsReady(learner.items) ? 'מוּכָנָה לַצַּעַד הַבָּא' : '')
-      + journeyChoice('english', 'cars', 'צֶבַע וּמְכוֹנִית', 'מַכִּירוֹת אֶת הַמְּכוֹנִית וּמְחַבְּרוֹת לָהּ צֶבַע.', 'car', englishPairsReady(learner.items,'car') ? 'מוּכָנָה לַצַּעַד הַבָּא' : '');
-    const sounds = journeyChoice('sounds', 'sounds', 'מְגַלּוֹת צְלִילִים', 'אוֹת גְּדוֹלָה, אוֹת קְטַנָּה וְצָלִיל בִּתְחִלַּת מִלָּה.', 'bird')
-      + journeyChoice('sounds', 'blend', 'מְחַבְּרוֹת צְלִילִים', 'קוֹרְאוֹת מִלִּים קְצָרוֹת מִצְּלִילִים מֻכָּרִים.', 'fish');
-    const matching = Object.entries(MATCH_LEVELS).map(([level, path]) => journeyChoice('english', level, path.title, path.description, path.icon)).join('');
-    const harder = '<details class="english-challenge"><summary>אֶתְגָּר · מִלִּים וּמִשְׁפָּטִים</summary><div class="learning-paths">'+Object.entries(MATCH_LEVELS).map(([level,path]) => journeyChoice('english',level,path.title,path.description,path.icon,'',true)).join('')+'</div></details>';
-    sections = group('listening', 'הַקְשָׁבָה', 'מַתְחִילוֹת בְּהַקְשָׁבָה', listening + verbs) + group('matching', 'תְּמוּנוֹת', 'מִלִּים וּתְמוּנוֹת', matching, harder)
+    const listening = journeyChoice(CATALOG['english-listening']) + card(CATALOG['english-classic']) + card(CATALOG.verbs);
+    const pair = (id, noun) => journeyChoice(CATALOG[id], englishPairsReady(learner.items, noun) ? 'מוּכָנָה לַצַּעַד הַבָּא' : '');
+    const pairs = pair('english-pairs', 'ball') + pair('english-cars', 'car');
+    const sounds = journeyChoice(CATALOG['english-sounds']) + journeyChoice(CATALOG['english-blend']);
+    const matches = suffix => ['word-pictures', 'picture-words'].map(level => journeyChoice(CATALOG['english-' + level + suffix])).join('');
+    const matching = matches('');
+    const harder = '<details class="english-challenge"><summary>אֶתְגָּר · מִלִּים וּמִשְׁפָּטִים</summary><div class="learning-paths">' + matches('-challenge') + '</div></details>';
+    sections = group('listening', 'הַקְשָׁבָה', 'מַתְחִילוֹת בְּהַקְשָׁבָה', listening) + group('matching', 'תְּמוּנוֹת', 'מִלִּים וּתְמוּנוֹת', matching, harder)
       + group('pairs', 'זוּגוֹת', 'שְׁתֵּי מִלִּים בְּיַחַד', pairs) + group('sounds', 'צְלִילִים', 'צְלִילִים וּקְרִיאָה', sounds);
   }
   const picker = `<div class="hub-filters orbit-only" role="group" aria-label="סינון לפי נושא">
@@ -2132,6 +2131,138 @@ function renderPark(){
 }
 
 
+// Menu taps and public guide links use the same actions. A URL only supplies
+// a catalog ID. Its route and every parameter come from local game content.
+function followRoute({ action, kind, mission, level, mode, path, challenge, form, area, game }) {
+  switch (action) {
+    case 'mission': startMission(mission); break;
+    case 'mission-direct': startMission(mission, true); break;
+    case 'reading-level': startReadingLevel(level); break;
+    case 'journey-start': startJourney(mode, level, challenge); break;
+    case 'daily-start': startDaily(path ?? availableDailyDraft(daily.drafts)?.draft.path ?? dailySuggestion(learner.items, daily.finished, progress)); break;
+    case 'picnic-start': startPicnicRound(path); break;
+    case 'delivery-start': startDeliveryRound(path); break;
+    case 'play-lab': openPlayRound(kind); break;
+    case 'number-start': startNumberRound(path); break;
+    case 'number-write': openNumberWriting(); break;
+    case 'number-dictation': openNumberDictation(); break;
+    case 'fruit-cutting': openFruitCutting(); break;
+    case 'letter-practice': startMission('letters', true); break;
+    case 'word-form-start': startMission('letters', true, 'words'); break;
+    case 'letter-form': if (WRITING_FORMS.includes(form)) openLetterLesson(form); break;
+    case 'pikachu':
+    case 'stitch': openCompanion(action); break;
+    case 'park': checkpoint(); round = null; journeyPlan = null; view = 'park'; render(); focusTitle(); break;
+    case 'album':
+      albumPageIndex = null;
+      if (view === 'game') leaveTo('album');
+      else { narrator.stop(); view = 'album'; render(); focusTitle(); announcements.say('stickers'); }
+      break;
+    case 'trial':
+      narrator.stop();
+      Object.assign(trialRoute, { area: area || null, game: game || null });
+      view = 'trial'; render(); focusTitle();
+      void trialController.replay();
+      break;
+    default: return false;
+  }
+  return true;
+}
+
+let gameGuide, linkedView, linkedId;
+const pageUrl = () => location.pathname + location.search;
+
+function openGuide(trigger, restore = false) {
+  stopStickerPlayback();
+  narrator.stop();
+  gameGuide ??= createGuide({
+    launch: item => launchGuideActivity(item, true),
+    dismiss() {
+      if (history.state?.puppyGuide) history.back();
+      else gameGuide.close();
+    },
+    listen(clip) {
+      // An explicit preview can play once on a muted device.
+      narrator.enabled = true;
+      return narrator.say(clip, { quietFailure: true });
+    },
+    silence() {
+      narrator.stop();
+      narrator.enabled = settings.sound;
+      companions.stop();
+    },
+  });
+  if (!restore) {
+    const from = history.state?.puppyPlay || null;
+    history.pushState({ puppyGuide: true, from }, '', pageUrl() + '#guide');
+  }
+  gameGuide.open(trigger, {
+    pick: homeSuggestion().activity,
+    full: progress.stickers.length >= STICKERS.length,
+    nikud: settings.nikud,
+    confirm: !['home', 'album', 'chapters', 'picnic-map', 'delivery-map', 'learning-hub', 'reading-levels',
+      'letters-menu', 'letters-writing', 'letters-recognition', 'characters-menu', 'number-menu'].includes(view),
+  }, restore);
+}
+
+function leaveForGuide() {
+  stopStickerPlayback();
+  narrator.stop();
+  if (view !== 'home' && !checkpoint()) {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    return false;
+  }
+  journeyPlan = round = recognitionChoice = recognitionPreview = null;
+  view = 'home';
+  return true;
+}
+
+function launchGuideActivity(item, push) {
+  if (!leaveForGuide()) return;
+  if (push) history.pushState({ puppyPlay: item.id }, '', pageUrl() + '#play/' + item.id);
+  linkedView = null;
+  if (item.route.language) settings.letterLanguage = item.route.language;
+  followRoute(item.route);
+  linkedView = view;
+  linkedId = item.id;
+}
+
+// Back from a guide launch restores its filters and scroll position. Back
+// from a peek at the guide simply uncovers the original, still-mounted game.
+// Keep search text, draft IDs, progress and invitation credentials out of history.
+function openPublicLink() {
+  const target = linkedActivity(location.hash);
+  if (location.hash !== '#guide' && !target) return;
+  // Reloading a link should not append an extra history entry each time.
+  if (target && history.state?.puppyPlay === target.id) return launchGuideActivity(target, false);
+  if (location.hash === '#guide' && history.state?.puppyGuide) return openGuide(app.querySelector('[data-action="guide"]'), true);
+  history.replaceState(null, '', pageUrl());
+  if (target) launchGuideActivity(target, true);
+  else openGuide(app.querySelector('[data-action="guide"]'));
+}
+window.addEventListener('popstate', event => {
+  if (dialog.open) closeDialog();
+  if (gameGuide?.visible) {
+    gameGuide.close();
+    if (!event.state?.puppyPlay || event.state.puppyPlay === linkedId) return;
+  }
+  if (event.state?.puppyGuide && location.hash === '#guide') {
+    if (linkedId && linkedId !== event.state.from) {
+      if (!leaveForGuide()) return;
+      linkedView = linkedId = null;
+      render();
+      focusTitle();
+    }
+    openGuide(app.querySelector('[data-action="guide"]'), true);
+  } else if (event.state?.puppyPlay && linkedActivity(location.hash)?.id === event.state.puppyPlay) {
+    launchGuideActivity(CATALOG[event.state.puppyPlay], false);
+  } else if (linkedView && !location.hash && leaveForGuide()) {
+    linkedView = linkedId = null;
+    render();
+    focusTitle();
+  }
+});
+
 app.addEventListener('click', event => {
   const button = event.target.closest('button[data-action]');
   if (!button) {
@@ -2139,15 +2270,13 @@ app.addEventListener('click', event => {
     return;
   }
   if (button.disabled) return;
+  const { journey, challenge } = button.dataset;
+  if (followRoute({ ...button.dataset, mode: journey, challenge: challenge === 'true' })) return;
   switch (button.dataset.action) {
     case 'appearance': changeAppearance(button); break;
     case 'layout': setLayout(button); break;
     case 'home': leaveTo('home'); break;
-    case 'play-lab': openPlayRound(button.dataset.kind); break;
-    case 'trial':
-      narrator.stop(); Object.assign(trialRoute,{area:null,game:null}); view='trial'; render(); focusTitle();
-      void trialController.replay(); break;
-    case 'guide': stopStickerPlayback(); narrator.stop(); openGameGuide(button, stopStickerPlayback, settings.nikud); break;
+    case 'guide': openGuide(button); break;
     case 'filter-hub': {
       const filter = button.dataset.filter;
       for (const option of app.querySelectorAll('[data-filter]')) option.setAttribute('aria-pressed', String(option === button));
@@ -2158,28 +2287,18 @@ app.addEventListener('click', event => {
     }
     case 'learning-hub': openLearningHub(button.dataset.hub); break;
     case 'number-menu': openNumberMenu(); break;
-    case 'number-start': startNumberRound(button.dataset.path); break;
-    case 'number-write': openNumberWriting(); break;
-    case 'number-dictation': openNumberDictation(); break;
-    case 'fruit-cutting': openFruitCutting(); break;
-    case 'pikachu':
-    case 'stitch': openCompanion(button.dataset.action); break;
     case 'science-menu': openScienceMenu(); break;
     case 'science-start': startScience(button.dataset.path, scienceDrafts[button.dataset.path]?.complete); break;
     case 'chapters': openChapters(); break;
     case 'picnic': openPicnic(); break;
-    case 'picnic-start': startPicnicRound(button.dataset.path); break;
     case 'delivery': openDelivery(); break;
-    case 'delivery-start': startDeliveryRound(button.dataset.path); break;
     case 'delivery-bonus': startDeliveryRound('pair'); break;
     case 'boatyard': openBoatyard(); break;
     case 'boatyard-start': startBoatyard(button.dataset.path); break;
-    case 'daily-start': startDaily(button.dataset.path); break;
     case 'theater': openTheater(); break;
     case 'theater-start': startTheater(button.dataset.path); break;
     case 'theater-studio': openTheaterStudio(); break;
     case 'garden': openReadingLevels(); break;
-    case 'mission-direct': startMission(button.dataset.mission,true); break;
     case 'direct-story': {
       const old = document.querySelector('.director-scene .scene-movable');
       if (!round || !directStory(round.questions,round.index,button.dataset.word)) break;
@@ -2190,20 +2309,15 @@ app.addEventListener('click', event => {
       document.querySelector('[data-word="'+button.dataset.word+'"]')?.focus({preventScroll:true});
       break;
     }
-    case 'journey-start': startJourney(button.dataset.journey,button.dataset.level,button.dataset.challenge === 'true'); break;
     case 'resume': resumeLatest(); break;
-    case 'park': checkpoint();round=null;journeyPlan=null;view='park';render();focusTitle();break;
     case 'writing-step': if(Object.hasOwn(WRITING_STEPS,button.dataset.step)){writingPractice.mode=button.dataset.step;letterDemo.recorded=false;save();render();if(writingPractice.mode!=='trace')announcements.say(writingPractice.mode==='paper'?'journey-paper':writingPractice.mode==='copy'?'journey-copy-letters':'journey-memory-letters');}break;
     case 'name-letter': selectLetter(Number(button.dataset.index));break;
-    case 'album': albumPageIndex = null; if (view === 'game') leaveTo('album'); else { narrator.stop(); view = 'album'; render(); focusTitle(); announcements.say('stickers'); } break;
     case 'sticker-play':
       stickerStage.open(button, progress.stickers, settings);
       break;
     case 'album-page': turnAlbumPage(Number(button.dataset.page)); break;
     case 'album-latest': turnAlbumPage(null); break;
-    case 'mission': startMission(button.dataset.mission); break;
     case 'reading-levels': if (view === 'game') leaveTo('reading-levels'); else openReadingLevels(); break;
-    case 'reading-level': startReadingLevel(button.dataset.level); break;
     case 'reading-stage-sound': if (Object.hasOwn(READING_LEVELS, button.dataset.level)) clockSpeak(READING_LEVELS[button.dataset.level].clip); break;
     case 'characters-menu': if (view === 'game') leaveTo('characters-menu'); else openCharacters(); break;
     case 'character-collection': if (Object.hasOwn(CHARACTER_COLLECTIONS, button.dataset.collection)) { Object.assign(settings, selectCharacterLevel(settings, settings.characterCollectionLevels[button.dataset.collection])); save(); render(); document.querySelector(`[data-action="character-collection"][data-collection="${button.dataset.collection}"]`)?.focus({ preventScroll: true }); announcements.say(characterMenuClip()); } break;
@@ -2231,7 +2345,6 @@ app.addEventListener('click', event => {
     case 'letters-menu': if (view === 'game') leaveTo('letters-menu'); else openLetterMenu(); break;
     case 'letter-mode': openLetterMode(button.dataset.mode); break;
     case 'letter-language': if (Object.hasOwn(LETTERS, button.dataset.language)) { settings.letterLanguage = button.dataset.language; recognitionChoice = null; save(); if (view === 'letters-lesson') openLetterLesson(); else { render(); announcements.say(view === 'letters-writing' ? `letters-writing-forms-${settings.letterLanguage}` : view === 'letters-recognition' ? 'letters-recognition' : 'letters-paths-words'); } } break;
-    case 'letter-form': if (WRITING_FORMS.includes(button.dataset.form)) openLetterLesson(button.dataset.form); break;
     case 'letter-select': selectLetter(Number(button.dataset.index)); break;
     case 'letter-previous': selectLetter(letterDemo.index - 1); break;
     case 'letter-next': selectLetter(letterDemo.index + 1); break;
@@ -2241,8 +2354,6 @@ app.addEventListener('click', event => {
     case 'letter-demo': letterPad.demo(); announcements.say('letters-demo'); break;
     case 'letter-step': letterPad.step(); break;
     case 'letter-reset': letterPad.reset(); announcements.say('letters-trace'); break;
-    case 'letter-practice': startMission('letters', true); break;
-    case 'word-form-start': startMission('letters', true, 'words'); break;
     case 'letter-recognition-auto': recognitionChoice = null; render(); focusTitle(); break;
     case 'letter-recognition-next': settings.letterLanguage = round.letterLanguage; recognitionChoice = null; startMission('letters', true); break;
     case 'letter-recognition-repeat': settings.letterLanguage = round.letterLanguage; recognitionChoice = [...round.letterIds]; startMission('letters', true); break;
@@ -2292,7 +2403,8 @@ setInterval(() => { if (!document.hidden && album.linked) {void album.flush();vo
 window.addEventListener('pagehide', () => { stopStickerPlayback(); checkpoint(); narrator.stop(); });
 render();
 openAlbumInvite();
-startOpeningWelcome();
+openPublicLink();
+if (!gameGuide?.visible) startOpeningWelcome();
 if (album.linked) void album.flush();
 void learner.flush();
 
