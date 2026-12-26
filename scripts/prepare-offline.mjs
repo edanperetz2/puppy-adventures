@@ -14,10 +14,10 @@ const starter = ['welcome', 'meet-friends', 'choose-activity', 'try-again', 'cor
   'profile-good-luck-ariel', 'pikachu-greeting', ...Object.keys(STORY_CLUE_CLIPS), ...Object.keys(WORD_FORM_CLIPS),
   ...Object.keys(PLAY_CUES), ...Array.from({length: 7}, (_, i) => 'number-' + (i + 3)),
   ...['cat','dog','fish','horse','rabbit','butterfly','turtle','snail'].map(id => 'he-' + id)];
-const archivedAssets = /^(?:game-guide\.png|game-guide-(?:six|ariel)\.webp|rubik-\d+\.ttf)$/;
+export const archivedAssets = /^(?:game-guide\.png|game-guide-(?:six|ariel)\.webp|rubik-\d+\.ttf)$/;
 const narrationFolder = './assets/audio/';
 
-export async function offlineFiles(root, bundle = []) {
+export async function offlineFiles(root, bundle = [], source = root) {
   const html = await readFile(new URL('index.html', root), 'utf8');
   const entryUrls = [...html.matchAll(styleLinks), ...html.matchAll(scriptLinks)].map(match => match[1]);
   const explicitlyLoaded = ['./index.html', './manifest.webmanifest', './narration-mp3.js?v=2', ...entryUrls];
@@ -25,7 +25,7 @@ export async function offlineFiles(root, bundle = []) {
   const pictures = (await readdir(new URL('assets/', root)))
     .filter(file => /\.(?:svg|png|jpe?g|webp|woff2|txt|wav)$/.test(file) && !archivedAssets.test(file))
     .map(file => `./assets/${file}`);
-  const audio = JSON.parse(await readFile(new URL('assets/audio/manifest.json', root), 'utf8')).clips;
+  const audio = JSON.parse(await readFile(new URL('assets/audio/manifest.json', source), 'utf8')).clips;
   const onsets = await narrationOnsets(root, CLIPS, audio);
   const keys = [...Object.keys(CLIPS), 'pikachu-greeting'];
   const localCall = await readFile(new URL(`${narrationFolder}pikachu-greeting.mp3`, root));

@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
-import { basename, resolve } from 'node:path';
+import { basename, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { offlineFiles, styleLinks, scriptLinks } from './prepare-offline.mjs';
+import { archivedAssets, offlineFiles, styleLinks, scriptLinks } from './prepare-offline.mjs';
 import '../dist/narration-mp3.js';
 import { CLIPS } from '../dist/content.js';
 
@@ -19,7 +19,7 @@ if (stylePaths.length === 0 || scripts.length !== 1) throw new Error('Expected g
 const styles = stylePaths.map(path => `@import "${path}";`).join('\n');
 
 const options = { absWorkingDir: sourcePath, outdir: sitePath, entryNames: 'game-[hash]',
-  target: ['es2022', 'safari16'], bundle: true, minify: true, write: false, charset: 'utf8' };
+  target: ['es2022', 'safari16'], bundle: true, minify: true, metafile: true, write: false, charset: 'utf8' };
 const [scriptResult, styleResult] = await Promise.all([
   build({
     ...options, format: 'esm', entryPoints: [scripts[0][1].split('?')[0]],
@@ -36,15 +36,26 @@ const [style] = styleResult.outputFiles;
 const assets = [script, style].map(file => `./${basename(file.path)}`);
 const [scriptUrl, styleUrl] = assets;
 const page = html.replace(styleLinks, (_, path) => path === stylePaths[0] ? `<link rel="stylesheet" href="${styleUrl}">` : '').replace(scriptLinks, `<script type="module" src="${scriptUrl}"></script>`);
-for (const file of await readdir(site)) {
-  if (/^game-[A-Z0-9]+\.(js|css)$/.test(file) && !assets.includes(`./${file}`)) await unlink(new URL(file, site));
+// The release already includes bundled modules. Keep the independent worker
+// entry points and their imports, including the shared name pronunciation code.
+const bundled = new Set([...Object.keys(scriptResult.metafile.inputs), ...Object.keys(styleResult.metafile.inputs)]);
+const omit = file => file === 'assets/audio/manifest.json' ||
+  (file.startsWith('assets/') && archivedAssets.test(file.slice('assets/'.length))) ||
+  (bundled.has(file) && /\.(js|css)$/.test(file) && !/^(name-voice-|narration-mp3\.js$|sw\.js$)/.test(file));
+
+// Also trim these copies from a previous local build. Only touch generated output.
+for (const file of await readdir(site, { recursive: true })) {
+  if (omit(file.replaceAll('\\', '/')) || (/^game-[A-Z0-9]+\.(js|css)$/.test(file) && !assets.includes(`./${file}`))) {
+    await unlink(resolve(sitePath, file));
+  }
 }
-await cp(source, site, { recursive: true, filter: name => !/^offline(?:-(?:core|audio))?\.json$/.test(basename(name)) });
+await cp(source, site, { recursive: true, filter: name =>
+  !omit(relative(sourcePath, name).replaceAll('\\', '/')) && !/^offline(?:-(?:core|audio))?\.json$/.test(basename(name)) });
 await Promise.all([
   writeFile(new URL('index.html', site), page),
   ...[script, style].map(file => writeFile(file.path, file.contents)),
 ]);
-const core = await offlineFiles(site, assets);
+const core = await offlineFiles(site, assets, source);
 const { onsets } = JSON.parse(await readFile(new URL('offline-audio.json', site), 'utf8'));
 // First visits and browsers without a service worker play the same bytes as
 // installed copies. Only the reviewed masters enter the offline download.
