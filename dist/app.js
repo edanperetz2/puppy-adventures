@@ -63,7 +63,7 @@ import { latestPlayedDraft, readingActivity, personalizedAdventures } from './ho
 import { pickLabel, showPracticeChoices } from './practice-choices.js';
 import { addDirectorTurn, directStory, directorView, animateDirectorMove } from './story-director.js';
 import { relationSkill, revisitCaption, firstStoryClue, pictureClue, storyClue, storyReviewQuestion } from './story-practice.js';
-import { awardLocalRound, checkpointScoredRound, finishScoredRound } from './round-lifecycle.js';
+import { awardLocalRound, checkpointScoredRound, finishScoredRound, mergeDraftEdits } from './round-lifecycle.js';
 import { cleanPicnic, cleanPicnicRound, createPicnicRound, packPicnicRound, picnicItem } from './picnic.js';
 import { mountPicnicRound, picnicComplete, picnicMap, picnicPrompt } from './picnic-view.js';
 import { chapterEntry, chapterMap } from './chapter-map.js';
@@ -327,6 +327,12 @@ function save(reset=false) {
       for (const key of new Set([...Object.keys(fields),...Object.keys(savedLocalFields),...Object.keys(latest)])) {
         if (['progress','awardedRounds','albumEpoch'].includes(key) || versions[key]!==savedLocalFields[key]) continue;
         if (Object.hasOwn(latest,key)) fields[key]=latest[key]; else delete fields[key];
+      }
+      for (const key of ['drafts','journeyDrafts','numberDrafts']) {
+        if (versions[key] === savedLocalFields[key]) continue;
+        const merged = mergeDraftEdits(savedLocalFields[key], fields[key], latest[key]);
+        if (Object.keys(merged).length || key !== 'numberDrafts') fields[key] = merged;
+        else delete fields[key];
       }
       if (raw!==lastGameRaw) {
         if (album.linked) progress=higherProgress(progress,latest.progress);
@@ -1761,7 +1767,7 @@ function checkpoint(interacted = false){
     if (interacted) round.started = true;
     checkpointScoredRound(round, drafts, round.key, packRound, interacted);
   }
-  if(view==='journey'&&journeyPlan)journeyDrafts[journeyKey(journeyPlan)]=journeyPlan;
+  if(view==='journey'&&journeyPlan)checkpointScoredRound(journeyPlan,journeyDrafts,journeyKey(journeyPlan),undefined,false);
   picnicController?.flush();
   dailyController?.flush();
   return save();
@@ -2302,12 +2308,15 @@ function renderJourney(){
   app.innerHTML=`${header()}<main id="main" class="journey-page"><div id="journey-root"></div></main>${footer()}`;
   journeyController=mountJourney(document.querySelector('#journey-root'),{plan:journeyPlan,nikud:settings.nikud,speak:(keys,explicit=false)=>explicit?clockSpeak(keys):announcements.say(keys),
     playInstrument:id=>narrator.playInstrument(id),
-    onSave:plan=>{journeyDrafts[journeyKey(plan)]=plan;save();},
+    onSave:plan=>{checkpointScoredRound(plan,journeyDrafts,journeyKey(plan),undefined,false);save();},
     onObservation:(info,kind)=>learner.record({...info,eventId:`${journeyPlan.id}:${info.exposure?'seen:':''}${journeyPlan.index}`},kind),
     onHome:()=>{checkpoint();view='home';journeyPlan=null;render();focusTitle();},
     onComplete:plan=>{
-      const result=awardRound(JOURNEYS[plan.mode].domain,plan.helped.length,null,plan.id,journeyLength(plan));
-      progress=result.progress;plan.sticker=result.sticker;delete journeyDrafts[journeyKey(plan)];view='journey-complete';save();render();focusTitle();revealWin('.journey-complete-art');announcements.say(plan.sticker ? 'complete' : 'complete-all');
+      const result=finishScoredRound(plan,journeyDrafts,journeyKey(plan),
+        (id,length)=>awardRound(JOURNEYS[plan.mode].domain,plan.helped.length,null,id,length),
+        journeyLength(plan),plan.state.resolved);
+      if(!result)return;
+      progress=result.progress;plan.sticker=result.sticker;view='journey-complete';save();render();focusTitle();revealWin('.journey-complete-art');announcements.say(plan.sticker ? 'complete' : 'complete-all');
     }
   });
 }

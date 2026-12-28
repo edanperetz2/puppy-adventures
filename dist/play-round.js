@@ -1,5 +1,6 @@
 import { SESSION_LENGTH } from './adventure.js?v=2.2.2-six';
 import { uiIcon } from './art.js';
+import { finishLastStep } from './round-lifecycle.js';
 import { rewardSticker } from './playable-stickers.js';
 import { escapeHtml } from './profiles.js';
 import { hebrewText } from './hebrew-display.js';
@@ -34,6 +35,21 @@ export function fitTask(ctx,body) {
   return ()=>cancelAnimationFrame(frame);
 }
 
+// A tab left on an earlier screen must not rewind a newer draft, including
+// the finished ticket. Start-over is allowed only on an explicit new round.
+export function storePlay(storage,game,round,starting=false) {
+  try {
+    const saved=readPlay(storage,game);
+    if(saved) {
+      if(saved.id!==round.id && !(starting && saved.done && !round.started && !round.done))return false;
+      if(saved.id===round.id && (saved.done || saved.index>round.index ||
+        (saved.index===round.index && saved.solved && !round.solved)))return false;
+    }
+    storage.setItem(playKey(game.id),JSON.stringify(round));
+    return true;
+  } catch { return false; }
+}
+
 export function mountPlay(root,game,round,options) {
   let cleanup,disposed=false,finishing=false;
   const events=new AbortController();
@@ -41,7 +57,7 @@ export function mountPlay(root,game,round,options) {
   const label=s=>hebrewText(s,options.nikud);
   const save=(interacted=true)=>{
     if (interacted && !round.done) { round.at = Date.now(); round.started = true; }
-    try {options.storage.setItem(playKey(game.id),JSON.stringify(round));}catch{/* Play continues in memory. */}
+    storePlay(options.storage,game,round,!interacted);
   };
   const context=()=>{
     const index=round.index;
@@ -105,7 +121,9 @@ export function mountPlay(root,game,round,options) {
     if(round.index===SESSION_LENGTH-1){
       finishing=true;
       try {
-        round.sticker=options.award(round) || null;
+        const result=finishLastStep(round,SESSION_LENGTH,round.solved,()=>({sticker:options.award(round)}));
+        if(!result)return;
+        round.sticker=result.sticker || null;
         round.done=true;save();paint();focusTitle();say(round.sticker?'complete':'correct-1');
       } finally {finishing=false;}
     } else {
