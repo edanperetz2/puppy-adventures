@@ -149,3 +149,43 @@
  .unit-1 i {width:7%}
  .lesson-counters>div {grid-template-columns:repeat(auto-fit,minmax(17%,1fr))}
 }
+.lesson-friend {position:relative;isolation:isolate;min-width:0;z-index:1;--prop:#754be3}
+.lesson-friend .lead-image {position:relative;min-height:0;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.lesson-friend .lead-image>.character-portrait {background:#fff;width:auto;max-height:100%;height:100%;aspect-ratio:1;object-fit:contain;border:3px solid white}
+.lesson-friend .lead-image>.crew-machine,.lesson-friend .lead-image>.wendy-figure,.lesson-friend .lead-image>.bob-figure{transform:none;inset:auto}
+.lesson-friend .lead-cargo {position:absolute;bottom:23%;left:-4%;display:grid;place-items:center;width:clamp(28px,4.4vw,46px);aspect-ratio:1;border-radius:12px;background:#fff;box-shadow:0 3px 7px #23185e38;font:700 1.05em Rubik,sans-serif;color:var(--vio)}
+.lead-cargo .art,.cargo-paint {width:85%;height:auto}
+.cargo-paint{height:80%;border-radius:50%}
+.lesson-friend b {position:relative;line-height:1.3;display:grid;align-items:center;font-size:clamp(12px,2vw,16px);min-height:23px}
+.lesson-friend:is(.waving,[data-mood=win]) b{color:white;background:var(--vio)}
+.lesson-friend[data-mood=retry] b{color:#713c14;background:#fff5dc}
+.lead-effects {position:absolute;inset:0;pointer-events:none}
+.lead-effects .art {position:absolute;opacity:0;width:27%;height:auto;left:37%;top:25%}
+.lead-effects .art:first-child{--drift:135%;--rise:-80%}
+.lead-effects .art:nth-child(2){--drift:4%;--rise:-170%;animation-delay:.08s}
+.lead-effects .art:last-child{--drift:-170%;--rise:-65%;animation-delay:.18s}
+.lesson-friend[data-move=launch]{--gesture:lead-zoom}
+.lesson-friend[data-move=sail]{--gesture:lead-sway}
+.lesson-friend[data-move=mix]{--gesture:lead-twist}
+.lesson-friend[data-move=build]{--gesture:lead-stomp}
+.lesson-friend[data-move=lift]{--gesture:lead-lift}
+.lesson-friend[data-move=spark]{--gesture:lead-glow}
+.lesson-friend[data-move=roll]{--gesture:lead-roll}
+@media(prefers-reduced-motion:no-preference) {
+ html:not(.still) .lesson-friend:is(.act,.deliver) .lead-image {animation:var(--gesture,lead-hop) .85s ease-in-out}
+ html:not(.still) .lesson-friend:is(.act,.deliver) .bob-wave {transform-origin:46px 146px;animation:bob-wave 1.2s ease-in-out}
+ html:not(.still) .lesson-friend.support .lead-image {animation:lead-nod .8s ease-in-out}
+ html:not(.still) .lesson-friend:is(.act.waving,.deliver) .lead-effects .art {animation-name:lead-fountain;animation-duration:1.05s}
+}
+@keyframes lead-fountain{0%{opacity:0;transform:scale(.5)}30%,70%{opacity:1}100%{opacity:0;transform:translate(var(--drift),var(--rise)) rotate(65deg)}}
+@keyframes lead-hop{30%{transform:translateY(-19%) rotate(-9deg)}65%{transform:translateY(-7%) rotate(8deg)}}
+@keyframes lead-sway{25%{transform:translate(-10%,-9%) rotate(-9deg)}65%{transform:translate(7%,-10%) rotate(7deg)}}
+@keyframes lead-stomp{30%{transform:translateY(-13%) rotate(7deg)}50%{transform:rotate(-4deg) scale(1.08,.94)}80%{transform:translateY(-4%)}}
+@keyframes lead-lift{48%{transform:translateY(-18%) scale(1.08)}}
+@keyframes lead-twist{25%{transform:rotate(-14deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-5deg)}}
+@keyframes lead-zoom{30%{transform:translate(6%,-7%) rotate(4deg)}70%{transform:translate(-20%,-16%) rotate(-10deg)}}
+@keyframes lead-roll{35%{transform:translateX(7%)}65%{transform:translateX(-15%) rotate(6deg)}}
+@keyframes lead-glow{45%{filter:drop-shadow(0 0 12px #ffe544);transform:scale(1.12)}75%{transform:rotate(-6deg)}}
+@keyframes lead-nod{30%,75%{transform:rotate(-7deg)}55%{transform:rotate(4deg)}}
+html.still .lesson *,html.still .discover button {animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.lesson *,.discover button {animation:none!important;transition:none!important}}

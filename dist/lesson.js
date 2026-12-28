@@ -2,7 +2,7 @@ import { uiIcon } from './art.js';
 import { applyHebrewText } from './hebrew-display.js';
 import { lessons, subjectOf, subjects } from './lesson-routes.js';
 import { newTurn, planRound, canCheck, check, pacing, savePacing } from './lesson-engine.js';
-import { guide, castRound } from './lesson-cast.js';
+import { guide, castRound, act } from './lesson-cast.js';
 import { board, edit, visual } from './lesson-board.js';
 import { hebrewBanks } from './lesson-hebrew.js';
 
@@ -51,7 +51,7 @@ export function mountLesson(root,key,api) {
           </div>
         </div>
         <h2>${q.prompt}</h2>
-        <div class="lesson-feedback" role="status" aria-live="polite">${explanation}${done||model||guided?` <bdi>${q.solution}</bdi>`:''}</div>
+        <div class="lesson-feedback" role="status" aria-live="polite">${explanation}${done||model||(guided&&attempts.size>0)?` <bdi>${q.solution}</bdi>`:''}</div>
         <fieldset class="lesson-board" ${done||model||blocked()?'disabled':''} aria-label="בניית התשובה">${board(turn)}</fieldset>
         <div class="lesson-actions">
          ${done?`<button class="primary-button" data-edit="next">הַבָּא ${uiIcon('arrow')}</button>`:
@@ -87,6 +87,7 @@ export function mountLesson(root,key,api) {
     unlock=performance.now()+240;
     if (q.required) void say();
     else draw();
+    act(root,'enter',api.motion());
     api.focusTitle();
   }
   function submit() {
@@ -108,6 +109,7 @@ export function mountLesson(root,key,api) {
       void narrator.say('try-again',{quietFailure:true});
     }
     draw();
+    act(root,result?'win':'retry',api.motion());
   }
   function click(e) {
     const button=e.target.closest('[data-edit]');
@@ -119,7 +121,7 @@ export function mountLesson(root,key,api) {
       void say(); return;
     }
     if (action==='cheer') {
-      if (api.motion()) button.animate([{transform:'rotate(0)'},{transform:'rotate(-12deg) scale(1.15)'},{transform:'rotate(0)'}],{duration:450});
+      act(root,'tap',api.motion());
       return;
     }
     if (performance.now()<unlock) return;
@@ -127,7 +129,7 @@ export function mountLesson(root,key,api) {
     if (action==='fresh' && turn.phase==='model') {start(alternate(turn.q,index),true); return;}
     if (blocked() || ['model','solved'].includes(turn.phase)) return;
     if (action==='check') { submit(); return; }
-    if (action==='hint') { turn.hint=true; draw(); return; }
+    if (action==='hint') { turn.hint=true; draw(); act(root,'retry',api.motion()); return; }
     if (action==='count'){
       turn.crossed??=[];
       const i=Number(button.dataset.i);
@@ -138,6 +140,7 @@ export function mountLesson(root,key,api) {
     edit(turn,action,Number(button.dataset.i));
     turn.phase='build';
     draw();
+    act(root,'edit',api.motion());
   }
   root.addEventListener('click',click);
   return {

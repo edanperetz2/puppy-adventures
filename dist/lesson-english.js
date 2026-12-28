@@ -55,3 +55,6 @@ export const englishBanks={
   listen:{max:3,make:listen}, case:{max:3,make:capitals}, decode:{max:3,make:decode},
   hear:{max:ranges.length-1,limit:({englishMax})=>ranges.indexOf(englishMax),make:numbers}
 };
+
+export const englishClips=[...new Set([...household,...familiar,...colors,...actions,...early,...patterns,...blends]
+  .map(clip).filter(k=>CLIPS[k]))].concat(Array.from({length:20},(_,i)=>'en-'+(i+1)));

@@ -194,7 +194,7 @@
 /* Movement stays inside the illustration. Buttons keep their full hit area
    during takeoff, hovering, the landing and the in-dialog performances. */
 @media(prefers-reduced-motion:no-preference) {
-  html:not(.still) :is(.flight-hangar [data-crew-replay],.flight-game.success .crew-call,.flight-sky.landed) {
+  html:not(.still) :is(.flight-hangar [data-crew-replay],.flight-game.success .crew-call,.flight-sky.landed,.lesson-friend.act,.lesson-friend.deliver) {
     & .sky-fuselage { transform-origin:120px 90px; animation:sky-launch 1.6s ease-in-out }
     & .sky-arm { transform-origin:70px 98px; animation:sky-wave 1.6s ease-in-out }
     & .sky-leg { transform-origin:93px 120px; animation:sky-gear 1.6s ease-in-out }

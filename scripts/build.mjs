@@ -3,9 +3,8 @@ import { cp, mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promise
 import { basename, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { archivedAssets, offlineFiles, styleLinks, scriptLinks } from './prepare-offline.mjs';
+import { releaseClips, archivedAssets, offlineFiles, styleLinks, scriptLinks } from './prepare-offline.mjs';
 import '../dist/narration-mp3.js';
-import { CLIPS } from '../dist/content.js';
 import { VOCABULARY_ART } from '../dist/vocabulary-art.js';
 import { EXPANDED_ART } from '../dist/expanded-art.js';
 import { pictureSheet } from './picture-sheets.mjs';
@@ -53,7 +52,9 @@ const page = html.replace(styleLinks, (_, path) => path === stylePaths[0] ? `<li
 // The release already includes bundled modules. Keep the independent worker
 // entry points and their imports, including the shared name pronunciation code.
 const bundled = new Set(['vocabulary-custom-art.js', ...Object.keys(scriptResult.metafile.inputs), ...Object.keys(styleResult.metafile.inputs)]);
+const includedAudio = new Set([...Object.keys(releaseClips),'pikachu-greeting']);
 const omit = file => file === 'assets/audio/manifest.json' ||
+  (/^assets\/(audio|voice)\/.*\.mp3$/.test(file) && !includedAudio.has(basename(file,'.mp3'))) ||
   (file.startsWith('assets/') && archivedAssets.test(file.slice('assets/'.length))) ||
   (bundled.has(file) && /\.(js|css)$/.test(file) && !/^(name-voice-|narration-mp3\.js$|sw\.js$)/.test(file));
 
@@ -76,7 +77,7 @@ const { onsets } = JSON.parse(await readFile(new URL('offline-audio.json', site)
 // installed copies. Only the reviewed masters enter the offline download.
 const voiceFolder = new URL('assets/voice/', site);
 await mkdir(voiceFolder, { recursive: true });
-const voiceKeys = Object.keys(CLIPS);
+const voiceKeys = Object.keys(releaseClips);
 for (let i = 0; i < voiceKeys.length; i += 32) {
   await Promise.all(voiceKeys.slice(i, i + 32).map(async key => {
     const master = await readFile(new URL(`assets/audio/${key}.mp3`, source));

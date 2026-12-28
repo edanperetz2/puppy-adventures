@@ -117,7 +117,7 @@ dialog.builder-crew {
    successful step move. Each piece pivots in its own SVG coordinates. */
 @media (prefers-reduced-motion:no-preference) {
   html:not(.still) .crew-land .bob-wave { transform-origin:46px 146px; animation:bob-wave 1.25s ease-in-out }
-  html:not(.still) :is([data-crew-replay],.builder-game.success .crew-call) {
+  html:not(.still) :is([data-crew-replay],.builder-game.success .crew-call,.lesson-friend.act,.lesson-friend.deliver) {
     & .crew-chassis { animation:crew-drive 1.25s ease-out }
     & .crew-wheel { transform-origin:0 0; animation:crew-wheel 1.25s ease-out }
     & .crew-look { animation:crew-look 1.3s ease-in-out }

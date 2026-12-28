@@ -58,3 +58,7 @@ function handwriting(level,settings) {
 export const hebrewBanks={
   spell:{max:3,make:spelling}, read:{max:2,make:reading}, hand:{max:3,make:handwriting}
 };
+
+// The release only needs narration for the picture nouns used in these lessons.
+export const spellingClips=nouns.map(w=>'he-'+w.id);
+export const starterSpelling=first.map(w=>'he-'+w.id);
