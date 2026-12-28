@@ -22,7 +22,7 @@ function exercise(banks,settings={nikud:true,englishMax:100,mathMax:100}){
           pool.splice(pool.indexOf(v),1);
         }
       }
-      t.answer=q.goal.slice();
+      t.answer=q.goal.slice(); t.history=[q.initial];
       assert.equal(check(t).independent,true);
     }
   }
@@ -53,4 +53,45 @@ test('every spoken number has audio and is gated by the parent range',()=>{
     assert.match(q.word,/^[a-z]{3}$/);
     assert.notEqual(q.word,'sign');
   }
+});
+import { mathBanks, equation } from '../dist/lesson-math.js';
+import { edit } from '../dist/lesson-board.js';
+test('math respects every parent range, carries, negatives and keypad order',()=>{
+  for (const mathMax of [5,10,20,100]) {
+    exercise(mathBanks,{mathMax});
+    for(let step=0;step<120;step++){
+      const lvl=step%6;
+      for(const q of planRound(mathBanks.add,lvl,{mathMax}).questions){
+        assert.ok(q.a+q.b<=mathMax && q.a>=1 && q.b>=1);
+        if(!lvl) assert.ok(q.b<10);
+        if(q.level===4) assert.ok(q.a%10+q.b%10<10);
+        if(q.level===5) assert.ok(q.a%10+q.b%10>=10);
+      }
+      for(const q of planRound(mathBanks.subtract,lvl,{mathMax}).questions){
+        assert.ok(q.a<=20 && q.a>=q.b);
+      }
+    }
+  }
+  for(const [a,b,c] of [[24,3,27],[28,2,30],[28,4,32],[28,17,45],[90,10,100],[13,-6,7],[8,-8,0]]){
+    const t=newTurn(equation(a,Math.abs(b),b>=0?'+':'−'));
+    for (const d of String(c)) edit(t,'take',Number(d));
+    assert.equal(check(t).independent,true);
+  }
+});
+test('stories include all five kinds, including fair sharing. Trades conserve quantity.',()=>{
+  const {questions}=planRound(mathBanks.story,0,{mathMax:10});
+  assert.equal(new Set(questions.map(q=>q.kind)).size,5);
+  const share=newTurn({...questions.find(q=>q.type==='plates'),a:6,b:3,goal:[2,2,2],initial:[0,0,0]});
+  for (const i of [0,1,2,0,1])edit(share,'add',i);
+  assert.equal(check(share),undefined);
+  edit(share,'add',0);
+  assert.equal(check(share),undefined);
+  assert.equal(share.attempts.size,1);
+  edit(share,'undo'); edit(share,'add',2); share.phase='build';
+  assert.equal(check(share).independent,false);
+  const t=newTurn(mathBanks.place.make(2,{mathMax:100},5));
+  assert.deepEqual(t.answer,[0,10,0]);
+  edit(t,'trade',1);
+  assert.deepEqual(t.answer,[1,0,0]);
+  assert.equal(check(t).independent,true);
 });

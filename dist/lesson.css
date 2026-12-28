@@ -107,3 +107,45 @@
   .lesson:has(.lesson-pad) .lesson-friend>span{height:54px}
   .lesson-pad{gap:7px}
 }
+.lesson-sum{font-size:clamp(29px,7.7vw,62px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lesson-sum small {display:block;font-size:.49em}
+.ten-frame{display:grid;width:min(100%,120px);grid-template-columns:repeat(5,1fr);gap:3px;margin:4px auto}
+.ten-frame i,.unit-2 i{aspect-ratio:1;border-radius:4px;background:#7861df;box-shadow:inset 0 -3px #31275c29}
+.ten-frame .new {background:#fb9845;animation:countIn .45s ease-out backwards}
+@keyframes countIn{from{opacity:0;transform:translateY(-12px)}}
+.lesson-blocks,.lesson-plates,.lesson-trade{display:flex;justify-content:center;gap:8px;max-width:620px;margin:auto}
+.lesson-blocks>div,.lesson-plates button {background:#f6f5ff;color:var(--ink);border-radius:16px;padding:9px 4px;flex:1;min-width:0}
+.lesson-blocks b {font-size:18px}
+.lesson-blocks>div>div{display:flex;align-items:center;justify-content:space-evenly}
+.lesson-blocks strong{font-size:22px}
+.lesson-blocks button,.lesson-trade button{font-size:26px;border-radius:14px;background:#e5dfff;color:#4d26b3;width:46px;height:48px;font-weight:600}
+.lesson-trade button{margin-top:10px;width:auto;flex:1;font-size:16px}
+.lesson-blocks button:disabled,.lesson-trade button:disabled{opacity:.45}
+.block-row{min-height:120px;display:flex;justify-content:center;align-items:center;align-content:center;flex-wrap:wrap;gap:3px}
+.unit-2 i {width:min(19%,22px);height:auto}
+.unit-1 i{height:95px;width:min(8%,15px);border-radius:3px;background:repeating-linear-gradient(#1caa93 0 8px,#fff 8px 9.5px)}
+.unit-0 i{width:90px;aspect-ratio:1;border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 8%,white 8% 10%),repeating-linear-gradient(#ed9347 0 8%,white 8% 10%)}
+.lesson-plates button {display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:102px;border:2px solid var(--edge);box-shadow:0 4px 0 var(--edge);border-radius:30px}
+.lesson-plates button span {display:flex;flex-wrap:wrap;align-items:center;justify-content:center}
+.lesson-plates .art {width:clamp(24px,6.5vw,42px);height:auto}
+.lesson-plates b {font-size:20px}
+.plate-help{font-size:16px;margin-bottom:8px;color:var(--muted)}
+.lesson-counters {width:100%;font-size:15px;display:grid;gap:6px}
+.lesson-counters>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(14%,1fr));gap:3px;justify-items:center}
+.lesson-counters>div+div {padding-top:6px;border-top:2px dashed #9ea3d4}
+.lesson-counters button {padding:0;min-width:0;display:grid;justify-items:center;background:none;width:100%}
+.lesson-counters button[aria-pressed=true] {opacity:.3;transform:translateY(3px)}
+.lesson-counters .art{width:100%;max-width:46px;height:auto}
+.lesson[data-lesson=story] h2{font-size:clamp(18px,4.3vw,24px);line-height:1.45}
+@media(max-width:510px){
+ .lesson-blocks button {width:39px}
+ .lesson-blocks>div{padding-inline:1px}
+ .lesson-blocks strong{font-size:18px}
+ .lesson-trade button {font-size:14px}
+ .lesson-blocks:has(.unit-0)>div>div{display:grid;grid-template-columns:1fr 1fr;gap:2px;justify-items:center}
+ .lesson-blocks:has(.unit-0) strong{grid-column:1/-1;grid-row:1}
+ .lesson-blocks:has(.unit-0) button {width:96%}
+ .block-row {gap:2px}
+ .unit-1 i {width:7%}
+ .lesson-counters>div {grid-template-columns:repeat(auto-fit,minmax(17%,1fr))}
+}

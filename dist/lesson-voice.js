@@ -13,3 +13,7 @@ for(let n=21;n<=100;n++){
 for(const word of 'hen pen map bat pot mug drum lamp jump sleep eat swim door refrigerator window key umbrella pan'.split(' ')) {
   register('listen-'+word,word,'en-US');
 }
+import { problems } from './lesson-problems.js';
+for(const [kind,stories] of Object.entries(problems)) {
+  stories.forEach((story,i)=>register(`problem-${kind}-${i}`,story[3]));
+}

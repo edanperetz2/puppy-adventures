@@ -783,6 +783,286 @@
     "text": "window",
     "voice": "en-US-AvaNeural"
   },
+  "problem-add-0": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "968c65184576e7ac5f144ac0f2fc4ee5c905e690c7d5af34db7d8aed61b31702",
+    "source": "./assets/lessons/problem-add-0.mp3",
+    "text": "לְאַרְיֵאל שְׁנֵי תַּפּוּחִים. לוּלִי נָתְנָה לָהּ עוֹד אֶחָד. כַּמָּה יֵשׁ לָהּ עַכְשָׁו?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-add-1": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "8265e1b7304dd595a611f3f3e65b5725ae5db50d65cba0ed3a6517649a370d90",
+    "source": "./assets/lessons/problem-add-1.mp3",
+    "text": "לְבוֹבִּי שְׁלוֹשָׁה כַּדּוּרִים וּלְטוֹפִי שְׁנֵי כַּדּוּרִים. כַּמָּה יֵשׁ לָהֶם יַחַד?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-add-2": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "4a59b01a893f23e7dc5d3aad4bbf37902acb3986682e0aa8c95c80c6d306a441",
+    "source": "./assets/lessons/problem-add-2.mp3",
+    "text": "גֶ׳ט הֵבִיא לֵב אֶחָד וְדִיזִי הֵבִיאָה עוֹד שְׁלוֹשָׁה. כַּמָּה לְבָבוֹת הִגִּיעוּ?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-add-3": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "5ff99910b394ddd3d63adeba392c2ea72d0f118c313aecd64e696a79dd433471",
+    "source": "./assets/lessons/problem-add-3.mp3",
+    "text": "אַרְיֵאל אָסְפָה שְׁלוֹשָׁה כּוֹכָבִים. טוֹפִי הֵבִיא עוֹד אַרְבָּעָה. כַּמָּה יֵשׁ בְּיַחַד?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-add-4": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "22c668e92d998861d6fa89470f69098db7a6c107c610ec7fa4c9c9f39662aa86",
+    "source": "./assets/lessons/problem-add-4.mp3",
+    "text": "לוּלִי קָטְפָה חֲמִשָּׁה פְּרָחִים. אַרְיֵאל הוֹסִיפָה עוֹד שְׁלוֹשָׁה. כַּמָּה פְּרָחִים בַּזֵּר?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-add-5": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "d1562ac472db13953d544b0fc3a5ba22acbb351fcd0b07069dfd99c70fd6d497",
+    "source": "./assets/lessons/problem-add-5.mp3",
+    "text": "בּוֹב אָרַז שִׁשָּׁה אֲגָסִים וְאַרְיֵאל אָרְזָה עוֹד אַרְבָּעָה. כַּמָּה אֲגָסִים אָרְזוּ בְּיַחַד?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-add-6": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "7f3142e08936918da0bc9d98325cab7bdf731a3493afb5e1a37459fe3dddad1f",
+    "source": "./assets/lessons/problem-add-6.mp3",
+    "text": "בַּמַּדָּף שֶׁל אַרְיֵאל שִׁבְעָה סְפָרִים. הִיא הוֹסִיפָה חֲמִשָּׁה. כַּמָּה סְפָרִים יֵשׁ עַכְשָׁו?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-compare-0": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "185194e873d4e06833d979001edc186eed894f177e8fffde56b8d8867ff42f33",
+    "source": "./assets/lessons/problem-compare-0.mp3",
+    "text": "לְלוּלִי אַרְבָּעָה פְּרָחִים וּלְטוֹפִי שְׁנַיִם. בְּכַמָּה יֵשׁ לְלוּלִי יוֹתֵר?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-compare-1": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "69f5e48afbbef5ae61fee943239f29c4bd9354f99077780c75a17b2989a4c211",
+    "source": "./assets/lessons/problem-compare-1.mp3",
+    "text": "לְאַרְיֵאל חֲמִשָּׁה כּוֹכָבִים וּלְגֶ׳ט אַרְבָּעָה. בְּכַמָּה יֵשׁ לְגֶ׳ט פָּחוֹת?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-compare-2": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "55d3f92319c81fdca0b165a9fab1cef635d4f865268bc954aaca5dd9e5a9f563",
+    "source": "./assets/lessons/problem-compare-2.mp3",
+    "text": "לְבוֹב חֲמִשָּׁה סְפָרִים וּלְלוּלִי שְׁנַיִם. בְּכַמָּה יֵשׁ לְבוֹב יוֹתֵר?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-compare-3": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "3f0af38695fddc0b5a2e029729d385dccb68e43263faf8889144beb5bd01de9f",
+    "source": "./assets/lessons/problem-compare-3.mp3",
+    "text": "לְאַרְיֵאל שִׁשָּׁה בָּלוֹנִים וּלְדִיזִי שְׁלוֹשָׁה. בְּכַמָּה יֵשׁ לְאַרְיֵאל יוֹתֵר?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-compare-4": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "e3b03621bef8b3c9fea48a6c3538b96622024a84930d606f8c9d8b4fe889dd43",
+    "source": "./assets/lessons/problem-compare-4.mp3",
+    "text": "לְבוֹבִּי שְׁמוֹנָה כַּדּוּרִים וּלְטוֹפִי שִׁשָּׁה. בְּכַמָּה יֵשׁ לְטוֹפִי פָּחוֹת?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-compare-5": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "00652ee82830267bdb9544fe4426c01c0ff01e94ca4a09259287cdd0cee12470",
+    "source": "./assets/lessons/problem-compare-5.mp3",
+    "text": "לְאַרְיֵאל עֲשָׂרָה לְבָבוֹת וּלְלוּלִי חֲמִשָּׁה. בְּכַמָּה יֵשׁ לְאַרְיֵאל יוֹתֵר?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-compare-6": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "f8d1a259c0ce01dc4cbfcf7455bbf0870eadec9e5da6d06fdc265d5cbf28690f",
+    "source": "./assets/lessons/problem-compare-6.mp3",
+    "text": "לְגֶ׳ט שְׁנֵים עָשָׂר כּוֹכָבִים וּלְדִיזִי תִּשְׁעָה. בְּכַמָּה יֵשׁ לְגֶ׳ט יוֹתֵר?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-missing-0": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "42a6572148b7eda3b51f31c68ae84c356c449c66ea01708214658f36c5b1c2eb",
+    "source": "./assets/lessons/problem-missing-0.mp3",
+    "text": "אַרְיֵאל רוֹצָה חֲמִשָּׁה תַּפּוּחִים. יֵשׁ לָהּ שְׁלוֹשָׁה. כַּמָּה עוֹד חֲסֵרִים?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-missing-1": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "1825afa1084ba692d029e84191b602c1d9dba5082af2530826d562240562f5c0",
+    "source": "./assets/lessons/problem-missing-1.mp3",
+    "text": "לוּלִי צְרִיכָה אַרְבָּעָה לְבָבוֹת. יֵשׁ לָהּ רַק אֶחָד. כַּמָּה עוֹד חֲסֵרִים?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-missing-2": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "90df9e53671976982d744fcd63e56074bdaf0b253b7459860bf3ae1c1576fc15",
+    "source": "./assets/lessons/problem-missing-2.mp3",
+    "text": "בַּסַּל אַרְבָּעָה כַּדּוּרִים. כַּמָּה עוֹד צָרִיךְ כְּדֵי שֶׁיִּהְיוּ חֲמִשָּׁה?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-missing-3": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "499ab036005699d4b86a4b7bc23357aaaa75e581ff6d061cfb9a9f9a44544a8e",
+    "source": "./assets/lessons/problem-missing-3.mp3",
+    "text": "טוֹפִי צָרִיךְ שִׁשָּׁה גְּזָרִים. יֵשׁ לוֹ שְׁנַיִם. כַּמָּה עוֹד חֲסֵרִים?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-missing-4": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "bbc54ac72db966d406638c45ac1750d7cddb5f0d5ef212c0991b9bcada057477",
+    "source": "./assets/lessons/problem-missing-4.mp3",
+    "text": "אַרְיֵאל רוֹצָה שְׁמוֹנָה סְפָרִים. יֵשׁ לָהּ חֲמִשָּׁה. כַּמָּה עוֹד חֲסֵרִים?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-missing-5": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "7fc61afbe8dc6f6e877fc6dfbd101699a66749a0e8262bfed21b372b9361b9ec",
+    "source": "./assets/lessons/problem-missing-5.mp3",
+    "text": "בַּזֵּר שִׁבְעָה פְּרָחִים. כַּמָּה נוֹסִיף כְּדֵי שֶׁיִּהְיוּ עֲשָׂרָה?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-missing-6": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "b4a2109e505696daadc446bb77442bd1267af9b9660aeb82f273b16f0b67df92",
+    "source": "./assets/lessons/problem-missing-6.mp3",
+    "text": "לוּלִי צְרִיכָה אַחַד עָשָׂר אֲגָסִים. יֵשׁ לָהּ שִׁשָּׁה. כַּמָּה עוֹד חֲסֵרִים?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-share-0": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "926c8fdd6a76c11ef2ceba2cd702f2d2fd8a05947c249b8c7ecee36c9f0da378",
+    "source": "./assets/lessons/problem-share-0.mp3",
+    "text": "חַלְּקִי אַרְבָּעָה אֲגָסִים שָׁוֶה בְּשָׁוֶה בֵּין שְׁתֵּי צַלָּחוֹת.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-share-1": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "800aea59e6fe966f4ab536788b2b5abf280fff6ca8716a4cb0933c4fc505f442",
+    "source": "./assets/lessons/problem-share-1.mp3",
+    "text": "חַלְּקִי שָׁלוֹשׁ עוּגִיּוֹת שָׁוֶה בְּשָׁוֶה בֵּין שָׁלוֹשׁ צַלָּחוֹת.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-share-2": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "8ee212acd0d162c0c02ff0055980b127b783e1524d338601bda5f17989a99b9d",
+    "source": "./assets/lessons/problem-share-2.mp3",
+    "text": "לְאַרְיֵאל שִׁשָּׁה תַּפּוּחִים. חַלְּקִי אוֹתָם שָׁוֶה בְּשָׁוֶה בֵּין שָׁלוֹשׁ צַלָּחוֹת.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-share-3": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "e5e2137222ad691b213ce6779fd02b48d25ea7970e3bb872251c1341074365ba",
+    "source": "./assets/lessons/problem-share-3.mp3",
+    "text": "לוּלִי הֵבִיאָה שֵׁשׁ בָּנָנוֹת. חַלְּקִי אוֹתָן בְּאֹפֶן שָׁוֶה בֵּין שְׁתֵּי צַלָּחוֹת.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-share-4": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "78f0b0f9b5816b0883301b0e65683e37e61777242564ed0824d58388d39cb40b",
+    "source": "./assets/lessons/problem-share-4.mp3",
+    "text": "טוֹפִי אָסַף שְׁמוֹנָה גְּזָרִים. חַלְּקִי אוֹתָם שָׁוֶה בְּשָׁוֶה בֵּין אַרְבַּע צַלָּחוֹת.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-share-5": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "14133112bea979d084fe71ec9d7447bad0be904bc777a45af27f771e05cf8503",
+    "source": "./assets/lessons/problem-share-5.mp3",
+    "text": "חַלְּקִי שְׁמוֹנֶה עוּגִיּוֹת שָׁוֶה בְּשָׁוֶה בֵּין שְׁתֵּי צַלָּחוֹת.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-share-6": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "302d89e97bcd70afcf19c79c677714c63c0e29caddb1d2b528d36515781f5bfc",
+    "source": "./assets/lessons/problem-share-6.mp3",
+    "text": "חַלְּקִי שְׁנֵים עָשָׂר תַּפּוּחִים שָׁוֶה בְּשָׁוֶה בֵּין שָׁלוֹשׁ צַלָּחוֹת.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-subtract-0": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "b91fa340c5fee535d9b5eed12e2c089c1328d3a2f0d9ccec4dd8df7ce90a9805",
+    "source": "./assets/lessons/problem-subtract-0.mp3",
+    "text": "לְטוֹפִי אַרְבַּע עוּגִיּוֹת. הוּא אָכַל אַחַת. כַּמָּה נִשְׁאֲרוּ?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-subtract-1": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "9fb891c9fe216c076be86928a4a2ad2f5281f6b590ae63968d4309947e22467d",
+    "source": "./assets/lessons/problem-subtract-1.mp3",
+    "text": "אַרְיֵאל קָטְפָה חֲמִשָּׁה אֲגָסִים וְנָתְנָה שְׁלוֹשָׁה לְלוּלִי. כַּמָּה נִשְׁאֲרוּ לָהּ?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-subtract-2": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "217fa4acd52318474c83003df3fc2059b626fefb9bf1ef563fa74f5d07dd3929",
+    "source": "./assets/lessons/problem-subtract-2.mp3",
+    "text": "בּוֹב נִפֵּחַ שְׁלוֹשָׁה בָּלוֹנִים. שְׁנַיִם עָפוּ. כַּמָּה נִשְׁאֲרוּ?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-subtract-3": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "d04fd220db0374abe6e1d84ec490c0785610857c5f969748290e30179361fda7",
+    "source": "./assets/lessons/problem-subtract-3.mp3",
+    "text": "לְאַרְיֵאל שְׁמוֹנֶה בָּנָנוֹת. הִיא נָתְנָה אַרְבַּע לְטוֹפִי. כַּמָּה נִשְׁאֲרוּ לָהּ?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-subtract-4": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "4dc8c38e3b57efb18ccf48fc99a6d0c578fd047f7583442c4272726420901416",
+    "source": "./assets/lessons/problem-subtract-4.mp3",
+    "text": "לְבוֹבִּי שִׁבְעָה גְּזָרִים. הוּא אָכַל שְׁנַיִם. כַּמָּה נִשְׁאֲרוּ?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-subtract-5": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "7e613bf8ae05ddfa3bca4607959f82f4988117b34f434e20ab16af917dc94d64",
+    "source": "./assets/lessons/problem-subtract-5.mp3",
+    "text": "אַרְיֵאל אָסְפָה עֲשָׂרָה כּוֹכָבִים. הִיא נָתְנָה שִׁשָּׁה לְגֶ׳ט. כַּמָּה נִשְׁאֲרוּ לָהּ?",
+    "voice": "he-IL-HilaNeural"
+  },
+  "problem-subtract-6": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "06f9769ae9b909c61d220a99da11331b44472f85f92171a5eb25ce3b966b40f9",
+    "source": "./assets/lessons/problem-subtract-6.mp3",
+    "text": "בַּסַּל שְׁלוֹשָׁה עָשָׂר תַּפּוּחִים. לוּלִי לָקְחָה שִׁשָּׁה. כַּמָּה נִשְׁאֲרוּ?",
+    "voice": "he-IL-HilaNeural"
+  },
   "read-0": {
     "lang": "he-IL",
     "rate": "-12%",

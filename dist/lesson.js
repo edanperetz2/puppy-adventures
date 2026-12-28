@@ -8,7 +8,8 @@ import { hebrewBanks } from './lesson-hebrew.js';
 
 import { englishBanks } from './lesson-english.js';
 
-export const banks={...hebrewBanks,...englishBanks};
+import { mathBanks } from './lesson-math.js';
+export const banks={...hebrewBanks,...englishBanks,...mathBanks};
 const retryText='נְנַסֶּה שׁוּב? אֶפְשָׁר לְשַׁנּוֹת.';
 const praise=['נֶהֱדָר!','כָּל הַכָּבוֹד!','הִצְלַחְתְּ!'];
 const controls=(action,title,icon,disabled=false)=>`<button data-edit="${action}" ${disabled?'disabled':''}>${uiIcon(icon)}${title}</button>`;
@@ -127,6 +128,13 @@ export function mountLesson(root,key,api) {
     if (blocked() || ['model','solved'].includes(turn.phase)) return;
     if (action==='check') { submit(); return; }
     if (action==='hint') { turn.hint=true; draw(); return; }
+    if (action==='count'){
+      turn.crossed??=[];
+      const i=Number(button.dataset.i);
+      turn.crossed=turn.crossed.includes(i)?turn.crossed.filter(x=>x!==i):[...turn.crossed,i];
+      draw();
+      return;
+    }
     edit(turn,action,Number(button.dataset.i));
     turn.phase='build';
     draw();

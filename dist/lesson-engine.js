@@ -40,6 +40,8 @@ export function newTurn(q,guided=false) {
 }
 
 export function canCheck(turn) {
+  if(turn.q.type==='plates' && turn.answer.reduce((a,b)=>a+b,0)!==turn.q.a) return false;
+  if(turn.q.type==='blocks' && !turn.history?.length) return false;
   return turn.phase==='build' && (turn.q.type==='number'?turn.answer.length>0:turn.answer.length===turn.q.goal.length) &&
     turn.answer.every(x=>x!==null) && !turn.attempts.has(JSON.stringify(turn.answer));
 }

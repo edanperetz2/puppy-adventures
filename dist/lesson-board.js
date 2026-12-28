@@ -1,3 +1,4 @@
+import { mathBoard, mathEdit, mathScene } from './lesson-math-view.js';
 import { art } from './art.js';
 import { wordFormOption } from './word-form-view.js';
 import { baskets } from './lesson-readings.js';
@@ -41,6 +42,7 @@ function keypad(answer){
 
 export function board(turn) {
   const {q,answer}=turn;
+  if (q.initial && q.type!=='scene') return mathBoard(turn);
   if (q.type==='number') return keypad(answer);
   if (q.type==='scene') return sceneOptions(turn);
   const counts=[...answer];
@@ -59,6 +61,7 @@ export function board(turn) {
 }
 export function edit(turn,action,i) {
   const {q,answer}=turn;
+  if (q.initial && q.type!=='scene') return mathEdit(turn,action,i);
   if (q.type==='scene') {
     turn.history??=[];
     if (action==='undo') { turn.answer=turn.history.pop()||q.initial.slice();return; }
@@ -79,7 +82,9 @@ export function edit(turn,action,i) {
   } else if (action==='take' && answer.length<q.goal.length) answer.push(q.choices[i]);
 }
 
-export function visual(q,{answer}) {
+export function visual(q,turn) {
+  const {answer}=turn;
+  if (q.kind || q.op || q.type==='blocks') return mathScene(turn);
   if (q.word) return `<bdi class="lesson-english" lang="en" dir="ltr">${q.word}</bdi>`;
   if (q.required && !q.picture) return '<span class="sound-waves" aria-hidden="true">'+[1,2,4,3,5,2,3,1].map((h,i)=>`<i style="--h:${h};--i:${i}"></i>`).join('')+'</span>';
   if(q.picture) return art(q.picture);
