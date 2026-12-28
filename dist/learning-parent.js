@@ -1,4 +1,5 @@
 import { STORIES } from './journey-content.js';
+import { riverStories } from './river-story.js';
 import { verbEvidence } from './play-learning.js';
 import { learningSummary, reviewPriority } from './learning.js';
 import { WORDS, ANIMALS, COLORS, MISSIONS } from './content.js';
@@ -11,6 +12,7 @@ import { isChapterAvailable, isPracticeAvailable } from './availability.js';
 import { THEATER_PROPS, THEATER_SETS, theaterRecall } from './theater.js';
 export function itemLabel(id){
   const parts=id.split(':'),last=parts.at(-1);
+  if(parts[0]==='river')return 'הרפתקאות עם נטע · '+(riverStories[parts[1]]?.[last]?.label || 'משימה');
   if(parts[0]==='detective')return 'בלשית הסיפורים · '+({position:'מקום',color:'צבע',object:'חפץ',animal:'חיה'}[last]||last);
   if(parts[0]==='bridge')return 'הגשר של ראבל · '+last+' משבצות';
   if(parts[0]==='movement')return 'אנגלית בתנועה · '+last;

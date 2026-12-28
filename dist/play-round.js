@@ -12,7 +12,7 @@ export function readPlay(storage, game) {
       && Number.isInteger(s.index) && s.index>=0 && s.index<SESSION_LENGTH && typeof s.solved==='boolean'
       && typeof s.done==='boolean' && (!s.done || (s.index===SESSION_LENGTH-1 && s.solved))
       && Array.isArray(s.helped) && s.helped.every(i=>Number.isInteger(i)&&i>=0&&i<=s.index)
-      && game.valid(s.data)) return s;
+      && game.valid(s.data,s)) return s;
   } catch { /* A damaged activity draft is independent of all other saves. */ }
   return null;
 }
@@ -32,7 +32,7 @@ export function mountPlay(root,game,round,options) {
   };
   const context=()=>{
     const index=round.index;
-    return {index,roundId:round.id,data:round.data,nikud:options.nikud,stickers:options.stickers(),solved:round.solved,
+    return {index,roundId:round.id,data:round.data,nikud:options.nikud,stickers:options.stickers(),buddy:options.buddy?.(),solved:round.solved,
       save,render:paint,say,help(){if(!round.solved&&!round.helped.includes(index)){round.helped.push(index);save();}},
       solve(){if(disposed||round.index!==index||round.solved||round.done)return;round.solved=true;save();options.observe?.(round);paint();}};
   };
@@ -43,7 +43,7 @@ export function mountPlay(root,game,round,options) {
     const ctx=context();
     if(round.done) {
       root.innerHTML=`<div class="play-nav">${back}</div><section class="play-finished"><h1 tabindex="-1">${label('כָּל הַכָּבוֹד, אַרִיאֵל!')}</h1>${game.keepsake?.(ctx)||''}
-        ${round.sticker?`<div class="play-prize">${rewardSticker(round.sticker,'star')}<p>${label('מַדְבֵּקָה חֲדָשָׁה לָאַלְבּוֹם שֶׁלָּךְ!')}</p></div>`:''}<div class="play-finish-actions"><button class="primary-button" data-again-play>${label('מְשַׂחֲקוֹת שׁוּב')}</button><button class="secondary-button" data-action="album">האלבום שלי</button></div></section>`;
+        ${round.sticker?`<div class="play-prize">${rewardSticker(round.sticker,'star','reward-sticker')}<p>${label('מַדְבֵּקָה חֲדָשָׁה לָאַלְבּוֹם שֶׁלָּךְ!')}</p></div>`:''}<div class="play-finish-actions"><button class="primary-button" data-again-play>${label('מְשַׂחֲקוֹת שׁוּב')}</button><button class="secondary-button" data-action="album">האלבום שלי</button></div></section>`;
       return;
     }
     const oldPageFocus=document.activeElement?.matches('[data-post-page]');

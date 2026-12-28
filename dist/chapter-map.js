@@ -5,6 +5,7 @@ import { chapterText } from './chapter-ui.js';
 import { deliveryScene } from './delivery-view.js';
 import { picnicScene } from './picnic-view.js';
 import { boatyardScene } from './boatyard-view.js';
+import { riverEntry } from './river-adventures.js';
 import { theaterPreview } from './theater-ui.js';
 
 export function chapterEntry(nikud) {
@@ -39,5 +40,6 @@ export function chapterMap({ picnic, delivery, boatyard, theater }, nikud) {
       ${choice(BOATYARD, boatyardScene, boatyard, BOATYARD_MISSIONS)}
       ${choice(THEATER, theaterPreview, theater, THEATER_SHOWS)}
     </div>
+    ${riverEntry(nikud)}
   </main>`;
 }

@@ -85,9 +85,10 @@ import { detectivePlay } from './detective-play.js';
 import { bridgePlay } from './bridge-play.js';
 import { verbPlay } from './verb-play.js';
 import { postcardPlay } from './postcard-play.js';
+import { netaPlay, basketPlay, riverEntry, riverCompanion } from './river-adventures.js';
 
-const playGames = {detective:detectivePlay,bridge:bridgePlay,verbs:verbPlay,postcard:postcardPlay};
-const playDomains = {detective:'hebrew',bridge:'math',verbs:'english',postcard:'letters'};
+const playGames = {detective:detectivePlay,bridge:bridgePlay,verbs:verbPlay,postcard:postcardPlay,neta:netaPlay,basket:basketPlay};
+const playDomains = {detective:'hebrew',bridge:'math',verbs:'english',postcard:'letters',neta:'math',basket:'hebrew'};
 let activePlay, playRound, playController, playOrigin;
 const gameStorage = openAriel();
 let pendingJoinCode = null;
@@ -250,9 +251,9 @@ const shelf = {
       applyHebrewText(app.querySelector('main'), settings.nikud);
       showSaveState();
     } else {
-      app.querySelector(':scope > .companion-stickers')?.remove();
-      const bar = app.querySelector('header.orbit-bar, header.topbar');
-      if (bar) bar.outerHTML = header();
+      refreshHeader();
+      const passenger = app.querySelector('[data-river-buddy]');
+      if (passenger) passenger.innerHTML = riverCompanion(shelf.read().buddy);
     }
     if (!opener.isConnected) {
       const target = fromGrid ? app.querySelector(`.sticker-grid [data-sticker="${opener.dataset.sticker}"]`)
@@ -464,11 +465,17 @@ function heroImage() {
   return isClassic() ? scene() : '<picture><source media="(max-width: 560px)" srcset="./assets/orbit-puppies-mobile.webp"><img class="orbit-scene" src="./assets/orbit-puppies.webp" width="1672" height="941" fetchpriority="high" alt="לולי, בובי וטופי מגלים ספר קסום בין הכוכבים"></picture>';
 }
 
-function changeAppearance(trigger) {
-  // Keep the active lesson, ink, audio and controller bindings intact.
-  switchTheme();
+// Update companion choices, the counter and appearance without remounting a lesson.
+function refreshHeader() {
+  const bar = app.querySelector('header.orbit-bar, header.topbar');
+  if (!bar) return;
   app.querySelector(':scope > .companion-stickers')?.remove();
-  app.querySelector('header').outerHTML = header();
+  bar.outerHTML = header();
+}
+
+function changeAppearance(trigger) {
+  switchTheme();
+  refreshHeader();
   const image = app.querySelector('.hero-world > picture, .hero-world > img');
   if (image) image.outerHTML = heroImage();
   arrangeHome();
@@ -874,6 +881,7 @@ function renderHome() {
       </div>
       <div class="hero-world">${heroImage()}<button class="text-button welcome-listen" data-action="welcome">${uiIcon('sound')} לחצי ונכיר את החברים</button></div>
     </section>
+    ${riverEntry(settings.nikud)}
     <div class="home-shortcuts">
       <div class="home-companions">
         <button type="button" class="home-pika-link home-pika-start companion-entry" data-action="pikachu">${pikachuImage('home-pikachu')}<span>${settings.nikud ? PIKACHU_TITLE : 'מחפשות עם פיקאצ׳ו'}</span>${uiIcon('arrow')}</button>
@@ -1049,6 +1057,10 @@ function playEntry(kind) {
 function openPlayRound(kind, again=false) {
   if(!Object.hasOwn(playGames,kind))return;
   if(view!=='play-lab'){checkpoint();playOrigin=view;}
+  else if (linkedView===view && kind!==linkedId) {
+    history.replaceState({puppyPlay:kind}, '', pageUrl()+'#play/'+kind);
+    linkedId=kind;
+  }
   narrator.stop();activePlay=playGames[kind];playRound=startPlay(gameStorage,activePlay,again);
   view='play-lab';render();focusTitle();
   if(!playRound.done)void playController.replay();
@@ -1057,16 +1069,17 @@ function renderPlayRound() {
   app.innerHTML=header()+'<main id="main" class="play-page" lang="he" dir="rtl"></main>'+footer();
   playController=mountPlay(app.querySelector('main'),activePlay,playRound,{
     storage:gameStorage,nikud:settings.nikud,stickers:()=>progress.stickers.slice(),enableSound,backHome:playOrigin==='home',
+    buddy:()=>shelf.read().buddy,
     say:keys=>announcements.say(keys),again:()=>openPlayRound(activePlay.id,true),
     back:()=>{narrator.stop();view=playOrigin||'home';render();focusTitle();},
     observe:state=>{
-      if (['verbs','postcard'].includes(activePlay.id)) travel.react('correct-1');
+      if (['verbs','postcard'].includes(activePlay.id) || (activePlay.id==='basket' && state.index===5)) travel.react('correct-1');
       const observation=playObservation(activePlay.id,state);
       if(observation)learner.record(observation.info,observation.kind,observation.mode);
     },
     award:state=>{
       const result=awardRound(playDomains[activePlay.id],state.helped.length,null,state.id,SESSION_LENGTH);
-      progress=result.progress;save();return result.sticker;
+      progress=result.progress;save();refreshHeader();return result.sticker;
     }
   });
 }

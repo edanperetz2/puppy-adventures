@@ -13,6 +13,7 @@ import { hebrewText } from './hebrew-display.js';
 import { detectivePlay } from './detective-play.js';
 import { bridgePlay } from './bridge-play.js';
 import { verbPlay } from './verb-play.js';
+import { netaPlay, basketPlay } from './river-adventures.js';
 import { postcardPlay } from './postcard-play.js';
 
 // Only public, playable destinations belong here. No family, profile, parent,
@@ -171,6 +172,8 @@ const activities = [
   lab(postcardPlay, 'letters', 'post-recipient', 'כּוֹתְבוֹת וּמְקַשְּׁטוֹת גְּלוּיָה לְחָבֵר.', ['Ariel’s post office', 'Write and decorate a postcard for a friend.']),
   ...stories,
   DAILY_ACTIVITY,
+  lab(netaPlay, 'my-journey', 'he-hammer', 'בּוֹנוֹת גֶּשֶׁר עִם נֶטַע הַבּוֹנָה. סוֹפְרוֹת וּמְגַלּוֹת מִלִּים בִּשְׁתֵּי שָׂפוֹת.', ['Neta’s bridge', 'Build with Neta the beaver. Count planks, hear English and complete a Hebrew sign.']),
+  lab(basketPlay, 'my-journey', 'en-rabbit', 'עוֹקְבוֹת אַחַר רְמָזִים וּמוֹצְאוֹת אֶת סַל הַפִּיקְנִיק.', ['The missing picnic basket', 'Follow clues, collect carrots and crack the basket’s secret code.']),
   ...chapter('picnic', AVAILABLE_PICNIC_MISSIONS, 'picnic פיקניק'),
   ...chapter('delivery', DELIVERY_MISSIONS, 'delivery boat bobi משלוח בובי סירה'),
   ...workshop,

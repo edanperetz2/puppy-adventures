@@ -19,7 +19,7 @@ const profileKeys = new Set([
   'name-recording', 'learning-state', 'learning-state-retry',
 ]);
 const allowedKey = key => profileKeys.has(key) || learningChange.test(key) || trialKey.test(key)
-  || awardKey.test(key) || /^ariel-play-v1:(detective|bridge|verbs|postcard)$/u.test(key);
+  || awardKey.test(key) || /^ariel-play-v1:(detective|bridge|verbs|postcard|neta|basket)$/u.test(key);
 
 function profileId() {
   if (crypto.randomUUID) return crypto.randomUUID();

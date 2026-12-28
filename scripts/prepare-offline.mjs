@@ -11,6 +11,9 @@ import { narrationOnsets } from './narration-onsets.mjs';
 export const styleLinks = /<link\b[^>]*\brel=["']stylesheet["'][^>]*\bhref=["']([^"']+)["'][^>]*>/g;
 export const scriptLinks = /<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*><\/script>/g;
 const starter = ['welcome', 'meet-friends', 'choose-activity', 'try-again', 'correct-1', 'correct-2', 'correct-3', 'complete', 'complete-all',
+  'he-hammer', 'he-tree', 'he-bridge', 'he-basket', 'en-rabbit', 'listen-pick-animal', 'picture-en-choose-picture', 'picture-en-truck',
+  'number-workshop-count-hint', 'number-0', 'number-1', 'number-2', 'picnic-welcome', 'picnic-finish',
+  ...['star','heart','flower','apple','carrot','pear'].map(id => 'he-' + id),
   'profile-good-luck-ariel', 'pikachu-greeting', ...Object.keys(STORY_CLUE_CLIPS), ...Object.keys(WORD_FORM_CLIPS),
   ...Object.keys(PLAY_CUES), ...Array.from({length: 7}, (_, i) => 'number-' + (i + 3)),
   ...['cat','dog','fish','horse','rabbit','butterfly','turtle','snail'].map(id => 'he-' + id)];
