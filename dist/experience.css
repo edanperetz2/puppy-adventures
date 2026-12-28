@@ -12,7 +12,7 @@
 [data-theme=orbit] main :is(.back-button,[data-action=home].text-button,.journey-top button,.play-nav button) { min-height:44px }
 [data-theme=orbit] .home-page .welcome-listen,
 [data-theme=orbit] .layout-picker button { min-width:44px; min-height:44px }
-[data-theme=orbit] .orbit-tools :is(.parent-button,.sound-toggle,.theme-button) { min-width:44px; min-height:44px }
+[data-theme=orbit] .orbit-tools :is(.parent-button,.sound-toggle) { min-width:44px; min-height:44px }
 [data-theme=orbit] .orbit-tools .companion-stickers { --sticker-size:44px }
 @media(max-width:380px) {
   [data-theme=orbit] .orbit-brand b { font-size:12px }

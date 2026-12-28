@@ -22,12 +22,6 @@ html dialog.sticker-stage {
   overscroll-behavior:contain; scrollbar-width:none; isolation:isolate;
 }
 html dialog.sticker-stage::backdrop { background:#151031ac; backdrop-filter:blur(6px) }
-html[data-theme=classic] dialog.sticker-stage {
-  --studio-ink:#254945; --studio-accent:#197368; --studio-button:#e6f4eb;
-  --studio-soft:#ebf7ed; --studio-base:#fffdf3; --studio-edge:#c5e6d6;
-  --studio-top:linear-gradient(120deg,#137673,#164c50); --studio-shade:#11534b;
-  --studio-action:linear-gradient(135deg,#35a486,#15766b);
-}
 .sticker-studio { width:var(--board); display:grid; grid-template-columns:100%; text-align:center }
 .sticker-stage :is(button,svg) { display:block }
 .sticker-stage button { padding:0; margin:0; font:inherit; touch-action:manipulation }

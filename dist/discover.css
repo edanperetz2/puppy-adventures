@@ -1,4 +1,4 @@
-/* The same four destinations in both device themes. */
+/* Shared navigation and the four Home destinations. */
 .discover-bar, .discover, .lesson {
   --accent:var(--green-dark); --tint:color-mix(in srgb,var(--accent) 8%,white);
   width:min(95%,920px); margin-inline:auto; box-sizing:border-box;
@@ -11,7 +11,22 @@
   min-width:46px; height:46px; border-radius:24px; background:white; border:1px solid var(--line); padding:0 10px;
   font-weight:600; font-size:15px; box-shadow:var(--lift);
 }
-.discover-bar .theme-button {width:46px}
+.discover-bar .discover-album {
+  flex:none; padding-inline:12px 7px; gap:7px; white-space:nowrap;
+  background:linear-gradient(#fff,#fff1f7); border-color:#f1cde3; color:#8a2456;
+  font-weight:700; box-shadow:0 3px 0 #efd7e8,var(--lift);
+}
+.discover-album .ui-icon {width:24px;height:24px;color:#ae286c}
+.discover-album b {
+  display:grid; place-items:center; min-width:30px; height:30px; padding-inline:8px;
+  border-radius:16px; background:#a82065; color:white;
+  font-size:17px; font-weight:800; font-variant-numeric:tabular-nums;
+}
+.discover-bar .discover-album[aria-current] {background:#ffe0ef;border-color:#cd639b}
+.discover-bar .discover-album:active {transform:translateY(2px);box-shadow:var(--lift)}
+@media (hover:hover) {
+  .discover-bar .discover-album:hover {border-color:#cd639b}
+}
 .discover-bar .discover-brand {margin-inline-end:auto; padding:0; border:0; background:none; box-shadow:none; font-size:18px}
 .discover-brand img,.discover-brand .ui-icon {width:38px; height:38px; border-radius:13px}
 .discover-brand .ui-icon {background:var(--accent);color:white;padding:8px}
@@ -22,7 +37,6 @@
   padding:0 5%; border-radius:30px; overflow:hidden; display:flex; align-items:center;
   min-height:clamp(135px,22svh,235px); box-shadow:0 12px 30px #30257221;
 }
-[data-theme=classic] .discover-banner {--night:#144943}
 .discover-banner::after {content:'';position:absolute;inset:0;background:url('./assets/orbit-stars.svg') right center/auto 100%;z-index:-2;opacity:.55}
 .discover-picture {position:absolute;left:0;top:0;width:65%;height:100%;z-index:-1;background:url('./assets/orbit-puppies.webp') center 48%/cover}
 .discover-picture:after {content:'';position:absolute;inset:0;background:linear-gradient(to left,var(--night),transparent 32%)}
@@ -64,6 +78,9 @@
   .discover-bar .discover-brand{font-size:14px;line-height:1.1;gap:5px}
   .discover-brand span{max-width:76px;text-align:start}
   .discover-parent span{display:none}
+  .discover-bar .discover-album{padding-inline:9px 6px;gap:5px}
+  /* Keep the Hebrew album label available to screen readers beside the count. */
+  .discover-album span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .discover-bar .travel-buddy + .discover-brand span {display:none}
   .discover-banner {border-radius:22px;padding:0 4%;min-height:clamp(122px,20svh,215px)}
   .discover-banner.hello .discover-picture{background-image:url('./assets/orbit-puppies-mobile.webp');width:63%;background-size:auto 100%}
@@ -80,6 +97,12 @@
   .discover-list button{border-radius:20px;gap:15px;padding:8px 13px}
   .discover-list i{width:clamp(54px,8.5svh,74px);font-size:26px;border-radius:17px}
   .discover-list i svg {height:90%}
+}
+@media(max-width:370px){
+  .discover-bar{gap:4px}
+  .discover-brand span{display:none}
+  .discover-bar .discover-album{padding-inline:5px;gap:3px}
+  .discover-album b{padding-inline:6px;font-size:16px}
 }
 @media(max-width:380px){.discover-label .ui-icon{display:none}.discover-bar .discover-brand span{font-size:13px}.discover-label{font-size:15px}}
 @media(orientation:landscape) and (max-height:530px){

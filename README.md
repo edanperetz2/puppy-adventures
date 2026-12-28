@@ -13,6 +13,8 @@ Home has four cards. Each subject opens a short menu. Familiar characters take t
 | **חשבון** | Add, subtract within 20, exchange ones and tens or solve narrated stories including equal sharing. |
 | **המדבקות שלי** | Tap an earned sticker to animate it. Pick favorites or choose a travel buddy. |
 
+The pink button at the top shows the current sticker count. Tap it to open the album from any activity, or use **המדבקות שלי** on Home.
+
 A round has six positions. Build the whole answer, edit freely and tap **בדיקה**. An unchanged guess cannot be checked twice. The second miss brings a hint. After the third, watch a demonstration and solve a new example in the same position. Finishing all six awards one sticker while there is space, including rounds completed with help. Leaving an activity starts a new round next time.
 
 Spelling, listening and story questions wait for the essential recording. Tap **שוב** to hear it again. Reading starts silently and pronunciation is optional help. Missing audio can be retried. If a harder spelling recording is unavailable, **מילה אחרת** offers an installed starter word for assisted practice.

@@ -1,5 +1,4 @@
 #parent-dialog .parent-shortcuts { container-type:inline-size; --report:#5233af; --report-tint:#f1eeff; color:#29224e }
-[data-theme=classic] #parent-dialog .parent-shortcuts { --report:#1f685e; --report-tint:#e2f4eb }
 #parent-dialog .parent-shortcuts .family-links {
   display:grid; grid-template-columns:repeat(3,1fr) 1.35fr; gap:5px; margin:0 0 10px;
 }

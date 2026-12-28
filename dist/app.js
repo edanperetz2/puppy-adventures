@@ -1,5 +1,4 @@
 import { applyHebrewText } from './hebrew-display.js';
-import { switchTheme } from './appearance.js';
 import { LearningStore } from './learning-sync.js?v=2.2.2-six';
 import { LEARNING_KEY } from './learning.js';
 import { mountDashboard } from './parent-dashboard.js';
@@ -38,7 +37,7 @@ import { flightPlay } from './flight-play.js';
 import { builderPlay } from './builder-play.js';
 import { netaPlay, basketPlay } from './river-adventures.js';
 import { destination, address, subjectOf, subjects, lessons } from './lesson-routes.js';
-import { topbar, homeScreen, subjectScreen } from './lesson-menu.js';
+import { topbar, homeScreen, subjectScreen, updateAlbumCounts } from './lesson-menu.js';
 import { mountLesson } from './lesson.js';
 
 const playGames = {detective:detectivePlay,bridge:bridgePlay,verbs:verbPlay,postcard:postcardPlay,neta:netaPlay,basket:basketPlay,bob:builderPlay,flight:flightPlay,...trainGames};
@@ -197,6 +196,7 @@ function save(reset=false) {
 }
 
 function showSaveState() {
+  updateAlbumCounts(app, progress.stickers.length);
   const failed = !storageAvailable || album.storageFailed;
   const learningFailed = learner?.storageFailed;
   saveWarning.hidden = !(failed || learningFailed);
@@ -289,7 +289,7 @@ function motionEnabled() {
 }
 
 
-function header() { return topbar(view,settings.sound,shelf.read().buddy); }
+function header() { return topbar(view,settings.sound,shelf.read().buddy,progress.stickers.length); }
 function refreshHeader() {
   const bar=app.querySelector('.discover-bar');
   if (bar) bar.outerHTML=header();
@@ -639,11 +639,6 @@ app.addEventListener('click',event=>{
   if (!button || button.disabled || !app.contains(button)) return;
   if (button.dataset.go) return navigate(button.dataset.go);
   switch(button.dataset.action) {
-    case 'appearance':
-      switchTheme();
-      refreshHeader();
-      app.querySelector('.theme-button')?.focus({preventScroll:true});
-      break;
     case 'parents': parentGate(); break;
     case 'sound':
       stopStickerPlayback();

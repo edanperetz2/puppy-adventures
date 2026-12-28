@@ -3,10 +3,6 @@
   color:#352c5e; text-align:start;
   background:linear-gradient(125deg,#f4f1ff 44%,#e2f6ff);
 }
-[data-theme=classic] #parent-dialog #offline-panel {
-  --sound:#1d6957; --sound-line:#bfded4;
-  color:#204e44; background:linear-gradient(135deg,#eef9ef,#ddf3ef);
-}
 #offline-panel .voice-meter:not([hidden]) {
   display:flex; align-items:center; gap:10px; margin:13px 0 8px;
   color:var(--sound); font-weight:750; font-size:14px; font-variant-numeric:tabular-nums;

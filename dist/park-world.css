@@ -3,7 +3,6 @@
   container-type:inline-size; max-width:760px; margin:auto; color:#30285b;
   --park-ink:#43327c; --park-glow:#6843d6; --park-shade:#382684; --park-foam:#ece8ff;
 }
-[data-theme=classic] .park-page #park-root { --park-glow:#287b71; --park-shade:#165750; --park-ink:#245d5c; --park-foam:#dbf4e6 }
 .park-bar,.park-pages,.park-clue,.park-nav,.park-nav button,.park-tools button,.park-page .park-clue button,.park-bar button {
   display:flex; align-items:center; justify-content:space-between; gap:6px;
 }

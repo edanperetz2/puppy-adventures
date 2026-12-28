@@ -31,14 +31,10 @@
   background:linear-gradient(white 55%,#f8f5ff); border:3px solid white;
   box-shadow:0 4px var(--train-line),0 9px 24px #2923611a;
 }
-[data-theme=classic] :is(.rail-entry,.rail-game,.rail-ticket) {
-  --train-ink:#183f45; --train-button:#097364; --train-line:#cbe4d9; background:linear-gradient(white 55%,#f4fcf8);
-}
 .rail-entry {
   position:relative; margin:20px auto; display:flex; align-items:center; flex-wrap:wrap; direction:ltr;
   background:#271956; border:0; box-shadow:0 6px 18px #2713532e;
 }
-[data-theme=classic] .rail-entry { background:#291d59 }
 .rail-entry .rail-depart { display:block; background:none; padding:0; width:46%; overflow:hidden }
 .rail-entry .rail-depart:focus-visible { outline:4px solid #ffda70; outline-offset:-4px; box-shadow:none }
 .rail-readable { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }

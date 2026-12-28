@@ -1,5 +1,4 @@
 .lesson {max-width:790px;padding:0 0 20px;text-align:center;--vio:#6242d4;--soft:#f3efff;--edge:#e5e1f5}
-[data-theme=classic] .lesson{--vio:#13665e;--soft:#eef7f2;--edge:#d5e6da}
 .lesson-path,.lesson-path button,.lesson-actions,.lesson-progress {display:flex;align-items:center;justify-content:center;gap:9px}
 .lesson-path{justify-content:space-between;font-size:16px;font-weight:600;display:grid;grid-template-columns:1fr auto 1fr}
 .lesson-path button {justify-self:start;color:var(--vio);min-height:46px;padding:0 10px;background:var(--soft);border-radius:20px;font-weight:600}

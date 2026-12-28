@@ -1,27 +1,4 @@
-/* Orbit is device-local. Classic uses the original sheets and just adds a palette switch. */
-html[data-theme=classic] .orbit-only { display:none }
-html[data-theme=orbit] .classic-only { display:none }
-.footer:has(.theme-link) { align-items:center; flex-wrap:wrap }
-.theme-link { display:flex; align-items:center; justify-content:center; min-height:44px; gap:7px; background:none; color:var(--green-dark); font-size:14px; font-weight:600 }
-.theme-link .ui-icon { width:19px; height:19px }
-@media(max-width:640px) {
-  .footer .theme-link { order:1; width:100% }
-}
-.theme-button {
-  display:grid; place-items:center; width:44px; height:44px; flex:none; padding:0;
-  background:#fffdf5; color:#345252; border-radius:50%; border:1px solid #d9d9cc;
-}
-@media(min-width:421px) and (max-width:630px) {
-  .topbar:has(.theme-button) { gap:4px; padding-inline:8px }
-  .topbar .theme-button { width:38px; height:40px }
-  .topbar:has(.theme-button) .top-actions { gap:3px }
-  .topbar:has(.theme-button) .nav-button span { display:none }
-}
-@media(max-width:420px) {
-  .topbar:has(.theme-button) { position:relative }
-  .topbar .theme-button { position:absolute; left:16px; top:8px }
-}
-
+/* Orbit color and typography defaults. */
 :root[data-theme=orbit] {
   --ink:#25244e; --muted:#606180; --paper:#f6f6ff; --line:#e1e1f3;
   --green:#6442d7; --green-dark:#4d2bba; --violet:#7049e8; --purple:#9063ef;
@@ -69,7 +46,7 @@ html[data-theme=orbit] .classic-only { display:none }
 .orbit-bar .ui-icon { width:22px; height:22px }
 .orbit-bar .nav-count { background:#774be7; color:white }
 .orbit-tools { gap:9px }
-.orbit-bar .parent-button,.orbit-bar .sound-toggle,.orbit-bar .theme-button {
+.orbit-bar .parent-button,.orbit-bar .sound-toggle {
   color:#44416b; background:#ffffffec; border:1px solid #e3e1f4; box-shadow:var(--lift);
   height:44px; min-height:44px;
 }
@@ -100,7 +77,7 @@ html[data-theme=orbit] .classic-only { display:none }
   .orbit-bar { padding-block:9px 12px; gap:8px 2px }
   .orbit-tools .companion-stickers { padding:0; border:0; gap:0; --sticker-size:40px }
   .orbit-tools { gap:4px }
-  .orbit-bar :is(.parent-button,.sound-toggle,.theme-button) { width:40px; height:40px; min-height:40px }
+  .orbit-bar :is(.parent-button,.sound-toggle) { width:40px; height:40px; min-height:40px }
   .orbit-bar nav { gap:1px; padding:3px; border-radius:18px }
   .orbit-bar nav button { padding:4px 3px; font-size:12px; flex-direction:column; gap:2px; line-height:1.25; border-radius:15px; position:relative }
   .orbit-bar nav .ui-icon { width:19px; height:19px }

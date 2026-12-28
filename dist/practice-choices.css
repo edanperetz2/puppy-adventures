@@ -42,9 +42,6 @@ body:has(#practice-choices[open]) { overflow:hidden }
   overscroll-behavior:contain; border:0; border-radius:28px; text-align:right;
   background:var(--paper); color:var(--heading); box-shadow:0 20px 80px #150e405c;
 }
-[data-theme=classic] #practice-choices {
-  --night:#14453f; --sky:#24745c; --paper:#fffbef; --heading:#183e37; --quiet:#4a5e56;
-}
 #practice-choices::backdrop { background:#140f45ae; backdrop-filter:blur(6px) }
 #practice-choices .ideas-sky {
   display:grid; grid-template-columns:clamp(68px,21vw,110px) minmax(0,1fr) 44px;
