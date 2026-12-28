@@ -12,7 +12,7 @@ const labels = {
 const subjects = { english: 'אַנְגְּלִית', hebrew: 'עִבְרִית', math: 'מִסְפָּרִים' };
 export const pickLabel = ({ activity, kind }) => labels[kind] + ' · ' + subjects[activity.group];
 
-function samples({ activity, focus }) {
+export function practiceSample({ activity, focus }) {
   if (activity.group === 'english' && focus.length) {
     return focus.map(id => singleWordClip(ENGLISH_WORDS.find(word => word.id === id)));
   }
@@ -90,7 +90,7 @@ export function showPracticeChoices({ picks, trigger, nikud, listen, silence, la
     const request = generation;
     playing = button;
     button.setAttribute('aria-pressed', 'true');
-    const ok = await listen(samples(picks[button.dataset.sample]));
+    const ok = await listen(practiceSample(picks[button.dataset.sample]));
     if (request !== generation) return;
     stop();
     if (!ok) notice.textContent = text('הַקּוֹל לֹא נִשְׁמַע. אֶפְשָׁר לְנַסּוֹת שׁוּב.');

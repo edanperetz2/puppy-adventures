@@ -3,7 +3,7 @@ import { isClassic, switchTheme, themeButton, icon, layoutPicker, setLayout } fr
 import { LearningStore } from './learning-sync.js?v=2.2.2-six';
 import { LEARNING_KEY, questionLearning, unlockedPark, PARK_TYPES } from './learning.js';
 import { packRound, unpackRound, cleanDrafts, roundKey } from './session-state.js?v=2.7.1-pepper';
-import { JOURNEYS, newJourney, cleanJourney, resumeJourney, englishPairsReady, journeyLength } from './journey.js?v=2.2.5-practice';
+import { JOURNEYS, newJourney, cleanJourney, resumeJourney, englishPairsReady, journeyLength, journeyQuestions } from './journey.js?v=2.2.5-practice';
 import { CATALOG, GROUPS, inGroup, linkedActivity } from './activity-catalog.js';
 import { mountJourney } from './journey-view.js?v=2.2.5-practice';
 import { mountPark } from './park.js';
@@ -59,8 +59,9 @@ import { mountOfflineAudio, registerOffline } from './offline-audio.js';
 import { AVAILABLE_PICNIC_MISSIONS, BOATYARD, BOATYARD_MISSIONS, DELIVERY, DELIVERY_MISSIONS, LITTLE_STORIES, PICNIC, PICNIC_MISSIONS, THEATER, THEATER_SHOWS, isPicnicReady } from './activities.js';
 import { CLOCK_ACTIVITIES_ENABLED, isChapterAvailable, isPracticeAvailable } from './availability.js';
 import { playedClassic, playedJourney, playedNumbers } from './draft-progress.js';
-import { latestPlayedDraft, readingActivity, personalizedAdventures } from './home-adventure.js';
-import { pickLabel, showPracticeChoices } from './practice-choices.js';
+import { explorerBar, openExplorer } from './explorer.js';
+import { playedDrafts, readingActivity, personalizedAdventures } from './home-adventure.js';
+import { pickLabel, practiceSample, showPracticeChoices } from './practice-choices.js';
 import { addDirectorTurn, directStory, directorView, animateDirectorMove } from './story-director.js';
 import { relationSkill, revisitCaption, firstStoryClue, pictureClue, storyClue, storyReviewQuestion } from './story-practice.js';
 import { awardLocalRound, checkpointScoredRound, finishScoredRound, mergeDraftEdits } from './round-lifecycle.js';
@@ -831,6 +832,18 @@ function launchPick(pick) {
   if (view === 'home' && pick) followRoute(pick.activity.route, pick);
 }
 
+async function listenToPick(button) {
+  if (button.getAttribute('aria-pressed') === 'true') { narrator.stop(); return; }
+  stopStickerPlayback();
+  button.setAttribute('aria-pressed','true');
+  narrator.enabled = true;
+  try { await narrator.say(practiceSample(homePicks[0])); }
+  finally {
+    button.setAttribute('aria-pressed','false');
+    narrator.enabled = settings.sound;
+  }
+}
+
 function openPicks(trigger) {
   stopStickerPlayback();
   narrator.stop();
@@ -859,6 +872,7 @@ function homeAdventureContent() {
     <h2 id="home-adventure-title">${text(activity.he[0])}</h2><p id="home-adventure-detail">${text(reason)}</p>
     <div class="idea-actions${draft ? ' has-draft' : ''}">
       <button class="primary-button hero-start" ${start} aria-describedby="home-adventure-title home-adventure-detail"><span class="orbit-only">${icon('play')}</span>${text(draft ? 'מַמְשִׁיכוֹת' : 'נְשַׂחֵק')} ${uiIcon('arrow')}</button>
+      ${!draft ? `<button class="idea-sample" data-action="home-sample" aria-pressed="false" aria-label="${text('לִשְׁמֹעַ דֻּגְמָה')}">${uiIcon('sound')}</button>` : ''}
       ${more ? `<button class="more-ideas" aria-haspopup="dialog" data-action="practice-choices">
         ${icon('stars')}<span>${draft ? text('גַּם בִּשְׁבִילֵךְ · ' + top.activity.he[0]) : text('עוֹד רַעְיוֹנוֹת')}</span>
       </button>` : ''}
@@ -899,6 +913,7 @@ function renderHome() {
       </div>
       <div class="hero-world">${heroImage()}<button class="text-button welcome-listen" data-action="welcome">${uiIcon('sound')} לחצי ונכיר את החברים</button></div>
     </section>
+    ${explorerBar(unfinished().length,settings.nikud)}
     ${flightEntry(settings.nikud)}
     ${riverEntry(settings.nikud)}
     ${trainCard()}
@@ -1794,27 +1809,35 @@ function awardRound(mission,helped,letters,id,length){
 function describeDraft({ kind, path, value }) {
   if (kind === 'writing') {
     const subject = value.language === 'hebrew' ? 'עברית' : 'אנגלית';
-    return { activity: { he:[`כתיבה · ${subject} · ${letterFormName(value.language, value.form)}`] },
+    return { activity: { icon:'pencil', intro:'letters-writing-forms-'+value.language, he:[`כתיבה · ${subject} · ${letterFormName(value.language, value.form)}`] },
       reason: WRITING_STEPS[value.mode] };
   }
-  let title, icon, length;
+  let title, icon, length, intro;
   if (kind === 'classic') {
     const mission = MISSIONS[value.mission];
     const reading = value.mission === 'hebrew' && readingActivity(value.reading);
     title = value.questions[0].type === 'word-form' ? `מתאימות מילים · ${value.letterLanguage === 'english' ? 'אנגלית' : 'עברית'}` : reading ? reading.he[0] : mission.name;
     icon = reading ? reading.icon : mission.icon;
+    intro = reading?.intro || CATALOG[value.mission+'-classic']?.intro;
     length = value.questions.length;
   } else if (kind === 'journey') {
     const journey = JOURNEYS[value.mode];
     const activity = Object.values(CATALOG).find(item => item.route.action === 'journey-start' && journeyKey(item.route) === journeyKey(value));
     title = activity?.he[0] || journey.title;
+    intro = activity?.intro;
     icon = journey.icon;
     length = journeyLength(value);
   } else if (kind === 'play') {
     ({ title, icon } = playGames[path]);
+    intro = CATALOG[path]?.intro;
+    length = SESSION_LENGTH;
+  } else if (kind === 'daily') {
+    ({title,icon}=DAILY_PATHS[path]);
+    intro=CATALOG.daily.intro;
     length = SESSION_LENGTH;
   } else if (kind === 'numbers') {
     ({ title, icon } = NUMBER_PATHS[value.path]);
+    intro=CATALOG['numbers-'+value.path]?.intro;
     length = value.questions.length;
   } else if (kind === 'picnic') {
     ({ title, icon } = PICNIC_MISSIONS[path]);
@@ -1834,17 +1857,36 @@ function describeDraft({ kind, path, value }) {
     icon = 'clock';
     length = experiment.steps.length;
   }
-  return { activity: { he: [title], icon }, reason: `צַעַד ${value.index + 1} מִתּוֹךְ ${length}` };
+  return { length, step:value.index, activity: { he: [title], icon, intro:intro||CATALOG[kind+'-'+path]?.intro }, reason: `צַעַד ${value.index + 1} מִתּוֹךְ ${length}` };
 }
-function currentDraft() {
+function unfinished() {
   const playDrafts = Object.fromEntries(Object.entries(playGames).map(([id, game]) => [id, readPlay(gameStorage, game)]));
-  return latestPlayedDraft({ drafts, journeyDrafts, numberDrafts, scienceDrafts,
+  const list = playedDrafts({ drafts, journeyDrafts, numberDrafts, scienceDrafts,
     picnicDrafts: picnic.drafts, deliveryDrafts: delivery.drafts, boatyardDrafts: boatyard.drafts, theaterDrafts: theater.drafts, writingDrafts: writingPractice.drafts, playDrafts });
+  const task=availableDailyDraft(daily.drafts)?.draft;
+  if(task && (task.index || task.resolved || task.state?.attempted?.length || task.state?.example || task.helped?.length)) {
+    list.push({kind:'daily',path:task.path,value:task});
+    list.sort((a,b)=>b.value.at-a.value.at);
+  }
+  return list;
+}
+function currentDraft() { return unfinished()[0]; }
+
+function showExplorer(trigger) {
+  stopStickerPlayback();
+  narrator.stop();
+  const entries=unfinished().map(draft=>({draft,...describeDraft(draft)}));
+  openExplorer({
+    trigger,entries,nikud:settings.nikud,
+    launch:activity=>followRoute(activity.route),resume:resumeDraft,
+    listen(clip){narrator.enabled=true;return narrator.say(clip,{quietFailure:true});},
+    silence(){narrator.stop();narrator.enabled=settings.sound;},
+  });
 }
 
-function resumeLatest(){
-  const draft = currentDraft();
+function resumeDraft(draft){
   if (!draft) return;
+  if (draft.kind === 'daily') { startDaily(draft.path);return; }
   if (draft.kind === 'writing') {
     const { language, form, mode, index } = draft.value;
     settings.letterLanguage = language;
@@ -2320,9 +2362,24 @@ function renderJourney(){
     }
   });
 }
+function heardWords(plan) {
+  if (plan?.mode !== 'english' || plan.level !== 'single') return [];
+  return [...new Set(journeyQuestions(plan).filter(q=>q.kind==='single').map(q=>q.target.id))].slice(0,2);
+}
+
+function readingInvitation(plan) {
+  const ids = heardWords(plan);
+  if (!ids.length) return '';
+  const resume = journeyDrafts['english:picture-words'];
+  return hebrewText(`<button class="reading-invitation" data-action="read-heard">
+    <span aria-hidden="true">${resume ? art('book') : ids.map(id=>art(id)).join('')}</span>
+    ${resume ? 'נַמְשִׁיךְ לִקְרֹא בְּאַנְגְּלִית?' : 'נִקְרָא גַּם אֶת הַמִּלִּים שֶׁשָּׁמַעְנוּ?'}
+    ${uiIcon('arrow')}</button>`,settings.nikud);
+}
+
 function renderJourneyComplete(){
   const plan=journeyPlan;
-  app.innerHTML=`${header()}<main id="main" class="journey-complete"><div class="journey-complete-art">${pup('luli')}${rewardSticker(plan?.sticker, 'star', 'reward-inline')}</div><h1 tabindex="-1">כָּל הַכָּבוֹד! עוֹד הַרְפַּתְקָה שְׁלֵמָה!</h1><p>${plan?.sticker ? 'מַדְבֵּקָה חֲדָשָׁה הִצְטָרְפָה לָאַלְבּוֹם.' : 'הַהַרְפַּתְקָה נִשְׁמְרָה.'}</p><div class="journey-controls"><button class="primary-button" data-action="park">לַפָּארְק שֶׁלִּי ${uiIcon('arrow')}</button><button class="secondary-button" data-action="learning-hub" data-hub="${plan?JOURNEYS[plan.mode].domain:'hebrew'}">עוֹד גִּלּוּי קָטָן</button><button class="text-button" data-action="home">לְבֵית הַחֲבֵרִים</button></div></main>${footer()}`;
+  app.innerHTML=`${header()}<main id="main" class="journey-complete"><div class="journey-complete-art">${pup('luli')}${rewardSticker(plan?.sticker, 'star', 'reward-inline')}</div><h1 tabindex="-1">כָּל הַכָּבוֹד! עוֹד הַרְפַּתְקָה שְׁלֵמָה!</h1><p>${plan?.sticker ? 'מַדְבֵּקָה חֲדָשָׁה הִצְטָרְפָה לָאַלְבּוֹם.' : 'הַהַרְפַּתְקָה נִשְׁמְרָה.'}</p>${readingInvitation(plan)}<div class="journey-controls"><button class="primary-button" data-action="park">לַפָּארְק שֶׁלִּי ${uiIcon('arrow')}</button><button class="secondary-button" data-action="learning-hub" data-hub="${plan?JOURNEYS[plan.mode].domain:'hebrew'}">עוֹד גִּלּוּי קָטָן</button><button class="text-button" data-action="home">לְבֵית הַחֲבֵרִים</button></div></main>${footer()}`;
 }
 function renderPark(){
   app.innerHTML=`${header()}<main id="main" class="park-page"><div id="park-root"></div></main>${footer()}`;
@@ -2514,7 +2571,15 @@ app.addEventListener('click', event => {
       document.querySelector('[data-word="'+button.dataset.word+'"]')?.focus({preventScroll:true});
       break;
     }
-    case 'resume': resumeLatest(); break;
+    case 'backpack':
+    case 'surprise': showExplorer(button); break;
+    case 'resume': resumeDraft(currentDraft()); break;
+    case 'home-sample': void listenToPick(button); break;
+    case 'read-heard':
+      if (view === 'journey-complete' && heardWords(journeyPlan).length) {
+        startJourney('english','picture-words',false,{ focus:heardWords(journeyPlan) });
+      }
+      break;
     case 'practice-start': launchPick(homePicks[0]); break;
     case 'practice-choices': openPicks(button); break;
     case 'writing-step': if(Object.hasOwn(WRITING_STEPS,button.dataset.step)){writingPractice.mode=button.dataset.step;letterDemo.recorded=false;save();render();if(writingPractice.mode!=='trace')announcements.say(writingPractice.mode==='paper'?'journey-paper':writingPractice.mode==='copy'?'journey-copy-letters':'journey-memory-letters');}break;

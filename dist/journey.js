@@ -152,7 +152,8 @@ export function newJourney(mode,level,items={},options={}) {
   const ordered = mode === 'english' && cleanLevel === 'single' ? mix(warm, rng) : warm;
   const english = [...focus, ...ordered.filter(id => !focus.includes(id))].slice(0, 12).concat(fresh);
   const pictureTargets = mode === 'english' && Object.hasOwn(MATCH_LEVELS, cleanLevel)
-    ? chooseEnglishPictureTargets(ENGLISH_PICTURES, cleanLevel, items, rng, options.challenge) : null;
+    ? chooseEnglishPictureTargets(ENGLISH_PICTURES, cleanLevel, items, rng, options.challenge,
+      cleanLevel === 'picture-words' ? options.focus : undefined) : null;
   const pictureRound = pictureTargets ? { ...(options.challenge ? {challenge:true} : {}), pictureTargets, pictureChoices: englishPictureChoices(ENGLISH_PICTURES, pictureTargets, seeded(seed), options.challenge ? null : {items, level:cleanLevel}) } : {};
   return {id:globalThis.crypto.randomUUID(),revision:2,length:SESSION_LENGTH,shuffleAnswers:true,varietyFrom:0,...pictureRound,...(distinctReview ? { distinctReview } : {}),...(storyRoute !== undefined ? { storyRoute } : {}),introducing:Boolean(newWord),mode,level:cleanLevel,seed,words,soundIds,blendWords,pairColors,examples:mode==='objects'?objectExamples(cleanLevel,max,items,rng):[],english,max,index:0,state:{},helped:[],observed:[],at:Date.now()};
 }

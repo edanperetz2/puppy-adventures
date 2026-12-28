@@ -71,7 +71,7 @@ function familiarPart(level, items, id) {
   return days.size >= 2 && records.reduce((sum, record) => sum + (record.independent || 0), 0) >= 2;
 }
 
-export function chooseEnglishPictureTargets(bank, level, items, rng, challenge = false) {
+export function chooseEnglishPictureTargets(bank, level, items, rng, challenge = false, heard = []) {
   if (!challenge) {
     const known = entry => familiarPart(level, items, entry.id);
     const pairs = bank.phrase.filter(entry => familiarPart(level, items, entry.color) && familiarPart(level, items, entry.noun));
@@ -88,7 +88,8 @@ export function chooseEnglishPictureTargets(bank, level, items, rng, challenge =
       let pool = familiar.filter(entry => !used.has(entry.id));
       if (index === 3 && familiar.filter(known).length >= 5) pool = bank.word.filter(entry => !used.has(entry.id));
       const preferred = pool.filter(entry => index === 1 ? entry.swatch : index === 5 ? known(entry) : !entry.swatch);
-      const pick = rank(preferred.length ? preferred : pool);
+      const opener = index < 2 && bank.word.find(word => word.id === heard?.[index] && !used.has(word.id));
+      const pick = opener || rank(preferred.length ? preferred : pool);
       used.add(pick.noun);
       return pick.id;
     });

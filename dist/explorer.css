@@ -1,0 +1,118 @@
+/* Three large shortcuts put a child's own choices directly below Continue. */
+.explorer-bar {
+  display:flex; margin:16px auto 18px; gap:clamp(8px,1.45vw,17px); container-type:inline-size;
+}
+.explorer-bar button {
+  --rim:#c8bbee; --ink:#43308e; --paper:#eee7ff;
+  flex:1 1 0; min-width:0; min-height:76px; display:flex; align-items:center; justify-content:center;
+  position:relative; gap:10px; color:var(--ink); font-size:clamp(16px,2.8cqw,23px); font-weight:800;
+  border:2px solid #fff; border-radius:21px; background:linear-gradient(135deg,#fff,var(--paper));
+  box-shadow:0 4px var(--rim),0 7px 19px #37287617; padding:7px 6px;
+}
+.explorer-bar [data-action=surprise] { --rim:#ffc39f; --ink:#953646; --paper:#ffebd0 }
+.explorer-bar [data-action=studio] { --rim:#8fd9d6; --ink:#08645f; --paper:#ccf7ec }
+.explorer-bar svg { height:58px; width:62px; transform:rotate(7deg); filter:drop-shadow(0 3px 1px #36275424) }
+.explorer-bar button b {
+  background:#532abb; border:2px solid white; color:#fff; border-radius:18px; min-width:30px; padding:3px 7px; font-size:16px;
+}
+@container (max-width:600px) {
+  .explorer-bar button { flex-direction:column; padding:4px 1px; border-radius:18px; gap:2px; line-height:1.4; font-size:clamp(14px,4.25cqw,18px) }
+  .explorer-bar svg { width:44px; height:44px }
+  .explorer-bar button b { position:absolute; top:-6px; left:-4px; font-size:14px; padding:2px 5px; min-width:25px }
+}
+html:has(.explorer-dialog[open]) { overflow:hidden }
+dialog.explorer-dialog {
+  background:#f7f6ff; color:#272051; border:3px solid white; border-radius:28px; padding:0;
+  width:min(500px,100vw - 18px); max-width:none; max-height:calc(100dvh - 20px);
+  box-shadow:0 30px 86px #0c10475e; overflow-x:hidden; overscroll-behavior:contain;
+}
+.explorer-dialog::backdrop { background:#111038a6; backdrop-filter:blur(6px) }
+.explorer-dialog button { color:inherit; min-height:44px; font-weight:700; line-height:1.4; border:0; border-radius:16px; background:white }
+.explorer-bar button:active,.explorer-dialog button:active { transform:translateY(2px) }
+.trail-top {
+  position:sticky; top:0; z-index:2; color:white; padding:13px; display:flex; gap:10px;
+  align-items:center; background:radial-gradient(circle at 6% 26%,#9f7de9 1px,transparent 2px) 0 0/65px 66px,
+    linear-gradient(130deg,#2c1a74,#7548dd);
+}
+.trail-top>svg { flex:none; width:clamp(48px,14vw,72px); transform:rotate(8deg) }
+#trail-title { font-size:clamp(22px,6vw,30px); margin:0; line-height:1.32; color:#fff }
+.trail-top p { margin:2px 0 0; font-size:16px; font-weight:500; color:#fff1b0; line-height:1.4 }
+.trail-top [data-dismiss],.explorer-dialog .trail-hear {
+  display:grid; place-items:center; border-radius:50%; color:#472790;
+  width:44px; height:44px; flex:none; padding:0; margin-inline-start:auto;
+}
+.trail-top button svg,.trail-hear svg,.trail-go svg { height:24px; width:24px }
+.trail-list { list-style:none; margin:0; padding:12px; display:grid; gap:12px }
+.trail-list li {
+  display:flex; align-items:center; border-radius:21px; background:white; padding-inline-end:9px;
+  box-shadow:0 3px #d6d2f2,0 6px 12px #291b6510;
+}
+.trail-list .trail-resume { display:flex; align-items:center; padding:11px 9px; text-align:start; flex:1; gap:11px }
+.trail-list strong { display:block; font-size:clamp(16px,4.8vw,20px) }
+.trail-list small { display:block; font-size:15px; font-weight:550; color:#514c76 }
+.trail-resume>svg { width:20px; height:20px; margin-inline-start:auto; color:#7252c9; flex:none }
+.trail-dots { display:flex; margin:7px 0 2px; gap:3px }
+.trail-dots i { flex:1; height:7px; max-width:19px; background:#e2e0f2; border-radius:7px }
+.trail-dots .filled { background:#11947d }
+.trail-dots .now { background:#8859e8; outline:1px solid #6539c2; outline-offset:1px }
+.trail-picture {
+  width:clamp(44px,15vw,71px); flex:none; aspect-ratio:1; display:grid; place-items:center;
+  background:#e4edff; border-radius:30%;
+}
+.trail-picture svg { width:83%; height:83% }
+.trail-list li:nth-child(3n+2) .trail-picture { background:#fff2ce }
+.trail-list li:nth-child(3n) .trail-picture { background:#dcfbf5 }
+.trail-list .trail-hear { background:#f0edff }
+.explorer-dialog .trail-hear[aria-pressed=true] { background:#512daf; color:white }
+.trail-filters { display:flex; margin:12px 10px; gap:5px }
+.trail-filters button { flex:1; white-space:nowrap; padding:1px 3px; font-size:clamp(14px,4vw,18px); box-shadow:0 2px #d7d4eb }
+.trail-filters [aria-pressed=true] { background:#5938c2; box-shadow:0 3px #322374; color:white }
+.trail-result { margin:0 12px; text-align:center }
+.trail-scene {
+  background:radial-gradient(ellipse at 52% 77%,#673ed0 3%,transparent 47%),
+    linear-gradient(#2763c633,#5a3b9999),url(./assets/park-horizon.webp) center 71%/cover;
+  border-radius:22px; position:relative; height:clamp(124px,24dvh,211px); overflow:hidden;
+}
+.trail-scene .pup { position:absolute; width:42%; height:86%; bottom:-4%; right:-2%; transform:rotate(7deg) }
+.trail-scene span {
+  display:grid; place-items:center; height:77%; aspect-ratio:1; border-radius:50%; position:absolute; left:22%; bottom:13%;
+  background:linear-gradient(130deg,#fff,#fff6ae); border:4px solid white; box-shadow:0 6px #efab32,0 13px 22px #16185947;
+}
+.trail-scene .art { width:84%; height:84% }
+.trail-scene .trail-hear { position:absolute; left:9px; bottom:9px; box-shadow:0 3px #31257178 }
+.trail-result h3 { font-size:clamp(20px,5.3vw,26px); margin:12px 0 4px; line-height:1.3 }
+.trail-result p { font-size:17px; margin:0 4px; line-height:1.55; text-wrap:balance }
+.trail-go { display:flex; margin:16px 0; gap:10px }
+.trail-go button { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:8px 3px; color:#452493; box-shadow:0 4px #d9cff6; font-size:clamp(15px,4.4vw,20px) }
+.trail-go [data-begin] { color:#482c04; background:linear-gradient(#fff080,#ffc139); box-shadow:0 4px #e58f34 }
+.trail-notice { margin:0; text-align:center }
+.trail-notice:not(:empty) { padding:8px }
+@media(max-width:350px) {
+  .trail-list .trail-resume { gap:7px }
+  .trail-resume>svg { display:none }
+  .trail-top { padding:10px 8px }
+  .trail-scene span { left:16% }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.still) .trail-scene span { animation:reveal-choice .52s cubic-bezier(.21,1.38,.54,1) }
+}
+@keyframes reveal-choice { from { transform:translateY(75%) rotate(-26deg) scale(.38); opacity:.25 } }
+.hero .idea-sample {
+  width:46px; height:46px; padding:0; border:2px solid #ffffff9c; display:grid; place-items:center;
+  color:#fff; border-radius:50%; background:#ffffff18;
+}
+.hero .idea-sample[aria-pressed=true] { color:#34266a; background:#ffe283 }
+.idea-sample svg { height:25px; width:25px }
+.journey-complete .reading-invitation {
+  display:flex; align-items:center; justify-content:center; margin:12px auto 20px; width:fit-content; max-width:100%;
+  background:linear-gradient(135deg,#fff,#e3fffa); color:#11495b; font-size:clamp(17px,3vw,22px);
+  font-weight:800; border:2px solid #59cfcb; border-radius:22px; padding:9px 14px; gap:9px;
+  box-shadow:0 4px #47abaa;
+}
+.reading-invitation span { display:flex }
+.reading-invitation span svg { width:clamp(35px,8vw,54px); height:auto }
+.reading-invitation .ui-icon { flex:none; width:24px; height:24px }
+@media(max-width:379px) {
+  .home-page .idea-actions:not(.has-draft) { gap:5px }
+  .home-page .idea-actions .more-ideas .ui-icon { display:none }
+}

@@ -156,7 +156,7 @@ export function recommendAdventure(options) {
   return personalizedAdventures(options)[0];
 }
 
-export function latestPlayedDraft({ drafts, journeyDrafts, numberDrafts, scienceDrafts, picnicDrafts = {}, deliveryDrafts = {}, boatyardDrafts = {}, theaterDrafts = {}, playDrafts = {}, writingDrafts = {} }) {
+export function playedDrafts({ drafts, journeyDrafts, numberDrafts, scienceDrafts, picnicDrafts = {}, deliveryDrafts = {}, boatyardDrafts = {}, theaterDrafts = {}, playDrafts = {}, writingDrafts = {} }) {
   return [
     ...pendingWriting(writingDrafts, LETTERS),
     ...Object.entries(playDrafts).filter(([, d]) => playedActivity(d))
@@ -170,5 +170,9 @@ export function latestPlayedDraft({ drafts, journeyDrafts, numberDrafts, science
     ...Object.entries(deliveryDrafts).filter(([, d]) => d.at > 0).map(([path, value]) => ({ kind: 'delivery', path, value })),
     ...Object.entries(boatyardDrafts).filter(([, d]) => d.at > 0).map(([path, value]) => ({ kind: 'boatyard', path, value })),
     ...Object.entries(theaterDrafts).filter(([, d]) => d.at > 0).map(([path, value]) => ({ kind: 'theater', path, value })),
-  ].filter(draft => isChapterAvailable(draft.kind)).sort((a, b) => b.value.at - a.value.at)[0];
+  ].filter(draft => isChapterAvailable(draft.kind)).sort((a, b) => b.value.at - a.value.at);
+}
+
+export function latestPlayedDraft(options) {
+  return playedDrafts(options)[0];
 }
