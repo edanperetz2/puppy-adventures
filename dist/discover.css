@@ -1,0 +1,105 @@
+/* The same four destinations in both device themes. */
+.discover-bar, .discover, .lesson {
+  --accent:var(--green-dark); --tint:color-mix(in srgb,var(--accent) 8%,white);
+  width:min(95%,920px); margin-inline:auto; box-sizing:border-box;
+}
+.discover-bar {
+  display:flex; align-items:center; gap:8px; padding:14px 0; direction:rtl;
+}
+.discover-bar button {
+  display:flex; align-items:center; justify-content:center; gap:8px; color:var(--ink);
+  min-width:46px; height:46px; border-radius:24px; background:white; border:1px solid var(--line); padding:0 10px;
+  font-weight:600; font-size:15px; box-shadow:var(--lift);
+}
+.discover-bar .theme-button {width:46px}
+.discover-bar .discover-brand {margin-inline-end:auto; padding:0; border:0; background:none; box-shadow:none; font-size:18px}
+.discover-brand img,.discover-brand .ui-icon {width:38px; height:38px; border-radius:13px}
+.discover-brand .ui-icon {background:var(--accent);color:white;padding:8px}
+.discover-bar .travel-buddy {margin:0; padding:4px}
+.discover {padding:0 0 18px;display:flex;flex-direction:column;gap:clamp(12px,2vh,24px)}
+.discover-banner {
+  --night:#251655; position:relative; isolation:isolate; color:white; background:var(--night);
+  padding:0 5%; border-radius:30px; overflow:hidden; display:flex; align-items:center;
+  min-height:clamp(135px,22svh,235px); box-shadow:0 12px 30px #30257221;
+}
+[data-theme=classic] .discover-banner {--night:#144943}
+.discover-banner::after {content:'';position:absolute;inset:0;background:url('./assets/orbit-stars.svg') right center/auto 100%;z-index:-2;opacity:.55}
+.discover-picture {position:absolute;left:0;top:0;width:65%;height:100%;z-index:-1;background:url('./assets/orbit-puppies.webp') center 48%/cover}
+.discover-picture:after {content:'';position:absolute;inset:0;background:linear-gradient(to left,var(--night),transparent 32%)}
+.discover-banner h1 {color:inherit;font-size:clamp(32px,5.3vw,58px);line-height:1.4;margin:0;letter-spacing:-.02em}
+.discover-banner p {margin:0;color:#ffdf7c;font-size:clamp(20px,3vw,31px);font-weight:600}
+.discover-grid,.discover-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vh,24px)}
+.discover-card,.discover-list button {
+  position:relative; isolation:isolate; overflow:hidden; text-align:start;
+  padding:0;box-shadow:0 5px 0 var(--base,#dcdaf3),0 10px 19px #23145412;
+  background:#fff;color:var(--ink);border-radius:26px; border:2px solid white;
+  transition:transform .2s;
+}
+.discover-card {display:flex;flex-direction:column;min-height:clamp(190px,30svh,295px)}
+.discover-card.hebrew,.discover-banner.hebrew {--base:#d6caff; --frame:0 0}
+.discover-card.english,.discover-banner.english {--base:#bee3ff;--frame:100% 0}
+.discover-card.math,.discover-banner.math {--base:#9fe2d4;--frame:100% 100%}
+.discover-card.album {--base:#ffd1da;--frame:100% 100%}
+.discover-banner:not(.hello) .discover-picture,.discover-scene {
+  background-image:url('./assets/orbit-subjects.webp');background-size:200% auto;background-position:var(--frame)
+}
+.discover-banner:not(.hello) .discover-picture {width:55%;aspect-ratio:16/9;height:auto;top:50%;transform:translateY(-50%)}
+.discover-scene {position:absolute;top:calc(50% - 28px);left:50%;transform:translate(-50%,-50%);width:max(100%,calc((min(30svh,295px) - 53px)*1.8));min-width:252px;aspect-ratio:16/9;z-index:-1}
+.discover-card.album .discover-scene {background-image:url('./assets/orbit-rewards.webp')}
+.discover-label {background:#fff;margin-top:auto;display:flex;gap:8px;align-items:center;font-size:clamp(21px,3vw,31px);height:60px;width:100%;padding-inline:5%;font-weight:800}
+.discover-label b{font-size:16px;background:#fce5f3;color:#932656;border-radius:20px;padding:3px 10px}
+.discover-label .ui-icon,.discover-list button>.ui-icon{margin-inline-start:auto;color:var(--accent);flex:none}
+.discover-list button {display:flex;padding:18px;align-items:center;gap:14px;font-size:clamp(21px,3vw,30px);font-weight:800}
+.discover-list small {display:block;font-size:0.7em;font-weight:500;color:var(--muted);padding-top:4px}
+.discover-list i {background:#eee7ff;color:#7144ce;border-radius:24px;display:grid;place-items:center;width:85px;aspect-ratio:1;flex:none;font-size:36px;font-style:normal}
+.discover-list button:nth-child(2) i {background:#dcf6f0;color:#097766}
+.discover-list button:nth-child(3) i {background:#fff0ce;color:#a05320}
+.discover-list button:nth-child(4) i {background:#fce2ee;color:#aa2d63}
+.discover-list i svg {max-width:86%;max-height:80px}
+@media (hover:hover){.discover button:hover{transform:translateY(-4px)}}
+.discover button:active{transform:translateY(3px)}
+@media(max-width:740px) {
+  .discover-bar,.discover,.lesson{width:93%}
+  .discover-bar{gap:5px;padding:10px 0}
+  .discover-bar .discover-brand{font-size:14px;line-height:1.1;gap:5px}
+  .discover-brand span{max-width:76px;text-align:start}
+  .discover-parent span{display:none}
+  .discover-bar .travel-buddy + .discover-brand span {display:none}
+  .discover-banner {border-radius:22px;padding:0 4%;min-height:clamp(122px,20svh,215px)}
+  .discover-banner.hello .discover-picture{background-image:url('./assets/orbit-puppies-mobile.webp');width:63%;background-size:auto 100%}
+  .discover-banner.hello .discover-picture:after{background:linear-gradient(to left,var(--night),transparent 19%)}
+  .discover-banner h1{font-size:clamp(23px,6vw,38px)}
+  .discover-banner p{font-size:clamp(15px,4vw,26px)}
+  .discover-grid{gap:14px 9px}
+  .discover-card{border-radius:19px;min-height:clamp(156px,28svh,258px)}
+  .discover-label{font-size:clamp(16px,4.6vw,24px);height:50px;gap:4px;padding-inline:6%}
+  .discover-label b{font-size:13px;padding:4px 6px}
+  .discover-label svg{width:17px}
+  .discover-scene{top:calc(50% - 24px);width:max(100%,calc((min(28svh,258px) - 44px)*1.78));min-width:205px}
+  .discover-list{grid-template-columns:1fr;gap:13px}
+  .discover-list button{border-radius:20px;gap:15px;padding:8px 13px}
+  .discover-list i{width:clamp(54px,8.5svh,74px);font-size:26px;border-radius:17px}
+  .discover-list i svg {height:90%}
+}
+@media(max-width:380px){.discover-label .ui-icon{display:none}.discover-bar .discover-brand span{font-size:13px}.discover-label{font-size:15px}}
+@media(orientation:landscape) and (max-height:530px){
+  .discover-bar{padding:4px 0}
+  .discover-banner{display:none}
+  .discover-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .discover-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .discover-card{min-height:185px}
+  .discover-scene{min-width:255px}
+  .discover-label{font-size:16px}
+  .discover-label .ui-icon{display:none}
+}
+@media(max-width:610px){
+ .discover-label b{position:absolute;top:8px;left:8px;padding:4px 10px;color:#74205e;background:#fff9;backdrop-filter:blur(12px)}
+ .discover-card.album .discover-label{white-space:nowrap}
+ .discover-banner:not(.hello) .discover-picture {width:max(65%,35.7svh)}
+ .discover-banner:not(.hello){min-height:min(20svh,34vw)}
+ .discover-banner:not(.hello) .discover-picture:after {background:linear-gradient(to left,var(--night),transparent 36%)}
+}
+@media(max-width:460px){
+ .discover-banner:not(.hello) .discover-picture{width:67%}
+ .discover-banner:not(.hello){min-height:34vw}
+}

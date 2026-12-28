@@ -16,7 +16,7 @@ const learningChange = /^learning-change:[0-9a-f-]{36}$/iu;
 const profileKeys = new Set([
   GAME_KEY, FAMILY_KEY, STITCH_KEY, PIKACHU_KEY, BACKUP_REMINDER_KEY, 'puppy-sticker-shelf-v1', 'puppy-sticker-studio-v1', 'puppy-local-reset-v1', 'puppy-local-album-floor-v1',
   `${FAMILY_KEY}-check`, `${FAMILY_KEY}-retry`, `${FAMILY_KEY}-creation-retry`, `${FAMILY_KEY}-joining`,
-  'name-recording', 'learning-state', 'learning-state-retry',
+  'name-recording', 'learning-state', 'learning-state-retry', 'puppy-pace-v3',
 ]);
 const allowedKey = key => profileKeys.has(key) || learningChange.test(key) || trialKey.test(key)
   || awardKey.test(key) || /^ariel-play-v1:(detective|bridge|verbs|postcard|neta|basket|bob|flight|train-animals|train-lights|train-signs)$/u.test(key);
