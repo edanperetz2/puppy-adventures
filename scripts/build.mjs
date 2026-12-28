@@ -6,6 +6,14 @@ import { build } from 'esbuild';
 import { archivedAssets, offlineFiles, styleLinks, scriptLinks } from './prepare-offline.mjs';
 import '../dist/narration-mp3.js';
 import { CLIPS } from '../dist/content.js';
+import { VOCABULARY_ART } from '../dist/vocabulary-art.js';
+import { EXPANDED_ART } from '../dist/expanded-art.js';
+import { pictureSheet } from './picture-sheets.mjs';
+
+const sheets = new Map([
+  ['vocabulary-art.js', { name:'VOCABULARY_ART', ...pictureSheet(VOCABULARY_ART) }],
+  ['expanded-art.js', { name:'EXPANDED_ART', ...pictureSheet(EXPANDED_ART) }],
+]);
 
 const source = new URL('../dist/', import.meta.url);
 const site = new URL('../site/', import.meta.url);
@@ -24,6 +32,11 @@ const [scriptResult, styleResult] = await Promise.all([
   build({
     ...options, format: 'esm', entryPoints: [scripts[0][1].split('?')[0]],
     plugins: [{ name: 'local-modules', setup(build) {
+      // The two largest picture banks can load independently of JavaScript.
+      build.onLoad({ filter: /\/(vocabulary-art|expanded-art)\.js$/ }, ({path}) => {
+        const { name, drawings } = sheets.get(basename(path));
+        return { contents: `export const ${name} = Object.freeze(${JSON.stringify(drawings)});` };
+      });
       // Release filenames are content-hashed. A module with an old query
       // suffix is the same source file, and must run just once in the bundle.
       build.onResolve({ filter: /^\.\/.*\.js\?v=/ }, args => ({ path: resolve(args.resolveDir, args.path.split('?')[0]) }));
@@ -35,17 +48,18 @@ const [script] = scriptResult.outputFiles;
 const [style] = styleResult.outputFiles;
 const assets = [script, style].map(file => `./${basename(file.path)}`);
 const [scriptUrl, styleUrl] = assets;
+for (const {url} of sheets.values()) assets.push(url);
 const page = html.replace(styleLinks, (_, path) => path === stylePaths[0] ? `<link rel="stylesheet" href="${styleUrl}">` : '').replace(scriptLinks, `<script type="module" src="${scriptUrl}"></script>`);
 // The release already includes bundled modules. Keep the independent worker
 // entry points and their imports, including the shared name pronunciation code.
-const bundled = new Set([...Object.keys(scriptResult.metafile.inputs), ...Object.keys(styleResult.metafile.inputs)]);
+const bundled = new Set(['vocabulary-custom-art.js', ...Object.keys(scriptResult.metafile.inputs), ...Object.keys(styleResult.metafile.inputs)]);
 const omit = file => file === 'assets/audio/manifest.json' ||
   (file.startsWith('assets/') && archivedAssets.test(file.slice('assets/'.length))) ||
   (bundled.has(file) && /\.(js|css)$/.test(file) && !/^(name-voice-|narration-mp3\.js$|sw\.js$)/.test(file));
 
 // Also trim these copies from a previous local build. Only touch generated output.
 for (const file of await readdir(site, { recursive: true })) {
-  if (omit(file.replaceAll('\\', '/')) || (/^game-[A-Z0-9]+\.(js|css)$/.test(file) && !assets.includes(`./${file}`))) {
+  if (omit(file.replaceAll('\\', '/')) || (/^game-[A-Z0-9]+\.(js|css|svg)$/.test(file) && !assets.includes(`./${file}`))) {
     await unlink(resolve(sitePath, file));
   }
 }
@@ -53,6 +67,7 @@ await cp(source, site, { recursive: true, filter: name =>
   !omit(relative(sourcePath, name).replaceAll('\\', '/')) && !/^offline(?:-(?:core|audio))?\.json$/.test(basename(name)) });
 await Promise.all([
   writeFile(new URL('index.html', site), page),
+  ...Array.from(sheets.values(), ({url,contents}) => writeFile(new URL(url, site), contents)),
   ...[script, style].map(file => writeFile(file.path, file.contents)),
 ]);
 const core = await offlineFiles(site, assets, source);
