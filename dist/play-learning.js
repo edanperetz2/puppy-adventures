@@ -7,6 +7,13 @@ export function playObservation(kind,round) {
   const {data,index}=round;
   if(kind.startsWith('train-'))return trainObservation(kind.slice(6),round);
   if(kind==='postcard' && index!==4)return null;
+  if(kind==='flight') {
+    if(index===5)return null; // Any stamp completes the gift.
+    const [domain,target]=[['english',data.recipient],['math','stars-'+data.goal],['letters',data.word],
+      ['english',data.path.join('-')],['english',data.color]][index];
+    const info={domain,item:'flight:'+target,eventId:round.id+':play:'+index};
+    return {info,kind:round.helped.includes(index)?'helped':'independent',mode:''};
+  }
   if(kind==='bob') {
     // Decorating the puppy's home is a creative choice.
     if(index===5)return null;

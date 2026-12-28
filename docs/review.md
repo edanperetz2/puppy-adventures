@@ -55,6 +55,14 @@ Timing compares three fresh visits per version on the same 390-pixel phone emula
 | 16 · Carriage lights | Switch stars on or off and check the sum against the target. | Batch B |
 | 17 · Hebrew signs | Build words from tiles, first with a model and then with a picture and recording. | Batch B |
 
+### Super Wings in 2.45.0
+
+Open **מטוסי על** on Home or My Journey, search for Jett or Dizzy in the guide, or follow `#play/flight`. Tap the aircraft to visit the crew. Choose any flyer and tap the large picture to replay the trick. Close the crew and check that the same question is waiting.
+
+On the first trip, choose the rabbit and pack three stars. Try adding an extra star and removing it before checking. Fill the missing **ס** in **מסוק**. Pick the mountain, reload, choose Continue and visit the island. Choose the blue parachute and any stamp. Look for that stamp when the parcel lands. After finishing, tap Jett and Dizzy separately or replay with **עוד נחיתה**. A test album starting at 173 should still have the same first 173 stickers and one new sticker after every replay.
+
+The game keeps the unfinished flight on this device. Only the five learning steps contribute to the parent report. Test both themes, reduced motion, muted sound and an offline reload after installation.
+
 ### Reviewing both batches in 2.44.0
 
 Use a separate test profile. No pairing is needed. On the sticker shelf choose an earned sticker, tap **לאהובות** and **לקחת איתי**, and look for its original number and its picture in the header. These preferences and unfinished games stay on this device.

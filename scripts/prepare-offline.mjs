@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { CLIPS } from '../dist/content.js';
 import { STORY_CLUE_CLIPS } from '../dist/story-clue-content.js';
 import { WORD_FORM_CLIPS } from '../dist/word-form-audio.js';
+import { flightClips } from '../dist/flight-rules.js';
 import { trainClips } from '../dist/train-rules.js';
 import { PLAY_CUES } from '../dist/play-cues.js';
 import { narrationOnsets } from './narration-onsets.mjs';
@@ -17,7 +18,7 @@ const starter = ['welcome', 'meet-friends', 'choose-activity', 'try-again', 'cor
   'number-workshop-count-hint', 'number-0', 'number-1', 'number-2', 'picnic-welcome', 'picnic-finish',
   ...['star','heart','flower','apple','carrot','pear'].map(id => 'he-' + id),
   'profile-good-luck-ariel', 'pikachu-greeting', ...Object.keys(STORY_CLUE_CLIPS), ...Object.keys(WORD_FORM_CLIPS),
-  ...trainClips, ...Object.keys(PLAY_CUES), ...Array.from({length: 7}, (_, i) => 'number-' + (i + 3)),
+  ...flightClips, ...trainClips, ...Object.keys(PLAY_CUES), ...Array.from({length: 7}, (_, i) => 'number-' + (i + 3)),
   ...['cat','dog','fish','horse','rabbit','butterfly','turtle','snail'].map(id => 'he-' + id)];
 export const archivedAssets = /^(?:game-guide\.png|game-guide-(?:six|ariel)\.webp|rubik-\d+\.ttf)$/;
 const narrationFolder = './assets/audio/';

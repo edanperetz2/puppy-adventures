@@ -13,6 +13,11 @@ import { isChapterAvailable, isPracticeAvailable } from './availability.js';
 import { THEATER_PROPS, THEATER_SETS, theaterRecall } from './theater.js';
 export function itemLabel(id){
   const parts=id.split(':'),last=parts.at(-1);
+  if(parts[0]==='flight'){
+    const label=last.startsWith('stars-')?last.slice(6)+' כוכבים':last==='helicopter'?'האות ס במסוק'
+      :last==='airplane'?'האות ט במטוס':last.split('-').join(' → ');
+    return 'מטוסי על · '+label;
+  }
   if(parts[0]==='train'){
     const [first,second]=last.split('-');
     if(parts[1]==='lights')return `רכבת הכוכבים · מ־${first} עד ${second} אורות`;

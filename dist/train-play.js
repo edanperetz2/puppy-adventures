@@ -1,3 +1,4 @@
+import { fitTask } from './play-round.js';
 import { art, uiIcon } from './art.js';
 import { hebrewText } from './hebrew-display.js';
 import { trainScene } from './train-art.js';
@@ -114,19 +115,6 @@ export function anotherRide(button,narrator) {
   void scene.offsetWidth;
   scene.classList.add('rail-moving');
   void narrator.say(next.key==='animals'?'en-train':'he-train');
-}
-
-// Leave room for touch controls on a short phone while keeping Back in view.
-// Wait for the shared round shell to place its heading and the Next button.
-function fitTask(ctx,body) {
-  const frame=requestAnimationFrame(()=>{
-    const page=body.closest('main');
-    if(!page || !body.isConnected)return;
-    const bottom=(page.querySelector('[data-next-play]')||body).getBoundingClientRect().bottom;
-    if(bottom>window.innerHeight-10 && page.getBoundingClientRect().top>0)
-      page.scrollIntoView({block:'start',behavior:'instant'});
-  });
-  return ()=>cancelAnimationFrame(frame);
 }
 
 export const trainGames=Object.fromEntries(stations.map(station=>{

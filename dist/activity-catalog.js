@@ -14,6 +14,7 @@ import { detectivePlay } from './detective-play.js';
 import { bridgePlay } from './bridge-play.js';
 import { verbPlay } from './verb-play.js';
 import { trainGames } from './train-play.js';
+import { flightPlay } from './flight-play.js';
 import { builderPlay } from './builder-play.js';
 import { netaPlay, basketPlay } from './river-adventures.js';
 import { postcardPlay } from './postcard-play.js';
@@ -174,6 +175,7 @@ const activities = [
   lab(postcardPlay, 'letters', 'post-recipient', 'כּוֹתְבוֹת וּמְקַשְּׁטוֹת גְּלוּיָה לְחָבֵר.', ['Ariel’s post office', 'Write and decorate a postcard for a friend.']),
   ...stories,
   DAILY_ACTIVITY,
+  lab(flightPlay, 'my-journey', 'he-airplane', 'טָסוֹת עִם גֶ׳ט וְדִיזִי, אוֹרְזוֹת כּוֹכָבִים וְשׁוֹלְחוֹת מַתָּנָה בְּמִצְנָח.', ['Super Wings', 'Fly with Jett and Dizzy, pack stars, follow a route and deliver a gift by parachute. Tap to play with Donnie, Jerome, Mira and the Super Pets.']),
   lab(builderPlay, 'my-journey', 'he-house', 'בּוֹנוֹת מְלוּנָה לְלוּלִי עִם בּוֹב. לוֹחֲצוֹת עַל הַמְּכוֹנוֹת וְשׁוֹמְעוֹת צְבָעִים בְּאַנְגְּלִית.', ['Bob the Builder', 'Build a doghouse for Luli. Tap a machine to play with Bob’s crew and hear colors in English.']),
   lab(netaPlay, 'my-journey', 'he-hammer', 'בּוֹנוֹת גֶּשֶׁר עִם נֶטַע הַבּוֹנָה. סוֹפְרוֹת וּמְגַלּוֹת מִלִּים בִּשְׁתֵּי שָׂפוֹת.', ['Neta’s bridge', 'Build with Neta the beaver. Count planks, hear English and complete a Hebrew sign.']),
   lab(basketPlay, 'my-journey', 'en-rabbit', 'עוֹקְבוֹת אַחַר רְמָזִים וּמוֹצְאוֹת אֶת סַל הַפִּיקְנִיק.', ['The missing picnic basket', 'Follow clues, collect carrots and crack the basket’s secret code.']),

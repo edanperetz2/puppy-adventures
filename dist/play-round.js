@@ -21,6 +21,19 @@ export function startPlay(storage, game, again=false, mathMax) {
   if(saved && !(again && saved.done))return saved;
   return {version:1,id:crypto.randomUUID(),index:0,solved:false,done:false,at:Date.now(),helped:[],data:game.create(Math.random,!saved,mathMax)};
 }
+// Leave room for touch controls on a short phone while keeping Back in view.
+// Wait for the shared round shell to place its heading and the Next button.
+export function fitTask(ctx,body) {
+  const frame=requestAnimationFrame(()=>{
+    const page=body.closest('main');
+    if(!page || !body.isConnected)return;
+    const bottom=(page.querySelector('[data-next-play]')||body).getBoundingClientRect().bottom;
+    if(bottom>window.innerHeight-10 && page.getBoundingClientRect().top>0)
+      page.scrollIntoView({block:'start',behavior:'instant'});
+  });
+  return ()=>cancelAnimationFrame(frame);
+}
+
 export function mountPlay(root,game,round,options) {
   let cleanup,disposed=false,finishing=false;
   const events=new AbortController();
@@ -32,7 +45,7 @@ export function mountPlay(root,game,round,options) {
   };
   const context=()=>{
     const index=round.index;
-    return {index,roundId:round.id,data:round.data,nikud:options.nikud,stickers:options.stickers(),buddy:options.buddy?.(),solved:round.solved,
+    return {index,roundId:round.id,assisted:round.helped.includes(index),data:round.data,nikud:options.nikud,stickers:options.stickers(),buddy:options.buddy?.(),solved:round.solved,
       save,render:paint,say,help(){if(!round.solved&&!round.helped.includes(index)){round.helped.push(index);save();}},
       solve(){if(disposed||round.index!==index||round.solved||round.done)return;round.solved=true;save();options.observe?.(round);paint();}};
   };

@@ -1,0 +1,246 @@
+/* The runway and the island share the same sky, including in the hangar. */
+.flight-entry, .flight-sky, .flight-hangar .crew-land {
+  background:linear-gradient(#268cf3,#65c9ff 38%,#c0efff 66%,#8cdee8);
+}
+.sky-horizon { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.flight-entry {
+  container-type:inline-size; position:relative; isolation:isolate; margin:18px auto;
+  overflow:hidden; border-radius:27px; box-shadow:0 6px 20px #29215a22; background:#133c90;
+}
+.flight-banner {
+  position:absolute; inset:0 0 0 auto; width:65%; z-index:-1;
+  background:linear-gradient(#1786f7,#88e4ff 66%,#affbff);
+}
+.flight-banner::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg,#133c90,transparent 39%),linear-gradient(0deg,#00185450,transparent 25%);
+}
+.flight-banner .sky-craft { position:absolute; z-index:1; filter:drop-shadow(0 5px 3px #06205e4d) }
+.flight-banner .sky-jett { width:61%; height:82%; bottom:4%; right:5%; transform:rotate(-10deg) }
+.flight-banner .sky-dizzy { width:42%; height:63%; top:1%; right:52%; transform:rotate(9deg) }
+.flight-entry button {
+  color:white; display:flex; width:100%; min-height:160px; justify-content:center; align-items:center; flex-direction:column;
+  gap:10px; padding:15px 60% 19px 0; border:0; box-shadow:none; background:none; line-height:1.15;
+}
+#flight-title {
+  font-weight:800; font-size:clamp(25px,5.9cqw,37px); transform:rotate(-3deg);
+  text-shadow:0 2px #2067ae,0 4px #041c66,0 7px 6px #0d125e6b; display:block; white-space:nowrap;
+}
+#flight-title small { display:block; font-size:.52em; color:#ffe873; font-weight:800; letter-spacing:.015em }
+#fly-now {
+  display:flex; gap:8px; align-items:center; justify-content:center; font-weight:750; white-space:nowrap;
+  color:#1a3262; border-radius:17px; padding:6px 14px; font-size:clamp(16px,2.4cqw,21px); min-height:45px;
+  background:linear-gradient(#fff59a,#ffbf2e); box-shadow:0 4px #d86c19,0 7px 13px #140e5344;
+}
+#fly-now svg { width:23px; height:23px }
+#fly-now .art { width:34px; height:34px }
+.flight-entry button:active #fly-now { transform:translateY(3px); box-shadow:0 1px #d86c19 }
+.flight-entry button:focus-visible { outline:4px solid #ffc755; outline-offset:-5px; border-radius:26px }
+@container (min-width:720px) {
+  .flight-banner .sky-horizon>circle { display:none }
+  .flight-banner::before {
+    content:""; position:absolute; width:70px; aspect-ratio:1; right:10%; top:4%; background:#ffdf66;
+    border:4px solid #fff9bc; box-shadow:0 0 0 15px #fff2b53a; border-radius:50%;
+  }
+}
+@container (max-width:560px) {
+  .flight-banner { width:63% }
+  .flight-banner .sky-jett { right:-1%; width:73%; height:74%; bottom:1% }
+  .flight-banner .sky-dizzy { right:43%; width:50%; height:50%; top:0 }
+  .flight-entry button { min-height:152px; padding-right:56%; gap:16px }
+  #fly-now { gap:3px; padding:4px 7px; font-size:clamp(14px,4.1cqw,18px) }
+  #fly-now .art { width:24px; height:24px }
+  #fly-now svg:last-child { width:17px }
+  #flight-title { font-size:clamp(22px,7cqw,30px) }
+}
+@container (max-width:310px) { #fly-now svg:last-child { display:none } }
+
+.flight-sky .crew-call {
+  position:absolute; left:6%; top:3%; width:43%; height:91%; z-index:1; display:flex;
+  padding:0; flex-direction:column; background:none; box-shadow:none; border-radius:20%;
+  gap:0; align-items:center; justify-content:center; color:#16346b;
+}
+.flight-sky .crew-call .sky-craft { max-height:32cqw; filter:drop-shadow(0 1cqw .7cqw #0b256944) }
+.flight-sky .crew-call:enabled:active { transform:scale(.95) }
+.flight-sky .crew-call:focus-visible { outline:3px solid #fff176 }
+.flight-sky .river-passenger { left:1.2%; width:12.8%; bottom:3%; transform:rotate(-8deg) }
+.flight-friend,.flight-envelope {
+  position:absolute; width:24%; aspect-ratio:1; bottom:16%; right:16%; filter:drop-shadow(0 1cqw .65cqw #1a395457);
+}
+.flight-sky.step-0 .flight-friend { width:28%; bottom:12% }
+.flight-sky:is(.step-1,.step-2,.step-4,.step-5) .flight-friend { right:9% }
+.flight-friend .art { width:100%; height:100% }
+.flight-envelope {
+  display:grid; place-items:center; bottom:24%; width:27%; aspect-ratio:1.45; border-radius:2cqw;
+  transform:rotate(9deg); background:#fff6ce; border:1cqw solid #fff;
+}
+.flight-envelope::before {
+  content:""; position:absolute; inset:0; clip-path:polygon(0 0,100% 0,50% 73%);
+  background:linear-gradient(#fff,#ffdb8c);
+}
+.flight-envelope b {
+  position:relative; color:white; background:#ef2c4b; border-radius:50%; width:45%; aspect-ratio:1;
+  display:grid; place-items:center; font-weight:800; font-size:7.4cqw; box-shadow:0 .6cqw #b71639;
+}
+.flight-parcel {
+  background:linear-gradient(90deg,transparent 36%,#ec3751 36% 65%,transparent 65%),linear-gradient(#ea822d,#ffd649 57%,#f2a034);
+  width:14%; aspect-ratio:1.1; position:absolute; right:35%; bottom:15%; border-radius:10%;
+  border:1.4px solid #a94732; box-shadow:0 2px #713c3833;
+}
+.flight-parcel::before {
+  content:""; position:absolute; left:-8%; width:116%; top:-7%; height:30%; border-radius:15%;
+  background:linear-gradient(90deg,#ffe872 39%,#f8374a 39% 62%,#ffdf47 62%);
+  box-shadow:0 .5cqw #66331930; border:1px solid #ab4e31;
+}
+.flight-stars {
+  position:absolute; display:flex; width:46%; height:10cqw; top:7%; right:4%; justify-content:center;
+}
+.flight-stars .art { width:20%; height:100%; filter:drop-shadow(0 .6cqw .3cqw #79432440) }
+.flight-route,.flight-route>svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.flight-stop {
+  position:absolute; left:44%; top:6%; width:16%; aspect-ratio:1; display:grid; place-items:center;
+  background:#153a80; color:white; border-radius:50%; border:.9cqw solid white; font-weight:800; font-size:7cqw;
+  box-shadow:0 .8cqw #193a795e;
+}
+.flight-stop:last-child { left:71%; top:39% }
+.flight-stop.reached { background:#defcef; border-color:#18af7b }
+.flight-stop .art { width:90%; height:90% }
+.chute-red { color:#f62548 }
+.chute-blue { color:#1678fa }
+.chute-green { color:#16ad3f }
+.chute-yellow { color:#ffcf00 }
+.flight-chute { display:block; position:relative; height:100%; aspect-ratio:116/120 }
+.flight-chute>svg { width:100%; height:88%; display:block }
+.flight-chute .flight-parcel { width:45%; right:27%; bottom:0; box-shadow:none; border-width:1px }
+.flight-sky .flight-chute { height:68%; position:absolute; bottom:15%; right:30% }
+.flight-parcel>span {
+  position:absolute; display:grid; place-items:center; background:white; width:73%; aspect-ratio:1; top:14%; left:14%;
+  border-radius:50%; border:1px dashed #ff7963; transform:rotate(-10deg);
+}
+.flight-parcel .art { width:100%; height:100% }
+.flight-escort button {
+  position:absolute; width:20%; height:35%; min-height:44px; top:2%; right:1%; padding:0;
+  border:0; background:none; box-shadow:none; z-index:1;
+}
+.flight-escort button:first-child { right:21%; top:0 }
+.flight-escort .sky-jett { transform:rotate(-12deg) }
+.flight-escort .sky-dizzy { transform:rotate(14deg) }
+.flight-sky.landed .flight-friend { width:21%; right:10% }
+.flight-sky.landed .flight-chute { right:31%; height:61% }
+.flight-sky .river-sparks { left:40%; top:21% }
+.flight-sky .river-sparks b { left:46cqw; top:4cqw }
+.flight-sky .river-sparks i { left:29cqw; top:3cqw }
+.flight-ticket .river-launch svg { width:25px; height:25px }
+.flight-game .river-word .art { width:1.5em; height:1.5em }
+.flight-game .river-word[dir=rtl] { gap:4px }
+.flight-total,.flight-path,.flight-actions { display:flex; justify-content:center; align-items:center; gap:10px }
+.flight-total,.flight-path { font-size:clamp(18px,4.7vw,23px); font-weight:750; margin-bottom:12px }
+.flight-total b,.flight-path span {
+  background:#ebf3ff; color:#273a62; padding:5px 10px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center; gap:4px;
+}
+.flight-path .reached { background:#d2f4e3; color:#0a704c }
+.flight-path svg { width:1em; height:1em }
+.flight-path .now,.flight-total b:nth-child(2) { background:#174ca7; color:white }
+.flight-total em { font-size:.79em; font-weight:700; font-style:normal; color:#854512 }
+.flight-game .flight-pack button[aria-pressed=false] .art { filter:grayscale(.96); opacity:.65 }
+.flight-game .flight-pack button[aria-pressed=true] { background:#fff6c4; border-color:#ffbd2d; box-shadow:0 4px #e49b30 }
+.flight-game .flight-pack button { min-width:44px }
+.flight-game .flight-actions button { min-height:44px; margin-block:3px }
+
+.flight-hangar .crew-land::before { content:none }
+.flight-hangar .crew-land .sky-horizon { z-index:-1 }
+.flight-hangar .crew-land h2 {
+  font-size:clamp(18px,6.4cqw,28px); padding:1% 3%; border-color:white; border-radius:25px;
+  color:white; background:linear-gradient(#2982f5,#153d99); box-shadow:0 3px #062b794d; text-shadow:0 2px #0d3a86;
+}
+.flight-hangar .crew-land h2::before,.flight-hangar .crew-land h2::after { display:none }
+.flight-hangar .crew-land [data-crew-replay] { left:20%; width:60%; bottom:2%; height:71% }
+.flight-hangar [data-crew-replay] .crew-machine { filter:drop-shadow(0 4px 3px #13418d49) }
+.flight-hangar .crew-color.pink { --paint:#f258a3 }
+.flight-hangar .crew-caption bdi { white-space:nowrap }
+.flight-hangar .crew-caption:has(.crew-color + .crew-color) { font-size:clamp(13px,4.5cqw,18px); gap:4px }
+.flight-hangar .crew-caption:has(.crew-color + .crew-color) .crew-color { padding-inline:5px }
+@media(max-width:355px) {
+  .flight-game .river-board { padding-inline:5px }
+  .flight-game .flight-pack { gap:4px }
+  .flight-game .flight-total,.flight-game .flight-path { gap:5px; font-size:16px; margin-bottom:8px }
+  .flight-hangar .crew-caption { font-size:14px; gap:5px }
+  .flight-hangar .crew-land h2 { left:54% }
+}
+@media(max-height:500px) and (min-width:540px) {
+  .flight-hangar .crew-land h2 { font-size:clamp(18px,3vw,24px); left:54% }
+}
+@media (min-width:540px) and (max-height:500px) {
+  main.play-page:has(.flight-game) {
+    max-width:970px; width:98%; padding:4px; display:grid; column-gap:10px;
+    grid-template-columns:1fr 1fr; align-items:center;
+  }
+  .play-page:has(.flight-game) :is(.play-progress,.play-body,.play-next) { grid-column:1/-1; margin-block:5px 7px }
+  html main.play-page:has(.flight-game) .play-heading { margin:0; padding:3px 12px }
+  .play-page:has(.flight-game) .play-heading h1 { margin:0; font-size:21px }
+  .flight-game { display:grid; grid-template-columns:1fr 1fr; align-items:stretch }
+  .flight-game .flight-sky { aspect-ratio:auto; min-height:183px }
+  .flight-game .river-board { display:flex; flex-direction:column; justify-content:center; padding:5px }
+  .flight-game .river-board h2 { font-size:17px; margin-bottom:4px }
+  .flight-game .river-word { font-size:23px; margin-bottom:6px }
+  .flight-game .river-word .art { height:1.15em }
+  .flight-game :is(.river-choices,.river-pieces) { width:100%; margin-block:2px 5px; gap:6px }
+  .flight-game :is(.river-choices,.river-pieces) button { height:61px; padding:3px }
+  .flight-game .flight-total,.flight-game .flight-path { font-size:16px; margin-bottom:6px; gap:5px }
+  .flight-game .flight-actions button { margin:0 }
+}
+
+/* Movement stays inside the illustration. Buttons keep their full hit area
+   during takeoff, hovering, the landing and the in-dialog performances. */
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.still) :is(.flight-hangar [data-crew-replay],.flight-game.success .crew-call,.flight-sky.landed) {
+    & .sky-fuselage { transform-origin:120px 90px; animation:sky-launch 1.6s ease-in-out }
+    & .sky-arm { transform-origin:70px 98px; animation:sky-wave 1.6s ease-in-out }
+    & .sky-leg { transform-origin:93px 120px; animation:sky-gear 1.6s ease-in-out }
+    & .sky-wing { transform-origin:88px 65px; animation:sky-spread 1.6s ease-in-out }
+    & .sky-turbine { transform-origin:49px 52px; animation:sky-spin 1.45s ease-in-out }
+    & .sky-look { animation:sky-look 1.6s ease-in-out }
+    & .sky-donnie .sky-fuselage { animation-name:sky-work }
+    & .sky-donnie .sky-arm { animation-name:sky-tighten }
+    & .sky-dizzy .sky-fuselage { animation-name:sky-hover }
+    & .sky-rotor { transform-origin:48px 34px; animation:sky-rotor .17s linear 10 }
+    & .sky-sidekick { animation:sky-bounce 1.65s ease-in-out }
+    & .sky-jerome .sky-fuselage { animation-name:sky-roll }
+    & .sky-mira .sky-fuselage { animation-name:sky-dive }
+    & .sky-fan { transform-origin:49px 94px; animation:sky-spin 1.6s ease-in-out }
+    & .sky-bubbles { animation:sky-bubbles 1.6s ease-in-out }
+    & .sky-pet-pink,& .sky-pet-red { animation:sky-meet 1.7s ease-in-out; --fly:28px }
+    & .sky-pet-red { --fly:-28px }
+  }
+  html:not(.still) .flight-sky.landed .flight-chute { animation:sky-deliver 1.9s ease-out; transform-origin:50% 15% }
+  html:not(.still) .flight-sky.landed .flight-friend { animation:sky-cheer .5s 1.57s ease-in-out }
+  html:not(.still) .flight-sky.landed .river-sparks { animation:river-glint .48s 1.35s ease-in-out alternate 2 both }
+  html:not(.still) .flight-stop.reached, html:not(.still) .flight-stars .art:last-child { animation:sky-cheer .47s ease-in-out }
+}
+@keyframes sky-launch {
+  0% { transform:translate(-20px,14px) scale(.69) rotate(-13deg) }
+  40% { transform:translate(9px,-4px) scale(1.05) rotate(9deg) }
+  67% { transform:rotate(-7deg) }
+}
+@keyframes sky-wave { 29%,62% { transform:rotate(43deg) } 45%,85% { transform:rotate(14deg) } }
+@keyframes sky-gear { 6%,48% { transform:scaleY(.66) rotate(-20deg) } }
+@keyframes sky-spread { 0% { transform:rotate(-32deg) scale(.69) } 40% { transform:rotate(5deg) } }
+@keyframes sky-spin { to { transform:rotate(1080deg) } }
+@keyframes sky-look { 20%,33% { transform:translateX(-4px) } 59%,72% { transform:translate(3px,-2px) } }
+@keyframes sky-tighten { 20%,54% { transform:rotate(35deg) } 37%,71% { transform:rotate(-11deg) } }
+@keyframes sky-work { 27%,68% { transform:translateY(4px) rotate(-6deg) } 46% { transform:rotate(6deg) } }
+@keyframes sky-hover { 20%,68% { transform:translateY(-11px) rotate(8deg) } 46% { transform:translateY(2px) rotate(-5deg) } }
+@keyframes sky-rotor { 50% { transform:scaleX(.12) } }
+@keyframes sky-bounce { 29%,70% { transform:translateY(-10px) } 43% { transform:translateX(-4px) } }
+@keyframes sky-roll { 13% { transform:rotate(-17deg) } 47% { transform:scale(.7) rotate(165deg) } 78% { transform:rotate(372deg) } 100% { transform:rotate(360deg) } }
+@keyframes sky-dive { 17% { transform:rotate(-12deg) translateY(-9px) } 48% { transform:translate(9px,29px) scale(.68) rotate(16deg) } 80% { transform:translateY(-9px) } }
+@keyframes sky-bubbles { 0%,43% { opacity:0; transform:translateY(62px) } 68% { opacity:1 } 88% { transform:translateY(-25px); opacity:0 } }
+@keyframes sky-meet { 13% { transform:translateX(var(--fly)) } 51% { transform:translate(calc(var(--fly) * -.75),-8px) } 70% { transform:translateX(var(--fly)) } }
+@keyframes sky-cheer { 45% { transform:translateY(-16%) rotate(-7deg) scale(1.08) } }
+@keyframes sky-deliver {
+  from { transform:translate(-42%,-142%) rotate(-14deg) }
+  36% { transform:translate(14%,-56%) rotate(11deg) }
+  72% { transform:translate(-8%,-16%) rotate(-6deg) }
+  91% { transform:scaleY(.92) translateY(8%) }
+}

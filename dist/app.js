@@ -88,10 +88,11 @@ import { postcardPlay } from './postcard-play.js';
 import { closeCrew, openCrew } from './builder-crew.js';
 import { anotherRide, trainGames, trainEntry } from './train-play.js';
 import { conductor } from './train-art.js';
+import { flightPlay, flightEntry, openFlightCrew, replayLanding } from './flight-play.js';
 import { builderPlay } from './builder-play.js';
 import { netaPlay, basketPlay, riverEntry, riverCompanion } from './river-adventures.js';
 
-const playGames = {detective:detectivePlay,bridge:bridgePlay,verbs:verbPlay,postcard:postcardPlay,neta:netaPlay,basket:basketPlay,bob:builderPlay,...trainGames};
+const playGames = {detective:detectivePlay,bridge:bridgePlay,verbs:verbPlay,postcard:postcardPlay,neta:netaPlay,basket:basketPlay,bob:builderPlay,flight:flightPlay,...trainGames};
 const playDomains = {detective:'hebrew',bridge:'math',verbs:'english',postcard:'letters',neta:'math',basket:'hebrew',bob:'math'};
 let activePlay, playRound, playController, playOrigin;
 const gameStorage = openAriel();
@@ -892,6 +893,7 @@ function renderHome() {
       </div>
       <div class="hero-world">${heroImage()}<button class="text-button welcome-listen" data-action="welcome">${uiIcon('sound')} לחצי ונכיר את החברים</button></div>
     </section>
+    ${flightEntry(settings.nikud)}
     ${riverEntry(settings.nikud)}
     ${trainCard()}
     <div class="home-shortcuts">
@@ -2511,6 +2513,14 @@ app.addEventListener('click', event => {
     case 'train-ride':
       travel.clear();
       anotherRide(button,narrator);
+      break;
+    case 'flight-crew':
+      travel.clear();
+      openFlightCrew(button, settings.nikud, narrator);
+      break;
+    case 'flight-replay':
+      travel.clear();
+      replayLanding(button, narrator);
       break;
     case 'builder-crew':
       travel.clear();
