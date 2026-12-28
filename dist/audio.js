@@ -1,3 +1,4 @@
+import { lessonSpeech } from './lesson-voice.js';
 import { CLIPS } from './content.js?v=2.7.1-pepper';
 
 export class Narrator {
@@ -65,7 +66,7 @@ export class Narrator {
   }
 
   play(key, slow, sequence) {
-    const clip = typeof key === 'string' ? CLIPS[key] :
+    const clip = typeof key === 'string' ? (CLIPS[key] || lessonSpeech[key]) :
       typeof key?.source === 'string' && key.source.startsWith('blob:') ? key : null;
     if (!clip) return Promise.resolve(false);
     return new Promise(resolve => {
@@ -96,8 +97,8 @@ export class Narrator {
   }
 
   deviceVoice(key, slow, sequence) {
-    if (!('speechSynthesis' in window) || !CLIPS[key]) return Promise.resolve(false);
-    const clip = CLIPS[key];
+    if (!('speechSynthesis' in window) || !(CLIPS[key] || lessonSpeech[key])) return Promise.resolve(false);
+    const clip = CLIPS[key] || lessonSpeech[key];
     // Hebrew uses the reviewed recordings on every device. A device's TTS
     // would guess pronunciation again and could undo the reviewed readings.
     if (clip.lang === 'he-IL') return Promise.resolve(false);

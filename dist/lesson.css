@@ -64,3 +64,25 @@
   .lesson-actions .primary-button{min-height:49px;min-width:0;font-size:19px;flex:1;max-width:210px;padding:5px 12px}
   .lesson-path,.lesson-path button{font-size:14px;gap:3px}
 }
+.lesson-slots>div{flex:1;min-width:0;max-width:75px}
+.lesson-slots .lesson-tile{width:100%}
+.lesson-slots.match>div,.lesson-slots.collect>div{max-width:150px}
+.lesson-slots.match b{font-size:clamp(23px,4vw,32px);display:block;margin-bottom:6px;line-height:1.4}
+.lesson-slots.match button{max-width:none}
+.lesson-tiles.match {grid-template-columns:repeat(var(--cols),minmax(0,145px))}
+.lesson .word-handwriting{width:100%;height:clamp(40px,6svh,60px);max-width:145px}
+.lesson-clue .word-handwriting{max-width:100%;height:auto}
+.pen-sign .art{width:80px;height:auto}
+.read-row {display:flex;align-items:center;gap:6px;margin:0 auto 13px;max-width:530px}
+.read-row b{font-size:clamp(15px,4vw,20px);width:16%}
+.read-row .lesson-tile {flex:1}
+.read-row [aria-pressed=true]{background:var(--soft);border-color:var(--vio);box-shadow:0 3px 0 var(--vio)}
+.read-row .lesson-tile span,.lesson-tile span[role=img]{width:100%;display:grid;place-items:center}
+.read-row .art,.lesson-tile .art {width:90%;height:clamp(39px,6svh,60px)}
+.read-basket{display:grid;justify-items:center;width:90%;min-width:0}
+.read-basket>span{width:100%;font-size:16px;border-radius:4px 4px 12px 12px;border-top:4px solid #ffffff64;background:var(--basket);color:white;padding:4px 0 6px;transform:perspective(95px) rotateX(-12deg)}
+.read-basket>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;max-width:142px}
+.read-basket .art{height:clamp(38px,6svh,58px);max-width:100%}
+.read-basket .art:only-child{grid-column:1/-1}
+.lesson[data-lesson=read] h2{font-size:clamp(19px,4.8vw,31px);line-height:1.5}
+@media(max-width:450px){.read-basket>span{font-size:13px}.read-row{gap:4px}.lesson-slots>div{max-width:58px}}

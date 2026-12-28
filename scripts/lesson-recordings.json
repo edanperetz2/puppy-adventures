@@ -1,0 +1,194 @@
+{
+  "read-0": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "f48844ca41948f70fd87699d3c78a9388225662171bf27bf530fdadba7334b8f",
+    "source": "./assets/lessons/read-0.mp3",
+    "text": "הַנִּיחִי שְׁנֵי תַּפּוּחִים בַּסַּל הַיָּרֹק.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-1": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "8953aeb4b09cf459ea68806ec40a3dc653838803d47ba095aa83c7bf724e1305",
+    "source": "./assets/lessons/read-1.mp3",
+    "text": "שִׂימִי שְׁלוֹשָׁה כּוֹכָבִים בַּסַּל הַכָּחֹל.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-10": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "948f214ce6176bcdfe482727ce41c8c76474fc89a0791e6e13e9838a214672ee",
+    "source": "./assets/lessons/read-10.mp3",
+    "text": "הַנִּיחִי שְׁלוֹשָׁה כּוֹבָעִים בַּסַּל הָאָדֹם.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-11": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "d493effe878805cf7ce3aadcabfd98bee06d0169031198373b210a1ef57c6338",
+    "source": "./assets/lessons/read-11.mp3",
+    "text": "אִסְפִי שְׁנֵי כּוֹכָבִים לַסַּל הַסָּגֹל.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-12": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "7f386e8a2a02c825906253ba489c5ce613b86a13741f3eb2689858dece77b798",
+    "source": "./assets/lessons/read-12.mp3",
+    "text": "אֶל הַסַּל הַכָּחֹל הַעֲבִירִי אַרְבָּעָה סְפָרִים.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-13": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "29e460ee1d371bbde7ac305bb37f98d517eddc4661b602f6fbecb4d7a5b3fd1f",
+    "source": "./assets/lessons/read-13.mp3",
+    "text": "בַּסַּל הָאָדֹם הַנִּיחִי שְׁלוֹשָׁה עֶפְרוֹנוֹת בִּלְבַד.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-14": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "a8276d5ce11a3ee8141c2b55b052dc0b2f03a00271996f3c4dd440f5543d4244",
+    "source": "./assets/lessons/read-14.mp3",
+    "text": "הַכְנִיסִי אַרְבָּעָה תַּפּוּחִים אֶל הַסַּל הַסָּגֹל.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-15": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "3a977055268fbf17349c4366573868a4c97d5efcd136c39941049acd6393b1c2",
+    "source": "./assets/lessons/read-15.mp3",
+    "text": "בְּתוֹךְ הַסַּל הַיָּרֹק הַחְבִּיאִי שְׁנֵי מַפְתְּחוֹת.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-16": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "756b8dfc3c1ccd9d792f681c81b9cad2b1fa19104420eb7c171a215e2f0cfa15",
+    "source": "./assets/lessons/read-16.mp3",
+    "text": "לַסַּל הָאָדֹם הַכְנִיסִי רַק פֶּרַח אֶחָד.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-17": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "b1aadef349a15160453f2ed47f8ee40c15f968f3bdc6f90a16cc34c1a48e4f54",
+    "source": "./assets/lessons/read-17.mp3",
+    "text": "הַעֲבִירִי אַרְבָּעָה לְבָבוֹת אֶל הַסַּל הַכָּחֹל.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-18": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "c8bf11047f4b5aaa7eaddb2cc64319c483e9f272babcee17d29294e0437dbd47",
+    "source": "./assets/lessons/read-18.mp3",
+    "text": "בַּסַּל הַכָּחֹל חֲסֵרִים עוֹד שְׁנֵי גְּזָרִים.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-19": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "d361e921db38f3cac26343933bf6e7f5297d87ca850fde4b28fede4368fa4f07",
+    "source": "./assets/lessons/read-19.mp3",
+    "text": "בַּסַּל הָאָדֹם חֲסֵרִים עוֹד שְׁלוֹשָׁה אֲגָסִים.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-2": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "78838a1be0789cca40e96293b04f816c0da6c4f9e7ca55e107f0f39e67b77796",
+    "source": "./assets/lessons/read-2.mp3",
+    "text": "שִׂימִי כַּדּוּר אֶחָד בַּסַּל הָאָדֹם.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-20": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "c5a743c73b7730579d29b312422d288af86221f84ee1ff96fddaa9d9b6d710e9",
+    "source": "./assets/lessons/read-20.mp3",
+    "text": "טוֹפִי מְבַקֵּשׁ אַרְבָּעָה כַּדּוּרִים בַּסַּל הַיָּרֹק.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-21": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "26b79134876bfcdb355742db57cb8ad6f3e4d900bba2add6ad4679327d20b106",
+    "source": "./assets/lessons/read-21.mp3",
+    "text": "לוּלִי צְרִיכָה שְׁנֵי כּוֹבָעִים בַּסַּל הַסָּגֹל.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-22": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "fcbb198f8e0db09862a8089a38ec395f43a6e02502e6f1637e7310ac79fc67bb",
+    "source": "./assets/lessons/read-22.mp3",
+    "text": "בַּסַּל הַכָּחֹל חָסֵר רַק תַּפּוּחַ אֶחָד.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-23": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "0947097e9246bad2e0b6f5e2cbcc80463c2404d44bc30bb8f3f127d13208c5b1",
+    "source": "./assets/lessons/read-23.mp3",
+    "text": "בּוֹב רוֹצֶה אַרְבָּעָה כּוֹכָבִים בַּסַּל הָאָדֹם.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-3": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "3c91a295a8fd6b571e6cb718032f4951ede1c5d6e54e361b282a6b3ad8b1f15d",
+    "source": "./assets/lessons/read-3.mp3",
+    "text": "הַעֲבִירִי שְׁנֵי לְבָבוֹת לַסַּל הַסָּגֹל.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-4": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "861db04b4192fdf75e05b29b9f313c3d63c50ccde3b78477d9a18a98c4bdbcfd",
+    "source": "./assets/lessons/read-4.mp3",
+    "text": "אִסְפִי שְׁלוֹשָׁה פְּרָחִים לַסַּל הַיָּרֹק.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-5": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "5db4ef8831b0c71ee623c9cec0a4cbdfe1c184c0f37b601bd84ac7b209026bd6",
+    "source": "./assets/lessons/read-5.mp3",
+    "text": "הַחְזִירִי שְׁנֵי סְפָרִים לַסַּל הָאָדֹם.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-6": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "89d1476d7835474aaef54b89d07c284653f357937764225160014ab8ae173d7c",
+    "source": "./assets/lessons/read-6.mp3",
+    "text": "הַנִּיחִי אַגָּס אֶחָד בַּסַּל הַכָּחֹל.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-7": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "af50cfafbe5ba215465d75ce5d1bf6de07ad0f146ab2ad1287e998d298bb1c4a",
+    "source": "./assets/lessons/read-7.mp3",
+    "text": "הַעֲבִירִי שְׁלוֹשָׁה גְּזָרִים לַסַּל הַסָּגֹל.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-8": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "c6f9402403fa84e9c0da4fad9f57edbdf609bcf4fa4b1cabe3fb9c931c4f8584",
+    "source": "./assets/lessons/read-8.mp3",
+    "text": "הַכְנִיסִי שְׁנֵי עֶפְרוֹנוֹת לַסַּל הַכָּחֹל.",
+    "voice": "he-IL-HilaNeural"
+  },
+  "read-9": {
+    "lang": "he-IL",
+    "rate": "-12%",
+    "sha256": "e4074a61d1444748d65e8eab96fe2e01dfe6871137e15cac149cbff0ea74cd87",
+    "source": "./assets/lessons/read-9.mp3",
+    "text": "הַחְבִּיאִי מַפְתֵּחַ אֶחָד בַּסַּל הַיָּרֹק.",
+    "voice": "he-IL-HilaNeural"
+  }
+}

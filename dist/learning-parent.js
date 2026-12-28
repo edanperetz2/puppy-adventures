@@ -1,3 +1,5 @@
+import { lessons } from './lesson-routes.js';
+import { readingScenes } from './lesson-readings.js';
 import { STORIES } from './journey-content.js';
 import { signs } from './train-rules.js';
 import { riverStories } from './river-story.js';
@@ -13,6 +15,12 @@ import { isChapterAvailable, isPracticeAvailable } from './availability.js';
 import { THEATER_PROPS, THEATER_SETS, theaterRecall } from './theater.js';
 export function itemLabel(id){
   const parts=id.split(':'),last=parts.at(-1);
+  if(parts[0]==='learn' && Object.hasOwn(lessons,parts[1])){
+    const title=lessons[parts[1]][0];
+    const label=parts[1]==='read'?readingScenes[Number(last.slice(6))]?.[3]
+      : WORDS.find(w=>w.id===last)?.he || (/^\d+$/.test(last)?last:'');
+    return label?title+' · '+label:title;
+  }
   if(parts[0]==='flight'){
     const label=last.startsWith('stars-')?last.slice(6)+' כוכבים':last==='helicopter'?'האות ס במסוק'
       :last==='airplane'?'האות ט במטוס':last.split('-').join(' → ');
