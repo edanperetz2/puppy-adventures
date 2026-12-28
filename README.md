@@ -4,6 +4,14 @@ Ariel’s learning game for phones, tablets and computers. Ava gives instruction
 
 [Play Puppy Adventures](https://puppy-adventures.vercel.app/) · [Illustrated Hebrew and English guide](docs/guide/README.md) · [App review and roadmap](docs/review.md)
 
+## What’s new in 2.46.0
+
+On Home, **התיק שלי** lists unfinished games on this device. Pick a row to continue or tap the speaker to hear about it. **הפתעה** deals games by subject. Listen or draw again before starting.
+
+* At the end of a single-word English listening round, try reading the words you heard. An earlier reading round always keeps its place.
+* In the number workshop, **נספור ביחד** lets you change a quantity one step at a time and return to the same question. Using it before answering counts as help.
+* Open [Sticker Studio](https://puppy-adventures.vercel.app/#play/sticker-studio) from **הסטודיו**, the album or the guide. Tap a sticker and then the stage, or drag a placed sticker. Try a new background, adjust the size and angle, and tap **ההופעה שלי**. The scene saves locally for the current child. Free play leaves the sticker album unchanged.
+
 ## Find a game
 
 Open **מדריך** for the game guide. Browse the illustrated topics or search in Hebrew or English, with or without vowel marks. **עם מדבקה** shows activities that can earn a sticker on completion. **משחק חופשי** shows activities you can play without earning or spending stickers. Tap a speaker for a Hebrew sample or tap the game to open it. The poster and zoom controls are still available.

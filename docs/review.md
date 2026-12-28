@@ -1,4 +1,6 @@
-# Puppy Adventures review · 2.8.0
+# Puppy Adventures review · 2.46.0
+
+The original curriculum survey below covers 2.8.0. The release table and review walks track later work.
 
 ## Curriculum and play
 
@@ -54,6 +56,23 @@ Timing compares three fresh visits per version on the same 390-pixel phone emula
 | 15 · Animal station | Listen for one animal in English, then two passengers in order. | Batch B |
 | 16 · Carriage lights | Switch stars on or off and check the sum against the target. | Batch B |
 | 17 · Hebrew signs | Build words from tiles, first with a model and then with a picture and recording. | Batch B |
+| 18 · Saved rounds | Share final-step checks and preserve concurrent draft edits. | Batch C · 2.46.0 |
+| 19 · Backpack | Open a specific unfinished game and see its step count. | Batch C · 2.46.0 |
+| 20 · Discovery and reading | Preview a recommendation, draw surprises and try reading after listening. | Batch C · 2.46.0 |
+| 21 · Startup | Load static vocabulary pictures separately and cache them for offline play. | Batch D · 2.46.0 |
+| 22 · Count together | Add, take away or count bundles with reversible steps. | Batch D · 2.46.0 |
+| 23 · Sticker Studio | Arrange earned stickers, choose a scene and put on a show. | Batch D · 2.46.0 |
+
+### Reviewing 2.46.0
+
+Use a separate sample profile for exercises that earn stickers. Check both themes on a narrow phone and a tablet. Try muted sound, reduced motion and both Hebrew spelling settings.
+
+1. Pack one star in the delivery, leave, then start building a wall. Reload. **התיק שלי** should show both games and their steps. Reopen the older game. The packed star should still be selected. Try the speaker on a row.
+2. Try the speaker beside Play, then open **הפתעה**, choose stories and draw again. Each subject has its own shuffled list. A preview alone leaves learning history unchanged.
+3. Complete `#play/english-listening`. Tap the reading invitation and check that the pictures match the first two supported words in the listening round. A previously saved reading round takes precedence.
+4. Open `#play/numbers-left` and try **נספור ביחד**. Give one apple to Luli, reverse the move and finish the demonstration. Return to the question and choose a number. Check counting, addition and tens too. The board gives help and never submits an answer.
+5. Visit `#play/sticker-studio`. Tap a sticker, then the stage. Try moving it by touch or with the arrow keys. Change size and angle, remove a sticker and undo. Switch scenery, play the show and reload. The scene is local to this child and device. Nothing in the studio grants, removes or uploads a reward. An empty album can play with Luli.
+6. After the offline cache is ready, repeat the checks without a network. The two production SVG sheets contain 314 pictures. Editable and home illustrations remain inline. The production startup script went from 1,778,502 bytes in 2.45.0 to 1,298,189 bytes in 2.46.0, before compression. The offline cache still includes the complete picture set.
 
 ### Super Wings in 2.45.0
 
@@ -150,7 +169,9 @@ Open **מדריך** from Home. Search for **treasure** in either language. With 
 
 The game list in `dist/activity-catalog.js` uses stable IDs for public links, shared titles, teaching goals, routes, optional Hebrew recordings and reward information. An ID represents a playable activity or entry point, so settings such as the character collection stay in that activity. Unavailable chapters and the optional delivery bonus stay outside public links. A guide visit stores no new album or learning fields. Search text stays in memory. Only a completed scored round can earn a sticker.
 
-## Recommended order for the next changes
+## Design notes behind batches C and D
+
+These three recommendations guided the breakdown above. The release separates the large picture banks while keeping lesson text and saved-question validation available at startup.
 
 1. **Share the round lifecycle, then split by subject.** The main entry currently owns routing, rendering, settings, draft management and reward decisions. Scored games need one contract for starting, checkpointing, resuming and awarding exactly once. Clock lessons and open-ended play can keep their own completion rules. Keep the existing save keys and identifiers while moving one game at a time, beginning with a scored path. Test old rounds, reload, a second tab, and delayed sync before migrating the next path.
 2. **Review the child’s next step.** On the home screen, check whether a child can resume, hear a suggestion and find another activity independently. Watch for suggestions that repeat too often. Continue offering optional English reading after listening. [What Works Clearinghouse guide to early math progression](https://ies.ed.gov/ncee/WWC/PracticeGuide/18)
