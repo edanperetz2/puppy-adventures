@@ -2,7 +2,7 @@ import { shuffle } from './answer-order.js';
 import { readingScenes, baskets } from './lesson-readings.js';
 import { WORDS, CLIPS } from './content.js';
 import { hasArt } from './art.js';
-import { pick, distractors } from './lesson-engine.js';
+import { pick, distractors, matching } from './lesson-engine.js';
 
 const letters=[...'אבגדהוזחטיכלמנסעפצקרשת'];
 const nouns=WORDS.filter(w=>hasArt(w.id) && CLIPS['he-'+w.id] && /^[א-ת]{3,7}$/.test(w.he));
@@ -36,13 +36,6 @@ function reading(level) {
   return {type:'scene',id:'scene-'+i, voice:['read-'+i],prompt,goal:[item,count,color],
     initial:[null,null,null],options,solution:`${count} × ${noun?.he} · סַל ${baskets[color][0]}`,
     hint:'מָה נַנִּיחַ? כַּמָּה? מָה צֶבַע הַסַּל?'};
-}
-
-export function matching(goal,language,labels=goal) {
-  const choices=shuffle(goal);
-  if(choices.every((x,i)=>x===goal[i])) choices.push(choices.shift());
-  return {type:'match',goal,choices,language,labels,
-    solution:goal.join(' · '),hint:'הִסְתַּכְּלִי עַל הַצּוּרָה שֶׁל הָאוֹת הָרִאשׁוֹנָה.'};
 }
 
 function handwriting(level,settings) {

@@ -1,4 +1,788 @@
 {
+  "heard-100": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "da2f83c7bfa91f2a00411a70fba86433e55c8de9600dd021ceb12f03405fca6e",
+    "source": "./assets/lessons/heard-100.mp3",
+    "text": "one hundred",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-21": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "5e28e346c9120987e096562ad64c3976cbc653fbe6b5ed016990e66dfd71238e",
+    "source": "./assets/lessons/heard-21.mp3",
+    "text": "twenty-one",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-22": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "3ee141291e2b1cf22bf2dd09c6cb96023dd03860da18532f8d0bc4501edafa20",
+    "source": "./assets/lessons/heard-22.mp3",
+    "text": "twenty-two",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-23": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "3ae08b348dcc21f0f944c73a8b94fbd0b025f070163f109d2abcb8fe8090558b",
+    "source": "./assets/lessons/heard-23.mp3",
+    "text": "twenty-three",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-24": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "ad7f174146caf14d37c69488f5bdf84b0d4b8164070268c5ae87d05043509ad7",
+    "source": "./assets/lessons/heard-24.mp3",
+    "text": "twenty-four",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-25": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "5d4449be07c977536153b955881687f0efa08ca9b69e23f551cd87f4a60b4960",
+    "source": "./assets/lessons/heard-25.mp3",
+    "text": "twenty-five",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-26": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "69530790818e89e367334c4948d2695fc9870d5fdb17392a1d25f2652cbf8dbd",
+    "source": "./assets/lessons/heard-26.mp3",
+    "text": "twenty-six",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-27": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "4663646539dfc7fd52d58b11f07617032362e0c4e40916f008a4dfbdadc3d0f6",
+    "source": "./assets/lessons/heard-27.mp3",
+    "text": "twenty-seven",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-28": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "315de8e3ba3f071d823a454a062a23cca7a4163d5b895bbfe900438871a2b541",
+    "source": "./assets/lessons/heard-28.mp3",
+    "text": "twenty-eight",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-29": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "2afac13db8b86a8e832bc279854ef3f8826dc76f1080e160e908e5d507391e31",
+    "source": "./assets/lessons/heard-29.mp3",
+    "text": "twenty-nine",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-30": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "00a2d9221d458297e9fb6e44923781ced92998eb0d8c3cf928547adf41d09d2c",
+    "source": "./assets/lessons/heard-30.mp3",
+    "text": "thirty",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-31": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "abfc580b4f564314a24399842f4d2fda0d3846777e8a90c61f1c08a99dc5de9f",
+    "source": "./assets/lessons/heard-31.mp3",
+    "text": "thirty-one",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-32": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "0aeab5e5f6aadb06244d4964a6c1b7cb865b52da33711c76cdce7747a73b6679",
+    "source": "./assets/lessons/heard-32.mp3",
+    "text": "thirty-two",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-33": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "e64596a872788c1044d117bff8317dac7afc3cf6a98ff871d0a879ccbb1b44e4",
+    "source": "./assets/lessons/heard-33.mp3",
+    "text": "thirty-three",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-34": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "b50fc49d9c0ee4f8d52f60290f057091ed24d41d728e62f699b6ce2798314a9c",
+    "source": "./assets/lessons/heard-34.mp3",
+    "text": "thirty-four",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-35": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "97e0fc10371584d389edae1944cc4834a8e374611fa0be68cdf716b6f48684d3",
+    "source": "./assets/lessons/heard-35.mp3",
+    "text": "thirty-five",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-36": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "78f84cfdf9626551e5d1e970f542a1de1d87edaa164604543fd22b77459caf09",
+    "source": "./assets/lessons/heard-36.mp3",
+    "text": "thirty-six",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-37": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "2cb92fb4bb6edbf6cfc06fd8049df87d54c4d85e838290b5a7607b663fdccc1d",
+    "source": "./assets/lessons/heard-37.mp3",
+    "text": "thirty-seven",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-38": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "8824f01f57ed49c584a0e0ad950a05bf269dd6ac7b295268b304fcfb7594f868",
+    "source": "./assets/lessons/heard-38.mp3",
+    "text": "thirty-eight",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-39": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "7e1ef5d562d92c5bfceacb15c2546bf05b8c983d7ccf1cd1da21adecf178a846",
+    "source": "./assets/lessons/heard-39.mp3",
+    "text": "thirty-nine",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-40": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "1cca3d2005867dd63bc892b13707c2f2efa812560d4ce155372a3acdeb7c9060",
+    "source": "./assets/lessons/heard-40.mp3",
+    "text": "forty",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-41": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "2e6f1a28a2b1a563aa6087bdda101d82a3220d8b23d7c4ad026b22211117e0ff",
+    "source": "./assets/lessons/heard-41.mp3",
+    "text": "forty-one",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-42": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "bf4c37b210a389d8f128fc90aa8be6b6adaba0f2a3bf8fc0343e92bbbf5189e2",
+    "source": "./assets/lessons/heard-42.mp3",
+    "text": "forty-two",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-43": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "b5ac3e645717f23a03a8d52cc4599ecd88519b4f31493314dd5e7adc722d024c",
+    "source": "./assets/lessons/heard-43.mp3",
+    "text": "forty-three",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-44": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "7183aea10d5a85a94789fd2aef696665f7cb0034984a87732cfc28d04d6c530f",
+    "source": "./assets/lessons/heard-44.mp3",
+    "text": "forty-four",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-45": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "1b237f7ac0b57c982244ee172e121b6678e6e30ea1be8a280d99e88937bcbc11",
+    "source": "./assets/lessons/heard-45.mp3",
+    "text": "forty-five",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-46": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "c38b64f2ce45758607cf0f2e942c9195b1b27faa940027ccacad4714b8ad2bcb",
+    "source": "./assets/lessons/heard-46.mp3",
+    "text": "forty-six",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-47": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "5116d460246398d339830c6005944821d19f12fd87a9a1dabb776265554416e7",
+    "source": "./assets/lessons/heard-47.mp3",
+    "text": "forty-seven",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-48": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "ee618ec3f7db9126c0418e0a5f452096eea2a656972294d510c038283f41ebfd",
+    "source": "./assets/lessons/heard-48.mp3",
+    "text": "forty-eight",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-49": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "7818d78f8f142826cefecffc604f466337b5556e87d6ae69c3e59e1294f79faf",
+    "source": "./assets/lessons/heard-49.mp3",
+    "text": "forty-nine",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-50": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "fa9cc030a2dbdb506e8ce12923beeff9ada978e53dfc213a93967d92b14aa231",
+    "source": "./assets/lessons/heard-50.mp3",
+    "text": "fifty",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-51": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "ea29ba461bc8cd4504f617a1f2b2e1563144848fc0df0fdf458ea68e2b0fffa2",
+    "source": "./assets/lessons/heard-51.mp3",
+    "text": "fifty-one",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-52": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "ff8473ea4b17e6493a0efab8159bd4d69e74eecb905ffa170655590abb162e0e",
+    "source": "./assets/lessons/heard-52.mp3",
+    "text": "fifty-two",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-53": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "afb21dbadefdee34f5ccf0ffbd9ad0aff91701e52195c33da6f054248c208065",
+    "source": "./assets/lessons/heard-53.mp3",
+    "text": "fifty-three",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-54": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "3cce014047ef62fff35fcb359f63aeb57b2170b50af6411862cd48ff2894392e",
+    "source": "./assets/lessons/heard-54.mp3",
+    "text": "fifty-four",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-55": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "f630b02ee3ba9928d8160c3bea709d4b0ba97cad62aaa7c78483105e847eba52",
+    "source": "./assets/lessons/heard-55.mp3",
+    "text": "fifty-five",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-56": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "c6cf0b51c15fddd0d46ec50201ae45bd90c3030b55eb72ff0fbc03c23042ae9a",
+    "source": "./assets/lessons/heard-56.mp3",
+    "text": "fifty-six",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-57": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "43842a68ffe0f8b6538f35269cc9d415842e1048481885ac4278f010a4f4728f",
+    "source": "./assets/lessons/heard-57.mp3",
+    "text": "fifty-seven",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-58": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "f2dbad7f881073c2fb748994d91cb9200cbb49c990991a3dd193e7ca68990804",
+    "source": "./assets/lessons/heard-58.mp3",
+    "text": "fifty-eight",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-59": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "7f99c3ace40864b9c5649bea76fb62335d7b6842b236312f15a53fe6ad9cc107",
+    "source": "./assets/lessons/heard-59.mp3",
+    "text": "fifty-nine",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-60": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "54ab0d411cfa7454ecb93626d4cdc4f19cd5855bd3d4b0ca2f4213d6096c7bf1",
+    "source": "./assets/lessons/heard-60.mp3",
+    "text": "sixty",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-61": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "65303201252e35635f08fa58fc730fe2ad38c969171c333c3aa6df4f575e0a2d",
+    "source": "./assets/lessons/heard-61.mp3",
+    "text": "sixty-one",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-62": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "ec7f98774046bdbb6530007c07e9cd661a860fbd57cc15f2bd122bb12302f57f",
+    "source": "./assets/lessons/heard-62.mp3",
+    "text": "sixty-two",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-63": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "cca06821371cf1ef310d2bf6614edbe5ad5b9d2a09d6b711c8e1e7655f6eb6da",
+    "source": "./assets/lessons/heard-63.mp3",
+    "text": "sixty-three",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-64": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "eb4b8a2b9a32235712ab5d4e760a5ce829039dfd7db603495bbbd70b27a453ef",
+    "source": "./assets/lessons/heard-64.mp3",
+    "text": "sixty-four",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-65": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "9f2abc83adc4b77aa00694fc4cf0afe2ba21494c5186d8df78eb4c9e49e92c6d",
+    "source": "./assets/lessons/heard-65.mp3",
+    "text": "sixty-five",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-66": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "8ba7d213fd456e28a6626b85312fc087b666c60b8750a9392bcc6bab1d0810af",
+    "source": "./assets/lessons/heard-66.mp3",
+    "text": "sixty-six",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-67": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "9b785ee598a00f5f4a2700249714387f3ba102cee706df1089410e4f02274d37",
+    "source": "./assets/lessons/heard-67.mp3",
+    "text": "sixty-seven",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-68": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "193b3c3875dad3e000a2ffc4df6846b6cc35ba8f8cb9456e3ee93bbd2e66357c",
+    "source": "./assets/lessons/heard-68.mp3",
+    "text": "sixty-eight",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-69": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "17d0ff66cb12a12ab0c25688d9736e7c880a1404764c14b7d38fd3b3b6ee253c",
+    "source": "./assets/lessons/heard-69.mp3",
+    "text": "sixty-nine",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-70": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "37449b9a7167387ec95af4320dc767930a83696c57caa9c88c35867932e7999c",
+    "source": "./assets/lessons/heard-70.mp3",
+    "text": "seventy",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-71": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "f241a5bccefbdec8edf09e3607eba700552d454a5754990f3561ef98b80b66f2",
+    "source": "./assets/lessons/heard-71.mp3",
+    "text": "seventy-one",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-72": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "8b831310e9c037aa2a9b75fd34a872926fcd0d5adbc795db49a8ef571adce916",
+    "source": "./assets/lessons/heard-72.mp3",
+    "text": "seventy-two",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-73": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "8b5c521cdf22c94d9194d52e2cd52b0946bfc367612d6fdb68f74c959b56094e",
+    "source": "./assets/lessons/heard-73.mp3",
+    "text": "seventy-three",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-74": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "f3be10bb3c2c45d1fc153f7451c05ce055812dbc849aaa7d8af625a893c414a1",
+    "source": "./assets/lessons/heard-74.mp3",
+    "text": "seventy-four",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-75": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "000fa854c610eeb5c6e7c94842f510dd737ab8cbdca9cb7b6f67a724a7d4b294",
+    "source": "./assets/lessons/heard-75.mp3",
+    "text": "seventy-five",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-76": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "99e3bba5f3c10c323abff5775a091162cb534b99c5433b989b7cb492daa277d8",
+    "source": "./assets/lessons/heard-76.mp3",
+    "text": "seventy-six",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-77": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "6e9155fa0ddeb55f61607f604088504283107cfa19c1c7366e1e5127f53ae507",
+    "source": "./assets/lessons/heard-77.mp3",
+    "text": "seventy-seven",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-78": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "f1b8408573d919c41d25dab58f6618ff76f804f9eee4458375ceddce870f4d19",
+    "source": "./assets/lessons/heard-78.mp3",
+    "text": "seventy-eight",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-79": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "655fd1d61f1b5adb846405639fb8f3e41225ba1b35388c37b45859e477a033c7",
+    "source": "./assets/lessons/heard-79.mp3",
+    "text": "seventy-nine",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-80": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "d5a254f3c6c58eb9ac99fb3983963325f810b7f4da454b7e01e2f51a4a346998",
+    "source": "./assets/lessons/heard-80.mp3",
+    "text": "eighty",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-81": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "d758d87d3083f20fea39e2215ffe272d667ab2fc22a65831694e8a16bd5d48e9",
+    "source": "./assets/lessons/heard-81.mp3",
+    "text": "eighty-one",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-82": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "3e316bb2383e5ef3caa03399df80148dd4f66df5e97cd09a68e90e66ac0dd476",
+    "source": "./assets/lessons/heard-82.mp3",
+    "text": "eighty-two",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-83": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "8042a90b362b9c06305fb4f4e2056bfc8e357cc83da4610476ebd78451f1ec87",
+    "source": "./assets/lessons/heard-83.mp3",
+    "text": "eighty-three",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-84": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "298356f08d8473bfe7844373d4241060a0402b092f155bcf0e7e004aeb6b8499",
+    "source": "./assets/lessons/heard-84.mp3",
+    "text": "eighty-four",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-85": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "0280ea37d0b8fa8834c3745be40bedf0f00c8d5081093d6450e133b49a3459a7",
+    "source": "./assets/lessons/heard-85.mp3",
+    "text": "eighty-five",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-86": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "353764d875d72506f236a9926ec9b4b797d3ce70e5ef974372b0c5c2fadb80ca",
+    "source": "./assets/lessons/heard-86.mp3",
+    "text": "eighty-six",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-87": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "3dec14808bd8819bc0f1ee0088b9faa31727a3475a0cd15f2b3e48a0503af92a",
+    "source": "./assets/lessons/heard-87.mp3",
+    "text": "eighty-seven",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-88": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "2373b6643a9faa855fbc5f8405462096ca9e3f8d83001f02d0cbaa2b10568c54",
+    "source": "./assets/lessons/heard-88.mp3",
+    "text": "eighty-eight",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-89": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "b21485fa3cc92aa7533b9d05d675af938f4a6bed25ef15992d64e4e7eb711a77",
+    "source": "./assets/lessons/heard-89.mp3",
+    "text": "eighty-nine",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-90": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "801f6c3dff1a32fbd074e6283ac0282568131b2487aa31c5f1e615ed10089511",
+    "source": "./assets/lessons/heard-90.mp3",
+    "text": "ninety",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-91": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "0658df6f3c5a0afa01d11822ecc89e47b75fa0f4eb7cd5be8ed5bc1bbea2d220",
+    "source": "./assets/lessons/heard-91.mp3",
+    "text": "ninety-one",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-92": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "7a0683ad2170106bbbf0dccc72346d9f89cd8b72ad3b54b1e9eb9b3d98dd599a",
+    "source": "./assets/lessons/heard-92.mp3",
+    "text": "ninety-two",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-93": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "0d441aadab61bb0248b948a237603b12dc5e070acc6e36da9b8aa3a842fe213e",
+    "source": "./assets/lessons/heard-93.mp3",
+    "text": "ninety-three",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-94": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "1330bfc21616a2524e8ff02dbcde1b7bde268f811d706c5277c25f7c76fdfe81",
+    "source": "./assets/lessons/heard-94.mp3",
+    "text": "ninety-four",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-95": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "adeefc0df469bab6f2ae0f774c539695ca91459126b8fc28e4f1412b7549b0e6",
+    "source": "./assets/lessons/heard-95.mp3",
+    "text": "ninety-five",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-96": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "edc49d3f0bd38682e77d5d95e677480ffec2922b518b4ce732424699b642fc36",
+    "source": "./assets/lessons/heard-96.mp3",
+    "text": "ninety-six",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-97": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "3aa2535ce7a898a1f088f5318559330cadc42024463b95254d65d9b1189a7c38",
+    "source": "./assets/lessons/heard-97.mp3",
+    "text": "ninety-seven",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-98": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "7afe2eb4a2d7720722e544bdbbf39ed7d79b79def8a4e3957f28dbf17b5b5209",
+    "source": "./assets/lessons/heard-98.mp3",
+    "text": "ninety-eight",
+    "voice": "en-US-AvaNeural"
+  },
+  "heard-99": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "8846b6feb81f01a5efc6bea4606b87728a2347a030f4bf2dde7616242d6eac3c",
+    "source": "./assets/lessons/heard-99.mp3",
+    "text": "ninety-nine",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-bat": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "a4990085135e3ccc4e4a51597e86d7716334977bb179955e80b6db6cbc548e9c",
+    "source": "./assets/lessons/listen-bat.mp3",
+    "text": "bat",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-door": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "0b86d70e09df57b4504a360680849b5dcc06ca91b51b3506e55dd37f6f54e528",
+    "source": "./assets/lessons/listen-door.mp3",
+    "text": "door",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-drum": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "e350d8449c8da1fbf9759ef501bf280e37f8fbfa77108412781f745418b735e8",
+    "source": "./assets/lessons/listen-drum.mp3",
+    "text": "drum",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-eat": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "ec22a9a50d4fe79b70bd9d20b9aad88ead8c6c4ca51ef2db8b052f9c055c41f7",
+    "source": "./assets/lessons/listen-eat.mp3",
+    "text": "eat",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-hen": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "ca59835905a3e209469fa9d4f88634546cf9233911317675d1f9f12ed3ebaf82",
+    "source": "./assets/lessons/listen-hen.mp3",
+    "text": "hen",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-jump": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "d9b1d41961ccea2aa018b2f65802e195f70c3e8e76419cb6b3600fc9c106cf47",
+    "source": "./assets/lessons/listen-jump.mp3",
+    "text": "jump",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-key": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "5881af79eecd16a74fa548de4a74a62d3ca0c846916f4cc895ca0c3b4c84844c",
+    "source": "./assets/lessons/listen-key.mp3",
+    "text": "key",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-lamp": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "48f465eeda2427cc0c09d93ca12225113a50ecdaa0ae405422cf5ba4795b6d4c",
+    "source": "./assets/lessons/listen-lamp.mp3",
+    "text": "lamp",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-map": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "283549e99474d3603181d63091aa03e5f3571845cd6e932392d6e33b32fe5086",
+    "source": "./assets/lessons/listen-map.mp3",
+    "text": "map",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-mug": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "ba47c04ade12d542bae04de5c0dbc31308a782489b6cce7fe96a09792cf6f89d",
+    "source": "./assets/lessons/listen-mug.mp3",
+    "text": "mug",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-pan": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "f45c58773c26d7fe78403ef63231931adbb125851a2928e96d54a85a314ee774",
+    "source": "./assets/lessons/listen-pan.mp3",
+    "text": "pan",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-pen": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "c2145b94a9c3db60d2cdb9cd56fef4c94dee3bb3a56ab4aaf2924cf3e1c305e8",
+    "source": "./assets/lessons/listen-pen.mp3",
+    "text": "pen",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-pot": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "7d47055bc8492403b8ab9fa452a6e2e66dbbfe735c628ea486a0543e1f8b93ce",
+    "source": "./assets/lessons/listen-pot.mp3",
+    "text": "pot",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-refrigerator": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "191dfa5da46db2fd50821bb6bb6edb30d21a36f2efc5e0c7aa36afc2845b9181",
+    "source": "./assets/lessons/listen-refrigerator.mp3",
+    "text": "refrigerator",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-sleep": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "bd6e81b1cc8039b7bea52904265e9064772d72332fdac4dc0cb442e3d8b6f7a5",
+    "source": "./assets/lessons/listen-sleep.mp3",
+    "text": "sleep",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-swim": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "a93e34edb305260d7c2585f86aea555db2916cc5003f5971015eee0662771044",
+    "source": "./assets/lessons/listen-swim.mp3",
+    "text": "swim",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-umbrella": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "be8fef35ceed12c7ad963ee604f6a283f9777de8d7efdfd37bf747bf4dac09cd",
+    "source": "./assets/lessons/listen-umbrella.mp3",
+    "text": "umbrella",
+    "voice": "en-US-AvaNeural"
+  },
+  "listen-window": {
+    "lang": "en-US",
+    "rate": "-12%",
+    "sha256": "53c14172b12e510728416d685e7d63dfe9a78bdab8bb6f2d47b2b4ede697781c",
+    "source": "./assets/lessons/listen-window.mp3",
+    "text": "window",
+    "voice": "en-US-AvaNeural"
+  },
   "read-0": {
     "lang": "he-IL",
     "rate": "-12%",

@@ -6,7 +6,9 @@ import { guide, castRound } from './lesson-cast.js';
 import { board, edit, visual } from './lesson-board.js';
 import { hebrewBanks } from './lesson-hebrew.js';
 
-export const banks={...hebrewBanks};
+import { englishBanks } from './lesson-english.js';
+
+export const banks={...hebrewBanks,...englishBanks};
 const retryText='נְנַסֶּה שׁוּב? אֶפְשָׁר לְשַׁנּוֹת.';
 const praise=['נֶהֱדָר!','כָּל הַכָּבוֹד!','הִצְלַחְתְּ!'];
 const controls=(action,title,icon,disabled=false)=>`<button data-edit="${action}" ${disabled?'disabled':''}>${uiIcon(icon)}${title}</button>`;
@@ -95,7 +97,7 @@ export function mountLesson(root,key,api) {
       outcomes.push(result);
       api.react('correct-1');
       if (outcomes.length===questions.length) {
-        savePacing(storage,key,outcomes,bank.max);
+        savePacing(storage,key,outcomes,bank.limit?.(settings())??bank.max);
         api.finish({id,key,outcomes});
         return;
       }

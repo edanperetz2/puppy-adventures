@@ -86,3 +86,24 @@
 .read-basket .art:only-child{grid-column:1/-1}
 .lesson[data-lesson=read] h2{font-size:clamp(19px,4.8vw,31px);line-height:1.5}
 @media(max-width:450px){.read-basket>span{font-size:13px}.read-row{gap:4px}.lesson-slots>div{max-width:58px}}
+.lesson-color {display:block;aspect-ratio:1;height:clamp(30px,5svh,48px);max-width:80%;border:1px solid #acaacb;border-radius:50%;box-shadow:inset 2px 4px 0 #ffffff69,inset -3px -5px 0 #2111421c}
+.lesson-english {font-size:clamp(25px,6vw,52px);line-height:1.25;color:#362966;font-weight:600}
+.lesson-pad{width:min(98%,360px);display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:auto}
+.lesson-pad output {font-size:clamp(24px,4vw,38px);font-weight:700;border:2px solid var(--edge);border-radius:15px;background:var(--soft);grid-column:1/-1;color:var(--vio);min-height:48px;letter-spacing:.1em;display:grid;place-items:center}
+.lesson-pad button {height:clamp(45px,6.5svh,64px)}
+.lesson-pad button:last-child{grid-column:2}
+.lesson-slots.collect .lesson-tile{margin:auto; max-width:110px}
+.lesson-tiles.collect{grid-template-columns:repeat(var(--cols),minmax(0,105px))}
+.lesson-tiles.collect .art{height:clamp(42px,7svh,66px)}
+.sound-waves {display:flex;align-items:center;gap:clamp(3px,1vw,7px);direction:ltr}
+.sound-waves i{border-radius:18px;width:clamp(6px,1.8vw,14px);height:calc(var(--h) * 14px);background:linear-gradient(#9463f0,#5d49ce)}
+.speaking .sound-waves i{animation:voiceRipple .6s ease-in-out infinite alternate;animation-delay:calc(-.17s * var(--i))}
+@keyframes voiceRipple{to{transform:scaleY(.38);background:#148c9b}}
+@media(max-height:735px){
+  .lesson:has(.lesson-pad) .lesson-stage{min-height:92px;padding:4px}
+  .lesson:has(.lesson-pad) .lesson-tools {gap:5px}
+  .lesson:has(.lesson-pad) .lesson-tools button{min-height:40px}
+  .lesson:has(.lesson-pad) .lesson-feedback:empty{min-height:5px}
+  .lesson:has(.lesson-pad) .lesson-friend>span{height:54px}
+  .lesson-pad{gap:7px}
+}

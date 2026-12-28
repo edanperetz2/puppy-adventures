@@ -25,7 +25,7 @@ async def main():
     script = json.loads(parser.parse_args().script.read_text())
     folder.mkdir(exist_ok=True)
     records = json.loads(manifest.read_text()) if manifest.exists() else {}
-    slots = asyncio.Semaphore(2)
+    slots = asyncio.Semaphore(4)
     proxy = os.environ.get("HTTPS_PROXY")
 
     async def say(key, spec):

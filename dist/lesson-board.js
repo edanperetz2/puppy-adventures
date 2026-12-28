@@ -1,7 +1,7 @@
 import { art } from './art.js';
 import { wordFormOption } from './word-form-view.js';
 import { baskets } from './lesson-readings.js';
-import { WORDS } from './content.js';
+import { WORDS, COLORS } from './content.js';
 
 const wordNames=new Map(WORDS.map(w=>[w.id,w.he]));
 function picture(id){
@@ -11,6 +11,11 @@ function handwriting(text) {
   return wordFormOption({plain:text},'he');
 }
 function face(q,v) {
+  if (q.category==='color') {
+    const color=COLORS.find(c=>c.id===v);
+    return `<i class="lesson-color" role="img" aria-label="${color.he}" style="background:${color.hex}"></i>`;
+  }
+  if(q.category==='action') return picture(v==='swim'?'story-animal-dog-swim':'action-dog-'+v);
   if (q.type==='collect') return picture(v);
   if (q.type==='match'&&q.language==='he') return handwriting(v);
   return v;
@@ -29,8 +34,14 @@ function sceneOptions({q,answer}) {
     </div>`).join('');
 }
 
+function keypad(answer){
+  return `<div class="lesson-pad" dir="ltr"><output aria-live="polite">${answer.join('')||'?'}</output>
+    ${[1,2,3,4,5,6,7,8,9,0].map(n=>option(n,n)).join('')}</div>`;
+}
+
 export function board(turn) {
   const {q,answer}=turn;
+  if (q.type==='number') return keypad(answer);
   if (q.type==='scene') return sceneOptions(turn);
   const counts=[...answer];
   const tiles=q.choices.map((value,i)=>{
@@ -62,10 +73,15 @@ export function edit(turn,action,i) {
   if (action==='undo') answer.pop();
   if (action==='clear') turn.answer=[];
   if (action==='remove') answer.splice(i,1);
-  if (action==='take' && answer.length<q.goal.length) answer.push(q.choices[i]);
+  if (action==='take' && q.type==='number') {
+    if (answer[0]==='0') answer.pop();
+    if (answer.length<3) answer.push(String(i));
+  } else if (action==='take' && answer.length<q.goal.length) answer.push(q.choices[i]);
 }
 
 export function visual(q,{answer}) {
+  if (q.word) return `<bdi class="lesson-english" lang="en" dir="ltr">${q.word}</bdi>`;
+  if (q.required && !q.picture) return '<span class="sound-waves" aria-hidden="true">'+[1,2,4,3,5,2,3,1].map((h,i)=>`<i style="--h:${h};--i:${i}"></i>`).join('')+'</span>';
   if(q.picture) return art(q.picture);
   if(q.script) return handwriting(q.script);
   if(q.type==='scene') {

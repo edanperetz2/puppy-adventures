@@ -40,7 +40,7 @@ export function newTurn(q,guided=false) {
 }
 
 export function canCheck(turn) {
-  return turn.phase==='build' && turn.answer.length===turn.q.goal.length &&
+  return turn.phase==='build' && (turn.q.type==='number'?turn.answer.length>0:turn.answer.length===turn.q.goal.length) &&
     turn.answer.every(x=>x!==null) && !turn.attempts.has(JSON.stringify(turn.answer));
 }
 
@@ -61,7 +61,7 @@ export function check(turn) {
 // The live round is intentionally never serialized. Closing it drops its
 // answer state. Completion goes through the existing idempotent award ledger.
 export function planRound(bank,step,settings) {
-  const level=Math.min(step,bank.max);
+  const level=Math.min(step,bank.limit?.(settings)??bank.max);
   const used=new Set();
   const make=(tier,position)=>{
     let q;
@@ -83,3 +83,11 @@ export function distractors(list,right,amount) {
 }
 export const pick=list=>list[Math.floor(Math.random()*list.length)];
 export const randomInt=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+
+export function matching(goal,language,labels=goal) {
+  const choices=shuffle(goal);
+  if(choices.every((x,i)=>x===goal[i])) choices.push(choices.shift());
+  return {type:'match',goal,choices,language,labels,
+    solution:goal.join(' · '),hint:'הִסְתַּכְּלִי עַל הַצּוּרָה שֶׁל הָאוֹת הָרִאשׁוֹנָה.'};
+}
+

@@ -36,3 +36,21 @@ test('Hebrew prompts are pointed, span five or six words and use a complete scen
   }
   for(let i=0;i<6;i++) exercise(hebrewBanks);
 });
+import { englishBanks } from '../dist/lesson-english.js';
+test('every spoken number has audio and is gated by the parent range',()=>{
+  for(let n=1;n<=100;n++) {
+    const clip=n<=20?CLIPS['en-'+n]:lessonSpeech['heard-'+n];
+    assert.equal(clip.lang,'en-US');
+  }
+  for (const englishMax of [10,20,100]) {
+    exercise(englishBanks,{englishMax});
+    for(let i=0;i<12;i++) for(const q of planRound(englishBanks.hear,i,{englishMax}).questions){
+      assert.ok(+q.id>0 && +q.id<=englishMax);
+    }
+  }
+  for(let i=0;i<200;i++){
+    const q=englishBanks.decode.make(0);
+    assert.match(q.word,/^[a-z]{3}$/);
+    assert.notEqual(q.word,'sign');
+  }
+});
