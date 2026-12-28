@@ -3,6 +3,7 @@ import { findVoiceName, VOICE_NAMES } from './profile-content.js?v=2.2.0-voices'
 export const PROFILE_KEY = 'puppy-adventures-children-v1';
 export const GAME_KEY = 'puppy-adventures-v1';
 export const FAMILY_KEY = 'puppy-adventures-family-v1';
+export const BACKUP_REMINDER_KEY = 'puppy-backup-confirmed-v1';
 export const PIKACHU_KEY = 'puppy-adventures-pikachu-v1';
 export const STITCH_KEY = 'puppy-adventures-stitch-v1';
 export const LEGACY_PROFILE_ID = 'ariel-legacy';
@@ -13,7 +14,7 @@ const trialKey = /^puppy-trial-v1:(?:science|boatyard|theater|numbers):[a-z][a-z
 const awardKey = /^puppy-award-v1:(?:local-(?:original|[0-9a-f-]{36})|[0-9a-f-]{36}):[0-9a-f-]{36}$/iu;
 const learningChange = /^learning-change:[0-9a-f-]{36}$/iu;
 const profileKeys = new Set([
-  GAME_KEY, FAMILY_KEY, STITCH_KEY, PIKACHU_KEY, 'puppy-local-reset-v1', 'puppy-local-album-floor-v1',
+  GAME_KEY, FAMILY_KEY, STITCH_KEY, PIKACHU_KEY, BACKUP_REMINDER_KEY, 'puppy-local-reset-v1', 'puppy-local-album-floor-v1',
   `${FAMILY_KEY}-check`, `${FAMILY_KEY}-retry`, `${FAMILY_KEY}-creation-retry`, `${FAMILY_KEY}-joining`,
   'name-recording', 'learning-state', 'learning-state-retry',
 ]);

@@ -56,6 +56,8 @@ Open the game online once to install the offline game and starter sounds. Additi
 
 In the browser that shows the earned stickers, open **להורים → שמירה וגיבוי → גיבוי ושחזור של האלבום → שמירת קובץ גיבוי**. Check the sticker count in the download name and keep the JSON file private. The panel shows the game version and, when available, the last family confirmation.
 
+The parent panel offers a sync check if a linked album has no known confirmation or its last confirmation is at least three days old. A backup reminder appears with the first stickers on this device, after 14 days, or after 10 more stickers. Check that the file really arrived before selecting **בדקתי שהקובץ נשמר**. That records only a date and count in this browser. Canceling a download leaves the reminder active.
+
 If a save warning appears, leave the game open. Download a copy, free up space without clearing the game's site data, then tap **לנסות לשמור שוב**. Offline play can still save locally. A pending family update will retry when the connection returns.
 
 For another device, use the existing family code first. An unpaired browser can also load a backup with **בחירת קובץ לשחזור**. Compare the date and both sticker counts, then confirm. The game refuses a damaged file or one that would remove existing progress. Recovery does not require a reset. After restoring, joining an existing family requires it to already contain the saved totals. Only progress earned since the backup is added.

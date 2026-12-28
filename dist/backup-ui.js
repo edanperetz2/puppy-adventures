@@ -1,5 +1,6 @@
 import { exportAlbum, readBackup, MAX_BACKUP_BYTES } from './album-backup.js';
 import { uiIcon } from './art.js';
+import { confirmDownload } from './album-reminders.js';
 
 export function albumStatus(album, failed) {
   if (failed) return 'השמירה במכשיר לא הושלמה';
@@ -10,7 +11,7 @@ export function albumStatus(album, failed) {
   return album.state.receipt ? 'אלבום משפחתי · השמירה אושרה' : 'אלבום משפחתי · מחובר';
 }
 
-export function mountBackup(panel, { album, snapshot, restore, retry, reload, version }) {
+export function mountBackup(panel, { album, snapshot, restore, retry, reload, version, storage, refresh }) {
   panel.innerHTML = `<div class="backup-summary">
     <span class="backup-symbol" aria-hidden="true">${uiIcon('album')}</span>
     <div><h3>שמירה וגיבוי</h3><p data-album-state></p><p data-last-sync hidden></p></div>
@@ -18,6 +19,16 @@ export function mountBackup(panel, { album, snapshot, restore, retry, reload, ve
   </div>
   <div class="backup-failure" hidden><p></p>
     <button type="button" class="secondary-button" data-backup="retry">לנסות לשמור שוב</button></div>
+  <div class="album-reminder" data-sync-reminder hidden>
+    <strong>בדיקת האלבום המשפחתי</strong><p></p>
+    <button type="button" class="secondary-button" data-backup="sync">סנכרון עכשיו</button>
+  </div>
+  <p data-last-backup hidden></p>
+  <div class="album-reminder" data-backup-reminder hidden>
+    <strong>עותק פרטי של המדבקות</strong>
+    <p>כדאי לשמור קובץ גיבוי חדש במקום בטוח, גם אם האלבום מחובר.</p>
+    <button type="button" class="secondary-button" data-backup="open">מעבר לשמירת גיבוי</button>
+  </div>
   <details id="backup-actions"><summary>גיבוי ושחזור של האלבום</summary>
     <p>הגיבוי כולל מדבקות וסיכומי התקדמות. קוד המשפחה, הקלטות, ציורים, הפארק ומשחקים באמצע אינם כלולים. שמרו את הקובץ במקום פרטי.</p>
     <div class="backup-buttons">
@@ -35,21 +46,40 @@ export function mountBackup(panel, { album, snapshot, restore, retry, reload, ve
   </details>
   <div data-update-ready hidden><p>עדכון המשחק מוכן. אפשר לשמור את המשחק ולהמשיך בגרסה החדשה.</p>
     <button type="button" class="secondary-button" data-backup="reload">שמירה וטעינה מחדש</button></div>
-  <p class="backup-message" role="status"></p>`;
+  <p class="backup-message" role="status"></p>
+  <button type="button" class="secondary-button" data-backup="saved" hidden>בדקתי שהקובץ נשמר</button>`;
   const button = action => panel.querySelector(`[data-backup="${action}"]`);
   const message = panel.querySelector('.backup-message');
   const file = panel.querySelector('input');
   const preview = panel.querySelector('.backup-preview');
   const active = () => panel.closest('dialog')?.open;
   let candidate, generation = 0;
+  let downloadedCount;
   function cancel() {
     generation++;
     candidate = null;
     preview.hidden = true;
     file.value = '';
     message.textContent = '';
+    button('saved').hidden = true;
   }
 
+  button('open').onclick = () => {
+    panel.querySelector('#backup-actions').open = true;
+    button('download').focus();
+    button('download').scrollIntoView({ block: 'center' });
+  };
+  button('sync').onclick = async () => {
+    const previous = album.state?.receipt;
+    button('sync').disabled = true;
+    try {
+      await album.flush();
+      if (!active()) return;
+      message.textContent = album.state?.receipt > (previous || 0)
+        ? 'התקבל אישור מהאלבום המשפחתי.'
+        : 'עדיין אין אישור חדש. בדקו את החיבור לאינטרנט ונסו שוב. אפשר לשמור גם קובץ גיבוי.';
+    } finally { button('sync').disabled = false; }
+  };
   button('retry').onclick = async () => {
     const saved = await retry();
     message.textContent = saved ? 'השמירה במכשיר הושלמה.' : 'עדיין לא הצלחנו לשמור. השאירו את המשחק פתוח.';
@@ -57,6 +87,7 @@ export function mountBackup(panel, { album, snapshot, restore, retry, reload, ve
   button('reload').onclick = reload;
   button('download').onclick = async () => {
     const download = button('download');
+    button('saved').hidden = true;
     download.disabled = true;
     try {
       const { progress, awarded } = snapshot();
@@ -70,9 +101,22 @@ export function mountBackup(panel, { album, snapshot, restore, retry, reload, ve
       link.remove();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
       message.textContent = `הקובץ הוכן עם ${progress.stickers.length} מדבקות. ודאו שנשמר בתיקיית ההורדות.`;
+      // A browser can cancel the download after click(), especially on iOS.
+      downloadedCount = progress.stickers.length;
+      button('saved').hidden = !downloadedCount;
+      button('saved').scrollIntoView({ block: 'nearest' });
     } catch {
       message.textContent = 'לא הצלחנו להכין את הקובץ. השאירו את המשחק פתוח ונסו שוב.';
     } finally { download.disabled = false; }
+  };
+  button('saved').onclick = () => {
+    if (!active() || button('saved').hidden || !downloadedCount) return;
+    const recorded = confirmDownload(storage, downloadedCount);
+    button('saved').hidden = true;
+    message.textContent = recorded
+      ? 'תאריך הגיבוי נרשם במכשיר הזה.'
+      : 'לא הצלחנו לזכור את תאריך הגיבוי במכשיר הזה. שמרו את הקובץ במקום בטוח.';
+    refresh();
   };
 
   button('choose').onclick = () => { cancel(); file.click(); };
@@ -109,10 +153,19 @@ export function mountBackup(panel, { album, snapshot, restore, retry, reload, ve
   };
 }
 
-export function updateBackup(panel, { album, count, failed, learningFailed, updateReady }) {
+export function updateBackup(panel, { album, count, failed, learningFailed, updateReady, reminders }) {
   if (!panel?.querySelector('.backup-summary')) return;
   panel.querySelector('[data-album-state]').textContent = albumStatus(album, failed);
   panel.querySelector('[data-backup-count]').textContent = count + ' מדבקות';
+  const sync = panel.querySelector('[data-sync-reminder]');
+  sync.hidden = !reminders.syncDue;
+  if (!sync.hidden) sync.querySelector('p').textContent = reminders.syncDays === null
+    ? 'אין אישור עדכני מהאלבום. בדקו את החיבור לאינטרנט ונסו לסנכרן.'
+    : `עברו ${reminders.syncDays} ימים מהאישור האחרון. התחברו לאינטרנט כדי לעדכן את האלבום.`;
+  panel.querySelector('[data-backup-reminder]').hidden = !reminders.backupDue;
+  const saved = panel.querySelector('[data-last-backup]');
+  saved.hidden = !reminders.lastBackup;
+  if (!saved.hidden) saved.textContent = 'גיבוי שאישרתם במכשיר הזה · ' + new Date(reminders.lastBackup).toLocaleDateString('he-IL');
   const last = panel.querySelector('[data-last-sync]');
   const { receipt, own, confirmed } = album.state || {};
   last.hidden = !receipt && !album.pending;

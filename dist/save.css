@@ -31,6 +31,17 @@
 #backup-panel :is(.backup-failure,[data-update-ready]) button { margin-top:10px; width:100% }
 #backup-panel .backup-preview .backup-buttons { margin-bottom:0 }
 #backup-panel .backup-message:empty { display:none }
+#backup-panel .album-reminder {
+  margin-top:12px; padding:12px 14px; background:white; color:var(--save-accent);
+  border-inline-start:4px solid currentColor; border-radius:14px;
+}
+#backup-panel [data-sync-reminder] { color:#75400d; background:#fff5df }
+#backup-panel .album-reminder p { margin-top:3px; color:#443f56 }
+#backup-panel .album-reminder button, #backup-panel [data-backup=saved] {
+  width:100%; margin-top:9px; color:inherit; background:var(--save-back); border:1px solid var(--save-border);
+}
+#backup-panel [data-sync-reminder] button { background:#fff; border-color:#e4bd85 }
+#backup-panel [data-last-backup] { margin-top:10px; color:var(--save-accent) }
 @media(max-width:450px) {
   #backup-panel { padding:12px }
   .backup-summary { gap:6px }

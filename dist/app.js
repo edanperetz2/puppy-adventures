@@ -23,6 +23,7 @@ import { SYNC_CONFIG } from './sync-config.js';
 import { mountFamilyPanel, updateFamilyStatus } from './family-ui.js?v=2.2.6-album';
 import { restoreAlbum } from './album-backup.js';
 import { albumStatus, mountBackup, updateBackup } from './backup-ui.js';
+import { albumReminders } from './album-reminders.js';
 import { analogClock, CLOCK_LEVELS } from './clock.js';
 import { mountClockSchool } from './clock-school.js?v=2.2.4-practice';
 import { sanitizeClockPosition, recordClockLesson } from './clock-learning.js?v=2.2.4-practice';
@@ -333,10 +334,16 @@ function showSaveState() {
   if (local) local.hidden = failed;
   const attention = dialog.querySelector('[data-save-notice]');
   if (attention) {
-    attention.hidden = saveWarning.hidden && !updateReady;
-    attention.textContent = !saveWarning.hidden ? 'השמירה לא הושלמה · מעבר לשמירה וגיבוי' : 'גרסה חדשה מוכנה · מעבר לעדכון';
+    const count = progress.stickers.length;
+    const reminders = albumReminders(gameStorage, album, count);
+    const message = !saveWarning.hidden ? 'השמירה לא הושלמה · מעבר לשמירה וגיבוי'
+      : reminders.syncDue ? 'כדאי לבדוק את החיבור לאלבום המשפחתי'
+      : updateReady ? 'גרסה חדשה מוכנה · מעבר לעדכון'
+      : reminders.backupDue ? 'הגיע הזמן לגבות את המדבקות · מעבר לגיבוי' : '';
+    attention.hidden = !message;
+    if (attention.textContent !== message) attention.textContent = message;
+    updateBackup(dialog.querySelector('#backup-panel'), {album, count, failed, learningFailed, updateReady, reminders});
   }
-  updateBackup(dialog.querySelector('#backup-panel'), {album, count:progress.stickers.length, failed, learningFailed, updateReady});
 }
 
 async function retrySave() {
@@ -1606,6 +1613,7 @@ function renderSettings() {
   });
   mountBackup(dialog.querySelector('#backup-panel'), {
     album, snapshot: backupSnapshot, restore: restoreBackup, retry: retrySave,
+    storage: gameStorage, refresh: showSaveState,
     version: document.querySelector('meta[name="game-version"]').content,
     reload: async () => { if (await retrySave() && dialog.open) location.reload(); },
   });
