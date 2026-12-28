@@ -30,7 +30,7 @@ import { sanitizeClockPosition, recordClockLesson } from './clock-learning.js?v=
 import { LETTERS, WRITING_FORMS, writingLetter, writingMode, writingPositionKey, letterGroup, letterShape, familiarGlyph, letterHeading } from './letters.js';
 import { mountLetterPad } from './letter-pad.js?v=2.3.1-number-writing';
 import { nextReadingStage, sanitizeReadingPractice, finishReadingPractice } from './reading.js?v=2.7.0-science';
-import { stickerPage } from './stickers.js';
+import { readShelf, togglePick, SHELF_KEY, shelfPage, shelfControls, shelfStamps } from './sticker-shelf.js';
 import { albumSticker, rewardSticker, createStickerPlayer } from './playable-stickers.js';
 import { createStickerStage } from './sticker-stage.js';
 import { suggestedLetters, practicedLetterCount, recordLetters, recognitionTargets } from './letter-progress.js';
@@ -117,7 +117,7 @@ let letterPad = null;
 let writingWord = null, wordPad = null;
 let lastTraceHint = 0;
 let readingPractice = sanitizeReadingPractice(null);
-let albumPageIndex = null;
+let albumPageIndex = null, albumFilter = 'all';
 let characterPractice = sanitizeCharacterPractice(null);
 let drafts = {}, journeyDrafts = {}, awardedRounds = [], writingPractice = { mode:'trace', drafts:{} };
 let learner = null, journeyController = null, journeyPlan = null, parkController = null, freeWriting = null, hub = 'hebrew';
@@ -239,7 +239,27 @@ const stickerPlayer = createStickerPlayer({
   interrupt: () => { companions.stop(); narrator.stop(); },
   status: document.querySelector('#sticker-announcement'),
 });
-const stickerStage = createStickerStage({ player:stickerPlayer, motion:motionEnabled });
+const shelf = {
+  read: () => readShelf(gameStorage, progress.stickers),
+  toggle: (id, kind) => togglePick(gameStorage, progress.stickers, id, kind),
+  refresh(opener) {
+    const fromGrid = opener.closest('.sticker-grid');
+    if (view === 'album') {
+      renderAlbum();
+      applyHebrewText(app.querySelector('main'), settings.nikud);
+      showSaveState();
+    } else {
+      app.querySelector(':scope > .companion-stickers')?.remove();
+      app.querySelector('header').outerHTML = header();
+    }
+    if (!opener.isConnected) {
+      const target = fromGrid ? app.querySelector(`.sticker-grid [data-sticker="${opener.dataset.sticker}"]`)
+        : app.querySelector(opener.matches('.album-spotlight') ? '.album-spotlight' : '[data-buddy]');
+      (target || app.querySelector('[data-action=shelf][aria-pressed=true], header [data-action=home]'))?.focus({preventScroll:true});
+    }
+  },
+};
+const stickerStage = createStickerStage({ player:stickerPlayer, motion:motionEnabled, shelf });
 function stopStickerPlayback() {
   trialController?.pause();
   companions.stop();
@@ -1050,7 +1070,8 @@ function openReadingLevels() {
 }
 
 function renderAlbum() {
-  const page = stickerPage(progress.stickers, albumPageIndex);
+  const picks = shelf.read();
+  const page = shelfPage(progress.stickers, picks, albumFilter, albumPageIndex);
   albumPageIndex = page.index;
   const previousButton = `<button class="secondary-button" data-action="album-page" data-page="${page.index - 1}" ${page.index === 0 ? 'disabled' : ''}>לעמוד הקודם</button>`;
   const nextButton = `<button class="secondary-button" data-action="album-page" data-page="${page.index + 1}" ${page.index === page.pageCount - 1 ? 'disabled' : ''}>לעמוד הבא</button>`;
@@ -1061,15 +1082,20 @@ function renderAlbum() {
         ${page.collected ? '<button class="album-latest" data-action="album-latest" aria-label="לעמוד של המדבקה האחרונה">לעמוד שלי</button>' : '<span>מחכה למדבקה הראשונה</span>'}
       </div>
     </div>
-    <nav class="album-pagination" aria-label="דפדוף בראש האלבום">${previousButton}<label class="album-page-select"><span>עמוד ${page.index + 1} מתוך ${page.pageCount}</span><select data-album-page aria-label="בחירת עמוד באלבום">${Array.from({ length: page.pageCount }, (_, index) => `<option value="${index}" ${index === page.index ? 'selected' : ''}>עמוד ${index + 1}</option>`).join('')}</select></label>${nextButton}</nav>
-    <p class="album-page-range" role="status">מדבקות <bdi dir="ltr">${page.start + 1}–${page.end}</bdi></p>
+    ${shelfControls(progress.stickers, picks, albumFilter)}
+    ${page.entries.length ? `
+    <nav class="album-pagination" aria-label="דפדוף בראש האלבום" ${page.pageCount === 1 ? 'hidden' : ''}>${previousButton}<label class="album-page-select"><span>עמוד ${page.index + 1} מתוך ${page.pageCount}</span><select data-album-page aria-label="בחירת עמוד באלבום">${Array.from({ length: page.pageCount }, (_, index) => `<option value="${index}" ${index === page.index ? 'selected' : ''}>עמוד ${index + 1}</option>`).join('')}</select></label>${nextButton}</nav>
+    <p class="album-page-range" role="status">${albumFilter==='all' ? 'מדבקות' : 'מציגה'} <bdi dir="ltr">${page.start + 1}–${page.end}</bdi>${page.total ? ' מתוך '+page.total : ''}</p>
     <div class="orbit-only album-page-meter">
       <span>בעמוד הזה גילית ${page.entries.filter(entry => entry.unlocked).length} מתוך ${page.entries.length} מדבקות</span>
       <div aria-hidden="true">${page.entries.map(entry => `<i class="${entry.unlocked ? 'found' : ''}"></i>`).join('')}</div>
     </div>
     ${page.entries.some(entry => entry.unlocked) ? `<p class="album-play-hint">${settings.nikud ? 'גְּעִי בְּמַדְבֵּקָה כְּדֵי לְשַׂחֵק אִתָּהּ!' : 'געי במדבקה כדי לשחק איתה!'}</p>` : ''}
-    <div class="sticker-grid">${page.entries.map(albumSticker).join('')}</div>
-    <nav class="album-pagination album-bottom-pages" aria-label="דפדוף בתחתית האלבום">${previousButton}${nextButton}</nav>
+    <div class="sticker-grid">${page.entries.map(entry => albumSticker(entry, shelfStamps(entry.id, picks))).join('')}</div>
+    <nav class="album-pagination album-bottom-pages" aria-label="דפדוף בתחתית האלבום" ${page.pageCount === 1 ? 'hidden' : ''}>${previousButton}${nextButton}</nav>`
+    : `<div class="empty-shelf" role="status">${art('heart')}<strong>כאן יש מקום לאהובות שלך</strong>
+      <p>פתחי מדבקה שגילית ולחצי על הלב.</p>
+      <button class="secondary-button" data-action="shelf" data-filter="all">לאלבום שלי</button></div>`}
     <button class="primary-button" ${activityButton(homeSuggestion().activity.route)}>יוצאות להרפתקה ${uiIcon('arrow')}</button>
     <div class="album-activities">
       <button class="album-park" data-action="park">${art('tree')}<span><strong>מְקַשְּׁטוֹת אֶת הַפָּארְק</strong><small>${unlockedPark(page.collected).length} מתוך ${PARK_TYPES.length} קישוטים פתוחים</small></span>${uiIcon('arrow')}</button>
@@ -1077,6 +1103,15 @@ function renderAlbum() {
     </div>
     ${!album.linked ? `<aside class="album-connect-note"><p>המדבקות שמורות בדפדפן הזה. כדי לראות את אותו האלבום בדפדפן או במכשיר נוסף, מחברים אותם לאותו קוד משפחתי.</p><button class="text-button" data-action="parents">חיבור האלבום עם הורה ${uiIcon('settings')}</button></aside>` : ''}
     </main>${footer()}`;
+}
+
+function selectShelf(filter) {
+  albumFilter = filter;
+  albumPageIndex = filter === 'all' ? null : 0;
+  render();
+  const control = app.querySelector('.album-filters [aria-pressed=true]') || app.querySelector('[data-shelf-theme]');
+  control?.focus({preventScroll:true});
+  app.querySelector('.album-filters')?.scrollIntoView({block:'nearest'});
 }
 
 function turnAlbumPage(index) {
@@ -1663,6 +1698,7 @@ function renderSettings() {
         dialog.querySelector('p').textContent = 'לא ניתן לאפס כרגע. בדקו את השמירה והחיבור לאלבום ונסו שוב.';
         return;
       }
+      try { gameStorage.removeItem(SHELF_KEY); } catch { /* Preferences are optional. */ }
       try { for(const kind of Object.keys(playGames))gameStorage.removeItem(playKey(kind)); } catch { /* Browser storage can be unavailable. */ }
       try { clearTrialSaves(gameStorage); } catch { /* A blocked browser store cannot be cleared. */ }
       try { gameStorage.removeItem(STITCH_KEY); gameStorage.removeItem(PIKACHU_KEY); } catch { /* Storage may be unavailable. */ }
@@ -2275,6 +2311,7 @@ function followRoute({ action, kind, mission, level, mode, path, challenge, form
     case 'stitch': openCompanion(action); break;
     case 'park': checkpoint(); round = null; journeyPlan = null; view = 'park'; render(); focusTitle(); break;
     case 'album':
+      albumFilter = 'all';
       albumPageIndex = null;
       if (view === 'game') leaveTo('album');
       else { narrator.stop(); view = 'album'; render(); focusTitle(); announcements.say('stickers'); }
@@ -2444,7 +2481,8 @@ app.addEventListener('click', event => {
       stickerStage.open(button, progress.stickers, settings);
       break;
     case 'album-page': turnAlbumPage(Number(button.dataset.page)); break;
-    case 'album-latest': turnAlbumPage(null); break;
+    case 'album-latest': albumFilter = 'all'; turnAlbumPage(null); break;
+    case 'shelf': selectShelf(button.dataset.filter); break;
     case 'reading-levels': if (view === 'game') leaveTo('reading-levels'); else openReadingLevels(); break;
     case 'reading-stage-sound': if (Object.hasOwn(READING_LEVELS, button.dataset.level)) clockSpeak(READING_LEVELS[button.dataset.level].clip); break;
     case 'characters-menu': if (view === 'game') leaveTo('characters-menu'); else openCharacters(); break;
@@ -2510,6 +2548,7 @@ document.addEventListener('click', event => {
 });
 
 app.addEventListener('change', event => {
+  if (event.target.matches('select[data-shelf-theme]')) selectShelf(event.target.value);
   if (event.target.matches('select[data-album-page]')) turnAlbumPage(Number(event.target.value));
 });
 

@@ -3,12 +3,12 @@ import { stickerDefinition } from './stickers.js';
 import { stickerReactions } from './sticker-reactions.js';
 import { STICKER_SOUNDS } from './sticker-sounds.js';
 
-function stickerButton(id, definition, className, number = null) {
+function stickerButton(id, definition, className, number = null, stamps = '') {
   const { motion } = stickerReactions[definition.motif];
   const label = number ? `הפעלה של מדבקה ${String(number).padStart(3, '0')}, ${definition.name}` : `הפעלה של המדבקה, ${definition.name}`;
   return `<button type="button" class="playable-sticker ${className}" data-action="sticker-play" data-sticker="${id}" data-motion="${motion}" aria-haspopup="dialog" aria-label="${label}">
     <span class="sticker-picture" aria-hidden="true">${art(id)}</span><span class="sticker-effect" aria-hidden="true"></span>
-    ${number ? numberLabel(number) : ''}
+    ${number ? numberLabel(number) : ''}${stamps}
     <span class="sticker-caption" aria-hidden="true"></span></button>`;
 }
 
@@ -16,8 +16,8 @@ function numberLabel(number) {
   return `<span class="sticker-index" aria-hidden="true">${String(number).padStart(3, '0')}</span>`;
 }
 
-export function albumSticker({ id, number, unlocked }) {
-  if (unlocked) return stickerButton(id, stickerDefinition(id), 'sticker unlocked', number);
+export function albumSticker({ id, number, unlocked }, stamps = '') {
+  if (unlocked) return stickerButton(id, stickerDefinition(id), 'sticker unlocked', number, stamps);
   return `<div class="sticker locked" role="img" aria-label="מדבקה ${number} מחכה להרפתקה הבאה"><span class="sticker-mystery" aria-hidden="true">?</span>${numberLabel(number)}</div>`;
 }
 

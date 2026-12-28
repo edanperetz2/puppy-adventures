@@ -1,0 +1,63 @@
+/* The album keeps its numbered pages. The two extra views only show earned art. */
+.album-page { --shelf-ink:#274e4b; --shelf-fill:#197969; --shelf-edge:#c7e0d7; --shelf-soft:#e7f5ec }
+[data-theme=orbit] .album-page { --shelf-ink:#3b306e; --shelf-fill:#6940d9; --shelf-edge:#e2dcf7; --shelf-soft:#f4efff }
+.album-filters {
+  display:flex; align-items:stretch; flex-wrap:wrap; gap:6px; padding:6px; margin:18px auto 12px;
+  background:#fffd; border:1px solid var(--shelf-edge); border-radius:22px; max-width:710px;
+  box-shadow:0 5px 15px #48318e0a;
+}
+.album-filters button,.shelf-themes {
+  display:flex; align-items:center; justify-content:center; min-height:46px; flex:1; gap:7px;
+  font-size:16px; font-weight:700; padding:5px 10px; white-space:nowrap; color:var(--shelf-ink);
+  border-radius:16px; background:transparent;
+}
+.album-filters button[aria-pressed=true] { background:var(--shelf-fill); color:white; box-shadow:inset 0 -3px #23134526 }
+.album-filters button[aria-pressed=true][data-filter=favorites] { background:#bd3268 }
+.album-filters button:not([aria-pressed=true]) svg { color:#ec4283 }
+.album-filters b { padding:1px 6px; font-size:14px; line-height:1.4; border-radius:14px; background:var(--shelf-soft); color:var(--shelf-ink) }
+.album-filters button svg,.stage-picks button svg { width:20px; height:20px; flex:none }
+.shelf-themes { flex:1.2; background:var(--shelf-soft); min-width:0 }
+.shelf-themes .art { width:30px; flex:none }
+.shelf-themes select { min-width:0; width:100%; cursor:pointer; min-height:36px; text-align:center; font:inherit; background:transparent; color:inherit; border:0; padding:0 }
+.shelf-themes:has(option:checked:not([value=all])) { box-shadow:inset 0 0 0 2px var(--shelf-fill) }
+.album-page .album-pagination[hidden] { display:none }
+.empty-shelf { text-align:center; padding:18px 5px; color:var(--shelf-ink); line-height:1.6 }
+.empty-shelf .art { width:72px; display:block; margin:auto }
+.empty-shelf strong { font-size:21px }
+.empty-shelf p { margin:6px auto 16px }
+.sticker-grid .shelf-stamp {
+  z-index:3; pointer-events:none; position:absolute; top:3%; border-radius:50%; padding:3px; width:clamp(18px,4vw,28px);
+  display:grid; aspect-ratio:1; background:white; box-shadow:0 2px 5px #35156424;
+}
+.sticker-grid .shelf-stamp svg { width:100%; height:100%; transform:none }
+.shelf-stamp.loved { right:3%; color:#ec3679 }
+.shelf-stamp.joined { left:3%; color:var(--shelf-fill) }
+html dialog.sticker-stage { --board:min(524px,calc(100vw - 22px),max(260px,calc(100svh - 332px))) }
+.stage-picks { display:flex; gap:8px; margin:0 0 12px }
+.sticker-stage .stage-picks button {
+  display:flex; justify-content:center; align-items:center; gap:6px; flex:1; min-height:44px;
+  border:1px solid var(--studio-edge); border-radius:14px; font-size:16px; font-weight:700; color:var(--studio-accent);
+  background:var(--studio-base);
+}
+.sticker-stage .stage-picks button[data-stage=favorite] { color:#b62862 }
+.sticker-stage .stage-picks button[aria-pressed=true] { color:white; background:var(--studio-accent); border-color:transparent }
+.sticker-stage .stage-picks [data-stage=favorite][aria-pressed=true] { background:#be2f67; color:white }
+@media(max-width:555px){
+  .album-filters { gap:4px; padding:4px; border-radius:19px }
+  .album-filters button,.shelf-themes { padding:4px 5px; gap:4px; font-size:14px }
+  .shelf-themes { flex:1.25 }
+  .shelf-themes .art { display:none }
+  .album-filters button svg { width:16px }
+  .album-filters b { padding:2px 4px; font-size:12px }
+}
+@media(max-width:380px){
+  .shelf-themes { flex-basis:100% }
+  .shelf-themes .art { display:block }
+  .shelf-themes select { width:auto; max-width:80% }
+  .sticker-stage .stage-picks button { font-size:14px }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  html dialog.sticker-stage { --board:min(calc(100svh - 26px),54vw) }
+  .sticker-stage .stage-picks { margin:4px 0 8px; gap:4px }
+  .sticker-stage .stage-picks button { font-size:14px; gap:3px }
+}

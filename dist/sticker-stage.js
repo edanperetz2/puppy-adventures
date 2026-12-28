@@ -1,3 +1,4 @@
+import { heartIcon, buddyIcon } from './sticker-shelf.js';
 import { stickerDefinition } from './stickers.js';
 import { art, uiIcon } from './art.js';
 import { stickerGame, crossedTargets, otherSticker } from './sticker-game.js';
@@ -41,6 +42,10 @@ function stageView(game, nikud, more) {
       </div>
       <p id="sticker-how">${instruction}</p>
       <span class="sticker-status" role="status" aria-live="polite" aria-atomic="true"></span>
+      <div class="stage-picks">
+        <button type="button" data-stage="favorite">${heartIcon}<span></span></button>
+        <button type="button" data-stage="buddy">${buddyIcon}<span></span></button>
+      </div>
       <div class="sticker-actions">
         <button type="button" data-stage="magic">${treasureIcon('star')} ${nikud?'עוֹד קֶסֶם':'עוד קסם'}</button>
         ${more?`<button type="button" data-stage="other">${uiIcon('album')} ${nikud?'עוֹד מַדְבֵּקָה':'עוד מדבקה'}</button>`:''}
@@ -51,7 +56,7 @@ function stageView(game, nikud, more) {
 
 // A visit is disposable. Only the IDs of already earned stickers come in.
 // Neither reaching the third target nor replaying calls the reward system.
-export function createStickerStage({player, motion}) {
+export function createStickerStage({player, motion, shelf}) {
   let visit;
   function close() { visit?.close(); }
   function open(opener, owned, {nikud=true,sound=false}) {
@@ -67,7 +72,7 @@ export function createStickerStage({player, motion}) {
     const overflow=document.body.style.overflow;
     const get=selector=>dialog.querySelector(selector);
     const control=key=>get(`[data-stage="${key}"]`);
-    let cleanup, closed=false;
+    let cleanup, closed=false, changed=false;
 
     function finish() {
       if (closed) return;
@@ -77,6 +82,7 @@ export function createStickerStage({player, motion}) {
       dialog.remove();
       document.body.style.overflow=overflow;
       visit=null;
+      if (changed && opener.isConnected) shelf.refresh(opener);
       if (opener.isConnected) opener.focus({preventScroll:true});
     }
 
@@ -101,6 +107,30 @@ export function createStickerStage({player, motion}) {
         player.stop();
         fx.stop();
       };
+      function paintPicks() {
+        const picks = shelf.read();
+        const favorite = picks.favorites.includes(current);
+        const companion = picks.buddy === current;
+        for (const [key, pressed, label] of [
+          ['favorite', favorite, favorite ? 'באהובות' : 'לאהובות'],
+          ['buddy', companion, companion ? 'איתי במסע' : 'לקחת איתי'],
+        ]) {
+          const button = control(key);
+          button.setAttribute('aria-pressed', String(pressed));
+          button.setAttribute('aria-label', key === 'favorite' ? 'מדבקה אהובה' : 'ליווי בהרפתקאות');
+          button.querySelector('span').textContent = label;
+        }
+      }
+      paintPicks();
+      for (const kind of ['favorite','buddy']) listen(control(kind), 'click', () => {
+        if (!shelf.toggle(current, kind)) return say('לא הצלחנו לשמור את הבחירה');
+        changed = true;
+        paintPicks();
+        const on = control(kind).getAttribute('aria-pressed') === 'true';
+        if (on) fx.burst([.5,.5],kind === 'favorite' ? 'heart' : 'star',8);
+        say(kind === 'favorite' ? (on ? 'נוספה לאהובות!' : 'יצאה מהאהובות')
+          : (on ? 'יוצאות יחד!' : 'חזרה לאלבום'));
+      });
       function audioButton() {
         const button=control('audio');
         button.innerHTML=uiIcon(sound?'sound':'muted');
