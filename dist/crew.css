@@ -1,0 +1,152 @@
+.crew-machine { display:block; overflow:visible; pointer-events:none; width:100%; height:100% }
+.bob-yard .crew-call {
+  position:absolute; z-index:1; left:27%; bottom:4%; width:30%; height:74%; display:flex;
+  flex-direction:column; align-items:center; justify-content:flex-end; padding:0; gap:0;
+  background:none; box-shadow:none; border-radius:20%; color:#153565;
+}
+.crew-call .crew-machine { flex:1; min-height:0; max-height:22cqw; filter:drop-shadow(0 2px 2px #6831104a) }
+.crew-call span {
+  display:inline-flex; align-items:center; justify-content:center; gap:.6cqw; padding:0 2cqw;
+  font-size:clamp(14px,4cqw,23px); font-weight:800; line-height:1.4; border:2px solid white; border-radius:20px;
+  background:linear-gradient(#fff798,#ffc43d); box-shadow:0 2px #9c4d0a,0 4px 7px #50261455;
+}
+.crew-call span svg { width:1em; height:1em }
+
+html:has(.builder-crew[open]) { overflow:hidden }
+dialog.builder-crew {
+  width:min(450px,100vw - 20px); max-width:100vw; max-height:calc(100dvh - 20px);
+  padding:0 0 16px; border:3px solid white; border-radius:28px; text-align:center;
+  background:linear-gradient(white 35%,#eaf5ff); color:#172f59; box-shadow:0 18px 70px #03043880;
+  container-type:inline-size; overflow-x:hidden;
+}
+.builder-crew::backdrop { background:#100e39a8; backdrop-filter:blur(5px) }
+.builder-crew button { font-weight:750; color:inherit; border-radius:16px; padding:0; line-height:1.3 }
+.builder-crew button:focus-visible, .bob-yard .crew-call:focus-visible {
+  outline:3px solid #28205c; box-shadow:0 0 0 6px #ffd54d;
+}
+.builder-crew button:active, .bob-yard .crew-call:active { transform:scale(.96) }
+.crew-land {
+  position:relative; height:clamp(166px,min(63cqw,34dvh),284px); isolation:isolate;
+  background:linear-gradient(#3f9eeb,#95defd 47%,#d3f5ff 74%,#e2eba5);
+}
+.crew-land::before {
+  content:""; position:absolute; inset:16% 0 0; z-index:-1;
+  background:url(./assets/park-horizon.webp) 54% 100%/cover;
+  mask-image:linear-gradient(transparent,#000 61%);
+}
+.crew-land .bob-figure,.crew-land .wendy-figure {
+  position:absolute; bottom:9%; height:65%; width:28%; left:0;
+  filter:drop-shadow(0 3px 2px #6230065a); pointer-events:none;
+}
+.crew-land .wendy-figure { width:23%; left:auto; right:1%; bottom:10%; height:58% }
+.builder-crew .crew-land h2 {
+  position:absolute; top:5%; left:50%; transform:translateX(-50%) rotate(-2deg); white-space:nowrap;
+  background:linear-gradient(150deg,#283f7a,#0d1c53); color:#ffda37; margin:0;
+  font-size:clamp(22px,7.4cqw,32px); font-weight:800; line-height:1.32; letter-spacing:-.02em;
+  text-shadow:0 .07em #bd3f16; border-radius:8px; border:3px solid #102049; padding:1% 5%;
+  box-shadow:0 3px #060f31,0 6px 8px #07376059,inset 0 2px #546eb5;
+}
+.crew-land h2::before,.crew-land h2::after {
+  content:""; position:absolute; top:5px; bottom:4px; width:5px; left:5px;
+  background:radial-gradient(circle,#fff,#a9c8e7 45%,#587090 61%,transparent 70%) center/5px 33.33%;
+}
+.crew-land h2::after { left:auto; right:5px }
+.crew-land .crew-close {
+  position:absolute; left:2%; top:4%; display:grid; place-items:center; border-radius:50%;
+  height:44px; width:44px; background:white; box-shadow:0 3px #205e994f;
+}
+.crew-close svg { width:24px; height:24px }
+.crew-land [data-crew-replay] { position:absolute; left:25%; bottom:1%; height:68%; width:52%; background:none }
+[data-crew-replay] .crew-machine { filter:drop-shadow(0 3px 3px #59391137) }
+[data-crew-replay]>svg:last-child {
+  position:absolute; right:-4%; bottom:6%; width:clamp(26px,8.5cqw,38px); height:auto;
+  padding:4px; border-radius:50%; background:#fff; box-shadow:0 2px 0 #305c7aa6;
+}
+.crew-caption {
+  display:flex; justify-content:center; align-items:center; gap:2.5cqw; min-height:50px; padding:2.8cqw 2cqw;
+  font-size:clamp(15px,4.9cqw,21px); line-height:1.4;
+}
+.crew-caption strong { font-weight:650 }
+.crew-caption bdi { font-weight:800 }
+.crew-color {
+  display:inline-flex; gap:5px; align-items:center; padding:3px 9px; border-radius:22px;
+  color:#143670; font-weight:700; background:#edf5ff; font-size:.92em;
+}
+.crew-color::before {
+  content:""; width:1em; height:1em; border-radius:50%; background:var(--paint);
+  box-shadow:inset 0 -2px #1112,inset 0 2px #fff4,0 0 0 1px #1825562e;
+}
+.crew-color.yellow { --paint:#ffce0d }
+.crew-color.red { --paint:#ed3645 }
+.crew-color.blue { --paint:#167fee }
+.crew-color.orange { --paint:#fa7718 }
+.crew-color.green { --paint:#57ba31 }
+.crew-choices {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(8px,2.8cqw,13px);
+  padding:1px 3.5cqw 0;
+}
+.crew-choices button {
+  position:relative; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  background:white; border:2px solid #d2e4f6; padding:2px 0 4px; font-size:clamp(14px,4.4cqw,18px);
+  box-shadow:0 3px #c3d8ef,0 5px 12px #3e609e0c;
+}
+.crew-choices .crew-machine { height:clamp(43px,min(17cqw,10.8dvh),74px) }
+.crew-choices button[aria-pressed=true] { border-color:#1166c2; box-shadow:0 3px #10479c; background:#dff3ff }
+.crew-choices button>svg:last-child {
+  display:none; position:absolute; width:22px; height:22px; padding:3px; top:-5px; right:-4px;
+  border-radius:50%; color:white; background:#1264c9;
+}
+.crew-choices button[aria-pressed=true]>svg:last-child { display:block }
+.builder-crew .crew-back {
+  background:linear-gradient(#2578dd,#1550ae); color:white; display:flex; align-items:center; justify-content:center;
+  gap:9px; min-height:46px; width:93%; margin:clamp(14px,4.8cqw,20px) auto 0;
+  font-size:clamp(18px,5.4cqw,22px); box-shadow:0 4px #0e367d,0 6px 13px #254c932c;
+}
+.crew-back svg { width:24px; height:24px }
+@media(max-height:500px) and (min-width:540px) {
+  dialog.builder-crew { width:min(770px,100vw - 22px) }
+  .builder-crew[open] { display:grid; grid-template-columns:1fr 1fr; padding:0; align-items:center }
+  .crew-land { grid-row:1/4; height:100%; grid-column:2 }
+  .builder-crew .crew-land h2 { font-size:clamp(20px,3.7vw,24px) }
+  .crew-choices { gap:8px; padding:0 10px }
+  .crew-choices button { font-size:clamp(12px,2.2vw,14px) }
+  .crew-caption { font-size:clamp(14px,2.5vw,16px); gap:5px; padding:8px 4px }
+  .builder-crew .crew-back { margin:14px auto; font-size:18px }
+}
+/* The picker stays still. Only the selected vehicle and the helper on a
+   successful step move. Each piece pivots in its own SVG coordinates. */
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.still) .crew-land .bob-wave { transform-origin:46px 146px; animation:bob-wave 1.25s ease-in-out }
+  html:not(.still) :is([data-crew-replay],.builder-game.success .crew-call) {
+    & .crew-chassis { animation:crew-drive 1.25s ease-out }
+    & .crew-wheel { transform-origin:0 0; animation:crew-wheel 1.25s ease-out }
+    & .crew-look { animation:crew-look 1.3s ease-in-out }
+    & .bucket-arm { transform-origin:72px 94px; animation:crew-work 1.4s ease-in-out; --tilt:-26deg }
+    & .tipper-bed { transform-origin:29px 70px; animation:crew-work 1.5s ease-in-out; --tilt:-22deg }
+    & .crane-arm { transform-origin:54px 63px; animation:crew-work 1.6s ease-in-out; --tilt:-7deg }
+    & .tipper-load { animation:crew-unload 1.5s ease-in-out }
+    & .crane-hook { animation:crew-lift 1.6s ease-in-out }
+    & .crane-line { transform-origin:151px 25px; animation:crew-reel 1.6s ease-in-out }
+    & .roley .crew-wheel { animation:crew-roll-drum 1.6s ease-in-out }
+    & .roley .crew-chassis { animation:crew-roll 1.6s ease-in-out }
+    & .roller-drum { transform-origin:96px 102px; animation:crew-roll-drum 1.6s ease-in-out }
+    & .mixer-drum { transform-origin:95px 57px; animation:crew-mix 1.55s ease-in-out }
+    & .quad-body { transform-origin:46px 96px; animation:crew-work .95s ease-in-out; --tilt:-14deg }
+  }
+}
+@keyframes crew-drive { from { transform:translateX(-19px) } 38% { transform:translateX(3px) } 53% { transform:translateX(-1px) } }
+@keyframes crew-wheel { from { transform:rotate(-57deg) } 38% { transform:rotate(9deg) } }
+@keyframes crew-look { 17%,72% { transform:translateX(-3px) } 40%,55% { transform:translateY(-2px) } }
+@keyframes crew-work { 12% { transform:rotate(0) } 45%,68% { transform:rotate(var(--tilt)) } 92% { transform:rotate(2deg) } }
+@keyframes crew-lift { 19% { transform:translateY(0) } 47%,61% { transform:translateY(-15px) } 92% { transform:translateY(1px) } }
+@keyframes crew-reel { 19% { transform:scaleY(1) } 47%,61% { transform:scaleY(.47) } }
+@keyframes crew-unload {
+  39% { transform:translateX(0) }
+  57% { transform:translateX(-32px) }
+  73% { transform:translate(-53px,30px); opacity:1 }
+  83% { transform:translate(-54px,55px); opacity:0 }
+  84% { transform:none; opacity:0 }
+}
+@keyframes crew-roll { 30% { transform:translateX(-21px) } 69% { transform:translateX(17px) } }
+@keyframes crew-roll-drum { 30% { transform:rotate(-75deg) } 69% { transform:rotate(60deg) } }
+@keyframes crew-mix { 22%,64% { transform:rotate(-23deg) } 43%,83% { transform:rotate(18deg) } }

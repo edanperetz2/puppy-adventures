@@ -85,6 +85,7 @@ import { detectivePlay } from './detective-play.js';
 import { bridgePlay } from './bridge-play.js';
 import { verbPlay } from './verb-play.js';
 import { postcardPlay } from './postcard-play.js';
+import { closeCrew, openCrew } from './builder-crew.js';
 import { builderPlay } from './builder-play.js';
 import { netaPlay, basketPlay, riverEntry, riverCompanion } from './river-adventures.js';
 
@@ -265,6 +266,7 @@ const shelf = {
 };
 const stickerStage = createStickerStage({ player:stickerPlayer, motion:motionEnabled, shelf });
 function stopStickerPlayback() {
+  closeCrew();
   travel.clear();
   trialController?.pause();
   companions.stop();
@@ -2497,6 +2499,10 @@ app.addEventListener('click', event => {
     case 'practice-choices': openPicks(button); break;
     case 'writing-step': if(Object.hasOwn(WRITING_STEPS,button.dataset.step)){writingPractice.mode=button.dataset.step;letterDemo.recorded=false;save();render();if(writingPractice.mode!=='trace')announcements.say(writingPractice.mode==='paper'?'journey-paper':writingPractice.mode==='copy'?'journey-copy-letters':'journey-memory-letters');}break;
     case 'name-letter': selectLetter(Number(button.dataset.index));break;
+    case 'builder-crew':
+      travel.clear();
+      openCrew(button, settings.nikud, narrator);
+      break;
     case 'sticker-play':
       travel.clear();
       stickerStage.open(button, progress.stickers, settings);

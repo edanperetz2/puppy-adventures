@@ -6,13 +6,13 @@
   --roof-light:#e6bc87; --roof-dark:#865031;
 }
 .bob-yard .bob-hint, .bob-yard>.bob-figure {
-  position:absolute; width:40%; height:98%; bottom:0; left:0;
+  position:absolute; width:30%; height:96%; bottom:2%; left:0;
 }
 .bob-yard .bob-hint { background:none; padding:0; border-radius:44%; box-shadow:none }
 .bob-hint .bob-figure { width:100%; height:100% }
-.bob-yard .bob-hint>.art { position:absolute; width:20%; bottom:5%; right:1%; filter:drop-shadow(0 2px 3px #63371877) }
-.bob-yard .river-passenger { width:13%; left:2%; bottom:5% }
-.bob-site { position:absolute; width:52%; right:5%; height:94%; bottom:2%; display:grid; place-items:center }
+.bob-yard .bob-hint>.art { position:absolute; width:22%; bottom:5%; right:6%; filter:drop-shadow(0 2px 3px #63371877) }
+.bob-yard .river-passenger { width:11%; left:1%; bottom:5% }
+.bob-site { position:absolute; width:46%; right:0; height:92%; bottom:4%; display:grid; place-items:center }
 .bob-plan {
   width:62%; aspect-ratio:1.2; display:grid; place-items:center; margin-bottom:18%;
   transform:rotate(6deg); border:solid .75cqw white; border-radius:3cqw;
@@ -27,10 +27,10 @@
 }
 .bob-badge .art { width:100%; height:100% }
 .bob-yard img.bob-pup {
-  position:absolute; width:18%; height:48%; bottom:3%; left:37%; object-fit:contain; object-position:bottom;
+  position:absolute; width:15%; height:40%; bottom:2%; left:84%; object-fit:contain; object-position:bottom;
   filter:drop-shadow(0 2px 3px #432a1766);
 }
-.bob-yard.stage-6 .bob-pup { left:60%; width:18%; height:41%; bottom:9% }
+.bob-yard.stage-6 .bob-pup { left:69%; width:16%; height:36%; bottom:12% }
 .bob-yard .river-sparks { top:15%; left:15% }
 .bob-controls { display:flex; align-items:center; justify-content:center; gap:14px; margin:10px auto }
 .bob-controls [data-play=row] { width:clamp(52px,15vw,70px); height:58px; font-size:36px; font-weight:700; background:#ffe376; box-shadow:0 4px #e2a025 }
@@ -62,6 +62,6 @@
 @keyframes bob-roof { from { transform:translateY(-75px) } 80% { transform:translateY(4px) } }
 @keyframes bob-row { from { transform:translateY(-15px);opacity:.4 } }
 @keyframes bob-home {
-  0% { left:37%; bottom:3% } 20% { bottom:11% } 40% { bottom:4% }
+  0% { left:84%; bottom:2% } 20% { bottom:11% } 40% { bottom:4% }
   60% { bottom:12% } 80% { bottom:7% } 94% { bottom:10% }
 }

@@ -2,6 +2,7 @@ import { shuffle } from './answer-order.js';
 import { art, uiIcon } from './art.js';
 import { hebrewText } from './hebrew-display.js';
 import { bobFigure, hardHat } from './builder-art.js';
+import { crewButton } from './builder-crew.js';
 import { riverCompanion } from './river-adventures.js';
 
 const tools = ['hammer','ladder','helmet'];
@@ -141,6 +142,7 @@ function yard(ctx,finished=false) {
   return `<div class="bob-yard river-meadow ${finished?'keepsake':''} stage-${stage}" dir="ltr">
     ${ask?`<button type="button" class="bob-hint" data-play="hint" aria-label="רֶמֶז מִבּוֹב">${bobFigure}${art('star')}</button>`:bobFigure}
     <span data-river-buddy>${riverCompanion(buddy)}</span>
+    ${crewButton(index)}
     <div class="bob-site" role="img" aria-label="הַבַּיִת שֶׁל לוּלִי">
       ${doghouse(stage,d)}
       ${stage===6?`<span class="bob-badge">${art(d.badge)}</span>`:''}
