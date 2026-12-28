@@ -454,3 +454,66 @@ html:not(.still) .fruit-half { transition: transform .24s cubic-bezier(.2, .7, .
   .number-scene { margin-block: 8px 12px; }
   .number-tens-scene .number-rods { grid-template-rows: repeat(2, auto); grid-auto-flow: column; }
 }
+/* A child-paced model of the active question. */
+.number-round-actions { flex-wrap:wrap; align-items:center; gap:10px 14px }
+.number-round-actions .count-open {
+  display:flex; align-items:center; gap:5px; padding:5px 13px; color:#514090; font-size:17px;
+  font-weight:800; border-radius:18px; min-height:46px; background:#f4f0ff; border:2px solid #dad0ff; box-shadow:0 3px #c2b6f3;
+}
+.count-open svg { width:27px; height:27px; display:block }
+html:has(.count-together[open]) { overflow:hidden }
+dialog.count-together {
+  width:min(96vw,520px); max-width:none; max-height:94dvh; margin:auto; padding:0 0 16px;
+  border-radius:28px; border:3px solid white; background:#f5faff; color:#292555; overscroll-behavior:contain;
+  box-shadow:0 12px 60px #1f134d6b; container-type:inline-size;
+}
+.count-together::backdrop { background:#190c4d9e; backdrop-filter:blur(5px) }
+.count-head,.count-buttons,.count-total,.count-share {
+  display:flex; justify-content:center; align-items:center; gap:10px;
+}
+.count-head {
+  background:linear-gradient(125deg,#312773,#6454d8); padding:7px 12px 0; justify-content:space-between;
+}
+.count-head .pup { width:17%; align-self:flex-end }
+.count-head #count-title { color:white; margin:0; font-size:clamp(19px,6.4cqw,30px); line-height:1.4 }
+.count-together button {
+  background:white; color:#493391; min-height:46px; min-width:46px; padding:0; margin:0;
+  border-radius:17px; display:grid; place-items:center; box-shadow:0 4px 0 #d7d2fb;
+}
+.count-together button:disabled { opacity:.5 }
+.count-together .ui-icon { width:25px; height:25px }
+.count-head button { border-radius:50%; margin-block-end:9px; box-shadow:none }
+.count-together .count-work {
+  margin:12px auto 18px; width:94%; padding:12px 4px; gap:9px; background:linear-gradient(#e7f7ff,white); border:2px solid #d8eaf9;
+}
+.count-pictures { width:100% }
+.count-tray {
+  margin:auto; width:fit-content; min-height:15cqw; display:grid; align-content:center;
+  grid-template-columns:repeat(5,15.8cqw); gap:1.5cqw;
+}
+.count-tray>b { grid-column:1/-1; border-radius:14px; font-size:36px; border:2px dashed #9183c6 }
+.count-chip { display:grid; place-items:center; background:#f2f0fd; border-radius:24%; border:2px dashed #cdc6ee; aspect-ratio:1 }
+.count-chip svg { width:92%; height:auto }
+.count-chip:not(.lit)>* { opacity:.25; filter:grayscale(1) }
+.count-chip.lit { border:2px solid #68d6b0; background:#cffff1 }
+.count-chip.given.lit,.count-chip.rod.lit { border-color:#ecb552; background:#fff0bd }
+.count-chip.rod i { display:grid; grid-template-columns:repeat(5,1fr); gap:1px; width:90%; align-self:end }
+.count-chip.rod b { background:#95560d; aspect-ratio:1; border-radius:2px }
+.count-chip.rod small { font-size:clamp(14px,4.3cqw,22px); color:#884200; font-weight:900; line-height:1 }
+.count-share { margin:8px auto 0; background:#f5f1ff; border-radius:14px; width:90%; font-size:17px }
+.count-share .pup { width:16% }
+.count-share .art { width:11% }
+.count-total { color:#362878; font-size:clamp(28px,8.5cqw,42px); font-weight:800 }
+.count-total b { min-width:18cqw; background:#ebe5ff; border-radius:15px; line-height:1.4; padding:0 10px }
+.count-done .count-total b { background:#a6f4ce; color:#115443 }
+.count-total .ui-icon { color:#067854 }
+.count-buttons [data-count=forward] {
+  background:linear-gradient(#fff17c,#ffc844); color:#482408; box-shadow:0 4px #ef902f;
+  display:flex; justify-content:center; width:52%; gap:10px; font-size:clamp(18px,5cqw,23px); font-weight:850;
+}
+.count-buttons [data-count=undo] svg { transform:scaleX(-1) }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.still) .count-chip.moved,html:not(.still) .count-share .art:last-of-type { animation:count-hop .46s ease-out }
+  html:not(.still) .count-done .count-total b { animation:count-hop .46s ease-out }
+}
+@keyframes count-hop { 40% { transform:translateY(-17%) rotate(-9deg) scale(1.14) } 80% { transform:scale(.94) } }

@@ -13,7 +13,7 @@ export function playedJourney(d) {
 }
 
 export function playedNumbers(d) {
-  return Boolean(d && (d.index || d.resolved || d.hint || d.attempted?.length));
+  return Boolean(d && (d.index || d.resolved || d.hint || d.helped?.includes(d.index) || d.attempted?.length));
 }
 
 export function playedActivity(d) {

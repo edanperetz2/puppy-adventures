@@ -1,4 +1,5 @@
 import { hebrewText, applyHebrewText } from './hebrew-display.js';
+import { countTogether } from './count-together.js';
 import { rewardSticker } from './playable-stickers.js';
 import { playedNumbers } from './draft-progress.js';
 import { art, pup, uiIcon } from './art.js';
@@ -174,6 +175,8 @@ export function mountNumberRound(root, {
       </div>
       <p class="number-feedback" role="status">${feedback || (round.resolved ? 'כָּל הַכָּבוֹד!' : round.attempted.length ? 'נַסִּי שׁוּב.' : '')}</p>
       <div class="number-round-actions">
+        <button type="button" class="count-open" data-number-step="together" aria-haspopup="dialog">
+          <span aria-hidden="true">${art('star')}</span> נִסְפֹּר בְּיַחַד</button>
         ${round.resolved ? `<button type="button" class="primary-button" data-number-step="next">${last() ? 'לַמַּדְבֵּקָה שֶׁלִּי' : 'מַמְשִׁיכוֹת'} ${uiIcon('arrow')}</button>`
           : `<button type="button" class="hint-button" data-number-step="hint">${uiIcon('hint')} ${round.hint ? 'נִרְאֶה אֶת הָרֶמֶז שׁוּב' : 'רֶמֶז'}</button>`}
       </div>
@@ -232,6 +235,12 @@ export function mountNumberRound(root, {
   root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
+    if (button.dataset.numberStep === 'together') {
+      cancelModel();
+      if (!round.resolved) { markHelp(); onSave(round,true); showHeading(); }
+      countTogether({trigger:button,path:round.path,task:task(),nikud,signal:events.signal,speak,audioEnabled,stopSpeaking});
+      return;
+    }
     if (button.dataset.numberStep === 'hint') { void showModel(); return; }
     if (button.dataset.numberStep === 'next' && round.resolved) {
       if (last()) { cancelModel(); onComplete(round); return; }
