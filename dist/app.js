@@ -1671,8 +1671,8 @@ function renderSettings() {
     <form id="settings-form">
     <label class="setting-toggle"><span><b>ניקוד בעברית</b><small>ברירת המחדל: מילים מנוקדות</small></span><input name="nikud" type="checkbox" ${settings.nikud ? 'checked' : ''}></label>
     <label class="setting-row"><span>מילים בעברית</span><select name="reading">${Object.entries(READING_LEVELS).map(([key, stage]) => `<option value="${key}" ${settings.reading === key ? 'selected' : ''}>${stage.number ? `שלב ${stage.number}: ` : ''}${stage.name} · ${stage.range}</option>`).join('')}</select></label>
-    <label class="setting-row"><span>ספירה וחיבור עד</span><select name="mathMax">${[5, 10, 20].map(n => `<option value="${n}" ${settings.mathMax === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-    <label class="setting-row"><span>מספרים באנגלית עד</span><select name="englishMax">${[10, 20].map(n => `<option value="${n}" ${settings.englishMax === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="setting-row"><span>ספירה וחיבור עד</span><select name="mathMax">${[5, 10, 20, 100].map(n => `<option value="${n}" ${settings.mathMax === n ? 'selected' : ''}>${n===100?'בהדרגה עד 100':n}</option>`).join('')}</select></label>
+    <label class="setting-row"><span>מספרים באנגלית עד</span><select name="englishMax">${[10, 20, 100].map(n => `<option value="${n}" ${settings.englishMax === n ? 'selected' : ''}>${n===100?'בהדרגה עד 100':n}</option>`).join('')}</select></label>
     ${CLOCK_ACTIVITIES_ENABLED ? `<label class="setting-row"><span>קריאת שעון</span><select name="clockLevel">${Object.entries(CLOCK_LEVELS).map(([key, level]) => `<option value="${key}" ${settings.clockLevel === key ? 'selected' : ''}>${level.name}</option>`).join('')}</select></label>` : ''}
     <label class="setting-toggle"><span><b>קול והנחיות</b><small>הקלטות בעברית ובאנגלית</small></span><input name="sound" type="checkbox" ${settings.sound ? 'checked' : ''}></label>
     <label class="setting-toggle"><span><b>תנועה וחגיגות</b><small>כיבוי מצמצם אנימציות</small></span><input name="motion" type="checkbox" ${settings.motion ? 'checked' : ''}></label>

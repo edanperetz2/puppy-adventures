@@ -284,8 +284,8 @@ export function sanitizeSettings(input) {
   if (!input || typeof input !== 'object') return result;
   for (const key of ['nikud', 'sound', 'motion']) if (typeof input[key] === 'boolean') result[key] = input[key];
   if (Object.hasOwn(READING_LEVELS, input.reading)) result.reading = input.reading;
-  if ([5, 10, 20].includes(input.mathMax)) result.mathMax = input.mathMax;
-  if ([10, 20].includes(input.englishMax)) result.englishMax = input.englishMax;
+  if ([5, 10, 20, 100].includes(input.mathMax)) result.mathMax = input.mathMax;
+  if ([10, 20, 100].includes(input.englishMax)) result.englishMax = input.englishMax;
   if (Object.hasOwn(CLOCK_LEVELS, input.clockLevel)) result.clockLevel = input.clockLevel;
   if (Object.hasOwn(LETTERS, input.letterLanguage)) result.letterLanguage = input.letterLanguage;
   if (Object.hasOwn(CHARACTER_MODES, input.characterMode)) result.characterMode = input.characterMode;
