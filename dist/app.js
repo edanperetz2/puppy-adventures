@@ -3,9 +3,9 @@ import { isClassic, switchTheme, themeButton, icon, layoutPicker, setLayout } fr
 import { LearningStore } from './learning-sync.js?v=2.2.2-six';
 import { LEARNING_KEY, questionLearning, unlockedPark, PARK_TYPES } from './learning.js';
 import { packRound, unpackRound, cleanDrafts, roundKey } from './session-state.js?v=2.7.1-pepper';
-import { JOURNEYS, newJourney, cleanJourney, resumeJourney, englishPairsReady, journeyLength, journeyQuestions } from './journey.js?v=2.2.5-practice';
+import { JOURNEYS, newJourney, cleanJourney, resumeJourney, englishPairsReady, journeyLength, journeyQuestions, ENGLISH_PICTURES } from './journey.js?v=2.2.5-practice';
 import { CATALOG, GROUPS, inGroup, linkedActivity } from './activity-catalog.js';
-import { mountJourney } from './journey-view.js?v=2.2.5-practice';
+import { mountJourney, learningPicture } from './journey-view.js?v=2.2.5-practice';
 import { mountPark } from './park.js';
 import { mountFreeWriting, WRITING_STEPS } from './free-writing.js?v=2.3.3-dictation';
 import { mountDashboard } from './parent-dashboard.js';
@@ -59,6 +59,7 @@ import { mountOfflineAudio, registerOffline } from './offline-audio.js';
 import { AVAILABLE_PICNIC_MISSIONS, BOATYARD, BOATYARD_MISSIONS, DELIVERY, DELIVERY_MISSIONS, LITTLE_STORIES, PICNIC, PICNIC_MISSIONS, THEATER, THEATER_SHOWS, isPicnicReady } from './activities.js';
 import { CLOCK_ACTIVITIES_ENABLED, isChapterAvailable, isPracticeAvailable } from './availability.js';
 import { playedClassic, playedJourney, playedNumbers } from './draft-progress.js';
+import { STUDIO_KEY, studioButton, mountStudio } from './sticker-studio.js';
 import { explorerBar, openExplorer } from './explorer.js';
 import { playedDrafts, readingActivity, personalizedAdventures } from './home-adventure.js';
 import { pickLabel, practiceSample, showPracticeChoices } from './practice-choices.js';
@@ -128,7 +129,7 @@ let readingPractice = sanitizeReadingPractice(null);
 let albumPageIndex = null, albumFilter = 'all';
 let characterPractice = sanitizeCharacterPractice(null);
 let drafts = {}, journeyDrafts = {}, awardedRounds = [], writingPractice = { mode:'trace', drafts:{} };
-let learner = null, journeyController = null, journeyPlan = null, parkController = null, freeWriting = null, hub = 'hebrew';
+let learner = null, journeyController = null, journeyPlan = null, parkController = null, studioController = null, freeWriting = null, hub = 'hebrew';
 let numberRound = null, numberDrafts = {}, numberController = null, numberSticker = null;
 let companionController = null;
 let actOutController = null;
@@ -913,7 +914,7 @@ function renderHome() {
       </div>
       <div class="hero-world">${heroImage()}<button class="text-button welcome-listen" data-action="welcome">${uiIcon('sound')} לחצי ונכיר את החברים</button></div>
     </section>
-    ${explorerBar(unfinished().length,settings.nikud)}
+    ${explorerBar(unfinished().length,settings.nikud,studioButton())}
     ${flightEntry(settings.nikud)}
     ${riverEntry(settings.nikud)}
     ${trainCard()}
@@ -1136,6 +1137,7 @@ function renderAlbum() {
         ${page.collected ? '<button class="album-latest" data-action="album-latest" aria-label="לעמוד של המדבקה האחרונה">לעמוד שלי</button>' : '<span>מחכה למדבקה הראשונה</span>'}
       </div>
     </div>
+    ${studioButton(true)}
     ${shelfControls(progress.stickers, picks, albumFilter)}
     ${page.entries.length ? `
     <nav class="album-pagination" aria-label="דפדוף בראש האלבום" ${page.pageCount === 1 ? 'hidden' : ''}>${previousButton}<label class="album-page-select"><span>עמוד ${page.index + 1} מתוך ${page.pageCount}</span><select data-album-page aria-label="בחירת עמוד באלבום">${Array.from({ length: page.pageCount }, (_, index) => `<option value="${index}" ${index === page.index ? 'selected' : ''}>עמוד ${index + 1}</option>`).join('')}</select></label>${nextButton}</nav>
@@ -1185,6 +1187,7 @@ function render() {
   journeyController?.destroy(); journeyController=null;
   numberController?.destroy(); numberController=null;
   parkController?.destroy(); parkController=null;
+  studioController?.destroy(); studioController=null;
   companionController?.destroy(); companionController=null;
   actOutController?.destroy(); actOutController=null;
   scienceController?.destroy(); scienceController=null;
@@ -1239,6 +1242,13 @@ function render() {
   else if (view === 'theater-map') app.innerHTML = header() + theaterMap(theater, settings.nikud) + footer();
   else if (view === 'theater-round' || view === 'theater-studio') renderTheater();
   else if (view === 'theater-complete') app.innerHTML = header() + theaterComplete(theaterRound, theaterSticker, settings.nikud) + footer();
+  else if (view === 'studio') {
+    app.innerHTML=`${header()}<main id="main" class="sticker-studio"></main>${footer()}`;
+    studioController=mountStudio(document.querySelector('.sticker-studio'),{
+      storage:gameStorage,earned:progress.stickers,shelf:shelf.read(),nikud:settings.nikud,
+      chime:()=>{ if(settings.sound)narrator.chime(); },
+    });
+  }
   else if (view === 'park') renderPark();
   else if (view === 'journey-complete') renderJourneyComplete();
   else if (view === 'game') { renderGame(); restoreQuestionState(); }
@@ -1752,7 +1762,7 @@ function renderSettings() {
         dialog.querySelector('p').textContent = 'לא ניתן לאפס כרגע. בדקו את השמירה והחיבור לאלבום ונסו שוב.';
         return;
       }
-      try { gameStorage.removeItem(SHELF_KEY); } catch { /* Preferences are optional. */ }
+      try { gameStorage.removeItem(SHELF_KEY); gameStorage.removeItem(STUDIO_KEY); } catch { /* Preferences are optional. */ }
       try { for(const kind of Object.keys(playGames))gameStorage.removeItem(playKey(kind)); } catch { /* Browser storage can be unavailable. */ }
       try { clearTrialSaves(gameStorage); } catch { /* A blocked browser store cannot be cleared. */ }
       try { gameStorage.removeItem(STITCH_KEY); gameStorage.removeItem(PIKACHU_KEY); } catch { /* Storage may be unavailable. */ }
@@ -1834,7 +1844,7 @@ function describeDraft({ kind, path, value }) {
   } else if (kind === 'daily') {
     ({title,icon}=DAILY_PATHS[path]);
     intro=CATALOG.daily.intro;
-    length = SESSION_LENGTH;
+    length = value.questions.length;
   } else if (kind === 'numbers') {
     ({ title, icon } = NUMBER_PATHS[value.path]);
     intro=CATALOG['numbers-'+value.path]?.intro;
@@ -1878,7 +1888,7 @@ function showExplorer(trigger) {
   const entries=unfinished().map(draft=>({draft,...describeDraft(draft)}));
   openExplorer({
     trigger,entries,nikud:settings.nikud,
-    launch:activity=>followRoute(activity.route),resume:resumeDraft,
+    launch:activity=>startGuideActivity(activity,true),resume:resumeDraft,
     listen(clip){narrator.enabled=true;return narrator.say(clip,{quietFailure:true});},
     silence(){narrator.stop();narrator.enabled=settings.sound;},
   });
@@ -2364,7 +2374,7 @@ function renderJourney(){
 }
 function heardWords(plan) {
   if (plan?.mode !== 'english' || plan.level !== 'single') return [];
-  return [...new Set(journeyQuestions(plan).filter(q=>q.kind==='single').map(q=>q.target.id))].slice(0,2);
+  return [...new Set(journeyQuestions(plan).filter(q=>q.kind==='single' && ENGLISH_PICTURES.byId.get(q.target.id)?.kind==='word').map(q=>q.target.id))].slice(0,2);
 }
 
 function readingInvitation(plan) {
@@ -2372,7 +2382,7 @@ function readingInvitation(plan) {
   if (!ids.length) return '';
   const resume = journeyDrafts['english:picture-words'];
   return hebrewText(`<button class="reading-invitation" data-action="read-heard">
-    <span aria-hidden="true">${resume ? art('book') : ids.map(id=>art(id)).join('')}</span>
+    <span aria-hidden="true">${resume ? art('book') : ids.map(learningPicture).join('')}</span>
     ${resume ? 'נַמְשִׁיךְ לִקְרֹא בְּאַנְגְּלִית?' : 'נִקְרָא גַּם אֶת הַמִּלִּים שֶׁשָּׁמַעְנוּ?'}
     ${uiIcon('arrow')}</button>`,settings.nikud);
 }
@@ -2408,6 +2418,9 @@ function followRoute({ action, kind, mission, level, mode, path, challenge, form
     case 'letter-form': if (WRITING_FORMS.includes(form)) openLetterLesson(form); break;
     case 'pikachu':
     case 'stitch': openCompanion(action); break;
+    case 'studio':
+      checkpoint(); narrator.stop(); round=null; journeyPlan=null;
+      view='studio'; render(); focusTitle(); break;
     case 'park': checkpoint(); round = null; journeyPlan = null; view = 'park'; render(); focusTitle(); break;
     case 'album':
       albumFilter = 'all';

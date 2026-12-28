@@ -190,6 +190,9 @@ const activities = [
   ...['pikachu', 'stitch'].map(id => ({ ...topic(id), group: 'characters', route: { action: id }, intro: null, sticker: false })),
   ...trialActivities,
   entry('album', 'collection', { action: 'album' }, 'star', 'stickers', ['הָאַלְבּוֹם שֶׁלִּי', 'נוֹגְעוֹת בְּמַדְבֵּקָה וְאוֹסְפוֹת אוֹצָרוֹת.'], ['Sticker album', 'Tap an earned sticker and collect three treasures.'], false, 'מדבקות'),
+  entry('sticker-studio', 'collection', { action: 'studio' }, 'rainbow', 'stickers',
+    ['סְטוּדְיוֹ הַמַּדְבֵּקוֹת', 'מְסַדְּרוֹת מַדְבֵּקוֹת עַל הַבָּמָה וּמַתְחִילוֹת בְּהוֹפָעָה.'],
+    ['Sticker studio', 'Arrange stickers on a stage and start a show.'], false),
   entry('park', 'collection', { action: 'park' }, 'flower', 'journey-park-intro', ['הַפָּארְק שֶׁלִּי', 'בּוֹחֲרוֹת קִשּׁוּטִים וּמְסַדְּרוֹת אֶת הַגִּנָּה.'], ['Puppy park', 'Pick decorations and arrange the garden.'], false),
 ];
 

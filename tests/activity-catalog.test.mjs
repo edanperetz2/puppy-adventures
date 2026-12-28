@@ -53,7 +53,7 @@ test('Free play includes trials, drawing, companions and collections, while scor
   const free = findActivities({reward:'free'});
   const sticker = findActivities({reward:'sticker'});
   assert.equal(free.length + sticker.length, entries.length);
-  const freeActions = new Set(['trial','fruit-cutting','number-write','number-dictation','letter-form','pikachu','stitch','album','park']);
+  const freeActions = new Set(['trial','fruit-cutting','number-write','number-dictation','letter-form','pikachu','stitch','album','park','studio']);
   assert.deepEqual(free, entries.filter(item => freeActions.has(item.route.action)));
   for (const area of TRIAL_AREAS) for (const game of area.games) {
     const item = CATALOG['trial-' + game.id];

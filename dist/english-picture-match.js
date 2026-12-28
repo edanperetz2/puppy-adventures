@@ -74,7 +74,9 @@ function familiarPart(level, items, id) {
 export function chooseEnglishPictureTargets(bank, level, items, rng, challenge = false, heard = []) {
   if (!challenge) {
     const known = entry => familiarPart(level, items, entry.id);
-    const pairs = bank.phrase.filter(entry => familiarPart(level, items, entry.color) && familiarPart(level, items, entry.noun));
+    const openers = Array.isArray(heard) ? heard.slice(0,2) : [];
+    const pairs = bank.phrase.filter(entry => !openers.includes(entry.noun) && !openers.includes(entry.color)
+      && familiarPart(level, items, entry.color) && familiarPart(level, items, entry.noun));
     const fluentPairs = pairs.filter(known);
     const rank = pool => choosePractice(pool, items, entry => keyFor(level, entry.id), 1, Date.now(), rng)[0];
     const sentencesSeen = bank.sentence.reduce((n,entry)=>n+(items[keyFor(level,entry.id)]?.seen || 0),0);
@@ -88,7 +90,7 @@ export function chooseEnglishPictureTargets(bank, level, items, rng, challenge =
       let pool = familiar.filter(entry => !used.has(entry.id));
       if (index === 3 && familiar.filter(known).length >= 5) pool = bank.word.filter(entry => !used.has(entry.id));
       const preferred = pool.filter(entry => index === 1 ? entry.swatch : index === 5 ? known(entry) : !entry.swatch);
-      const opener = index < 2 && bank.word.find(word => word.id === heard?.[index] && !used.has(word.id));
+      const opener = index < 2 && bank.word.find(word => word.id === openers[index] && !used.has(word.id));
       const pick = opener || rank(preferred.length ? preferred : pool);
       used.add(pick.noun);
       return pick.id;
