@@ -32,6 +32,7 @@ import { mountLetterPad } from './letter-pad.js?v=2.3.1-number-writing';
 import { nextReadingStage, sanitizeReadingPractice, finishReadingPractice } from './reading.js?v=2.7.0-science';
 import { readShelf, togglePick, SHELF_KEY, shelfPage, shelfControls, shelfStamps } from './sticker-shelf.js';
 import { albumSticker, rewardSticker, createStickerPlayer } from './playable-stickers.js';
+import { buddyButton, buddyFeedback } from './travel-buddy.js';
 import { createStickerStage } from './sticker-stage.js';
 import { suggestedLetters, practicedLetterCount, recordLetters, recognitionTargets } from './letter-progress.js';
 import { CHARACTERS, CHARACTER_COLLECTIONS, CHARACTER_LEVELS, CHARACTER_MODES, characterCollection, selectCharacterLevel, sanitizeCharacterPractice, finishCharacterPractice, nextCharacterLevel } from './characters.js?v=2.2.2-six';
@@ -250,17 +251,19 @@ const shelf = {
       showSaveState();
     } else {
       app.querySelector(':scope > .companion-stickers')?.remove();
-      app.querySelector('header').outerHTML = header();
+      const bar = app.querySelector('header.orbit-bar, header.topbar');
+      if (bar) bar.outerHTML = header();
     }
     if (!opener.isConnected) {
       const target = fromGrid ? app.querySelector(`.sticker-grid [data-sticker="${opener.dataset.sticker}"]`)
         : app.querySelector(opener.matches('.album-spotlight') ? '.album-spotlight' : '[data-buddy]');
-      (target || app.querySelector('[data-action=shelf][aria-pressed=true], header [data-action=home]'))?.focus({preventScroll:true});
+      (target || app.querySelector('[data-action=shelf][aria-pressed=true]') || app.querySelector('header [data-action=album]'))?.focus({preventScroll:true});
     }
   },
 };
 const stickerStage = createStickerStage({ player:stickerPlayer, motion:motionEnabled, shelf });
 function stopStickerPlayback() {
+  travel.clear();
   trialController?.pause();
   companions.stop();
   stickerStage.close();
@@ -268,7 +271,8 @@ function stopStickerPlayback() {
 }
 narrator.enabled = settings.sound;
 narrator.resolveKey = profileSpeech(ARIEL);
-const announcements = new GameAnnouncements(narrator);
+const travel = buddyFeedback(app, () => settings.nikud, motionEnabled);
+const announcements = new GameAnnouncements(narrator, travel.react);
 let welcomeAttempted = false;
 
 function startOpeningWelcome() {
@@ -432,11 +436,12 @@ function motionEnabled() {
 }
 
 function header() {
+  const buddy = buddyButton(shelf.read().buddy);
   const current = target => view === target ? 'aria-current="page"' : '';
   const sound = `<button class="circle-button sound-toggle" data-action="sound" aria-label="${settings.sound ? 'כיבוי הקול' : 'הפעלת הקול'}" aria-pressed="${settings.sound}">${uiIcon(settings.sound ? 'sound' : 'muted')}</button>`;
   const parents = `<button class="parent-button" data-action="parents" aria-label="להורים">${uiIcon('settings')}<span>להורים</span></button>`;
   if (!isClassic()) return `<header class="orbit-bar">
-    <button class="orbit-brand" data-action="home" aria-label="חבורת ההרפתקאות — הביתה"><span>${art('paw')}</span><b>חבורת<br>ההרפתקאות</b></button>
+    <div class="travel-brand">${buddy}<button class="orbit-brand" data-action="home" aria-label="חבורת ההרפתקאות — הביתה">${buddy?'':`<span>${art('paw')}</span>`}<b>חבורת<br>ההרפתקאות</b></button></div>
     <nav aria-label="ניווט ראשי">
       <button data-action="home" ${current('home')}>${uiIcon('home')}הבית</button>
       <button data-action="chapters" ${current('chapters')}>${icon('map')}המסע שלי</button>
@@ -446,7 +451,7 @@ function header() {
     <div class="orbit-tools">${companionStickers()}${sound}${themeButton()}${parents}</div>
   </header>`;
   return `<header class="topbar">
-    <button class="brand" data-action="home" aria-label="חבורת ההרפתקאות — הביתה"><span class="brand-mark">${art('paw')}</span><span>חבורת<br><strong>ההרפתקאות</strong></span></button>
+    <div class="travel-brand">${buddy}<button class="brand" data-action="home" aria-label="חבורת ההרפתקאות — הביתה">${buddy?'':`<span class="brand-mark">${art('paw')}</span>`}<span>חבורת<br><strong>ההרפתקאות</strong></span></button></div>
     <nav class="top-actions" aria-label="ניווט ראשי">
       <button class="nav-button guide-nav" data-action="guide" aria-label="מדריך המשחק בעברית ובאנגלית">${GUIDE_ICON}<span>מדריך</span></button>
       <button class="nav-button album-nav" data-action="album" aria-label="המדבקות שלי · ${progress.stickers.length}">${uiIcon('album')}<span>המדבקות שלי</span>${progress.stickers.length ? `<b class="nav-count">${progress.stickers.length}</b>` : ''}</button>
@@ -1055,6 +1060,7 @@ function renderPlayRound() {
     say:keys=>announcements.say(keys),again:()=>openPlayRound(activePlay.id,true),
     back:()=>{narrator.stop();view=playOrigin||'home';render();focusTitle();},
     observe:state=>{
+      if (['verbs','postcard'].includes(activePlay.id)) travel.react('correct-1');
       const observation=playObservation(activePlay.id,state);
       if(observation)learner.record(observation.info,observation.kind,observation.mode);
     },
@@ -2478,6 +2484,7 @@ app.addEventListener('click', event => {
     case 'writing-step': if(Object.hasOwn(WRITING_STEPS,button.dataset.step)){writingPractice.mode=button.dataset.step;letterDemo.recorded=false;save();render();if(writingPractice.mode!=='trace')announcements.say(writingPractice.mode==='paper'?'journey-paper':writingPractice.mode==='copy'?'journey-copy-letters':'journey-memory-letters');}break;
     case 'name-letter': selectLetter(Number(button.dataset.index));break;
     case 'sticker-play':
+      travel.clear();
       stickerStage.open(button, progress.stickers, settings);
       break;
     case 'album-page': turnAlbumPage(Number(button.dataset.page)); break;

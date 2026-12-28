@@ -158,7 +158,7 @@ export function createStickerStage({player, motion, shelf}) {
         fx.celebrate();
       }
       function collect(i,dragging=false) {
-        if (found.has(i)) return;
+        if (!targets[i] || found.has(i)) return;
         const focus=targets[i]===document.activeElement;
         found.add(i);
         targets[i].disabled=true;
@@ -212,8 +212,8 @@ export function createStickerStage({player, motion, shelf}) {
         if (target) return collect(Number(target.dataset.target));
         if (actor.contains(event.target) || done()) return react();
         const here=point(event);
-        const nearby=crossedTargets(game.positions,here,here,.127).find(hit=>!found.has(hit));
-        if(nearby) return collect(nearby.index);
+        const nearby=crossedTargets(game.positions,here,here,.127).find(i=>!found.has(i));
+        if(nearby !== undefined) return collect(nearby);
         fx.move(here);
         fx.burst(here,'star',5);
       });

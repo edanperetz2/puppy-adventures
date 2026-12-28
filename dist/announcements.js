@@ -1,6 +1,7 @@
 // The welcome belongs to this opening of the game, never to saved progress.
 export class GameAnnouncements {
-  constructor(narrator) {
+  constructor(narrator, feedback) {
+    this.feedback = feedback;
     this.narrator = narrator;
     this.welcomePending = true;
   }
@@ -13,6 +14,7 @@ export class GameAnnouncements {
 
   say(keys, options = {}) {
     const playlist = Array.isArray(keys) ? [...keys] : [keys];
+    this.feedback?.(playlist[0]);
     if (this.welcomePending && playlist[0] !== 'welcome') playlist.unshift('welcome');
     return this.narrator.say(playlist, {
       ...options,
