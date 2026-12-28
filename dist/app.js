@@ -85,10 +85,11 @@ import { detectivePlay } from './detective-play.js';
 import { bridgePlay } from './bridge-play.js';
 import { verbPlay } from './verb-play.js';
 import { postcardPlay } from './postcard-play.js';
+import { builderPlay } from './builder-play.js';
 import { netaPlay, basketPlay, riverEntry, riverCompanion } from './river-adventures.js';
 
-const playGames = {detective:detectivePlay,bridge:bridgePlay,verbs:verbPlay,postcard:postcardPlay,neta:netaPlay,basket:basketPlay};
-const playDomains = {detective:'hebrew',bridge:'math',verbs:'english',postcard:'letters',neta:'math',basket:'hebrew'};
+const playGames = {detective:detectivePlay,bridge:bridgePlay,verbs:verbPlay,postcard:postcardPlay,neta:netaPlay,basket:basketPlay,bob:builderPlay};
+const playDomains = {detective:'hebrew',bridge:'math',verbs:'english',postcard:'letters',neta:'math',basket:'hebrew',bob:'math'};
 let activePlay, playRound, playController, playOrigin;
 const gameStorage = openAriel();
 let pendingJoinCode = null;

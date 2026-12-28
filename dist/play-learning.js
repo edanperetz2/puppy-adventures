@@ -5,6 +5,13 @@ import { riverStories } from './river-story.js';
 export function playObservation(kind,round) {
   const {data,index}=round;
   if(kind==='postcard' && index!==4)return null;
+  if(kind==='bob') {
+    // Decorating the puppy's home is a creative choice.
+    if(index===5)return null;
+    const [domain,target]=[['english',data.tool],['math','rows'],['math','triangle'],['letters','house'],['english',data.color]][index];
+    const info={domain,item:'builder:'+target,eventId:round.id+':play:'+index};
+    return {info,kind:round.helped.includes(index)?'helped':'independent',mode:''};
+  }
   const storyStep=riverStories[kind]?.[index];
   if (storyStep && !storyStep.domain) return null;
   const details=storyStep ? [storyStep.domain,'river:'+kind+':'+index,'']

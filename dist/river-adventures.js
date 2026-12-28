@@ -1,5 +1,6 @@
 import { art, uiIcon } from './art.js';
 import { hebrewText } from './hebrew-display.js';
+import { bobFigure, hardHat } from './builder-art.js';
 import { riverRabbit, wovenBasket } from './river-art.js';
 import { riverStories, newStory, validStory, riverCue, storyAction } from './river-story.js';
 
@@ -13,14 +14,17 @@ const names = {
 };
 
 function launch(id, label, icon) {
-  return `<button class="river-launch" data-action="play-lab" data-kind="${id}">${art(icon)}${label}${uiIcon('arrow')}</button>`;
+  return `<button class="river-launch" data-action="play-lab" data-kind="${id}">${id==='bob'?hardHat:art(icon)}${label}${uiIcon('arrow')}</button>`;
 }
 export function riverEntry(nikud) {
   return hebrewText(`<section class="river-entry" aria-labelledby="river-title">
-    <div class="river-banner">${neta}</div>
+    <div class="river-banner">
+      <button type="button" class="river-portrait" data-action="play-lab" data-kind="bob" tabindex="-1" aria-label="בּוֹב הַבַּנַּאי">${bobFigure}</button>
+      <button type="button" class="river-portrait" data-action="play-lab" data-kind="neta" tabindex="-1" aria-label="${building}">${neta}</button>
+    </div>
     <div class="river-links">
-      <h2 id="river-title">הַרְפַּתְקָאוֹת עִם נֶטַע הַבּוֹנָה</h2>
-      <div>${launch('neta',building,'hammer')}${launch('basket',mystery,'basket')}</div>
+      <h2 id="river-title">הַרְפַּתְקָאוֹת עִם בּוֹב וְנֶטַע</h2>
+      <div>${launch('bob','בּוֹב הַבַּנַּאי','helmet')}${launch('neta',building,'hammer')}${launch('basket',mystery,'basket')}</div>
     </div>
   </section>`, nikud);
 }
