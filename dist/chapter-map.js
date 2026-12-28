@@ -17,7 +17,7 @@ export function chapterEntry(nikud) {
   </section>`;
 }
 
-export function chapterMap({ picnic, delivery, boatyard, theater }, nikud) {
+export function chapterMap({ picnic, delivery, boatyard, theater }, nikud, trainCard = '') {
   const label = chapterText(nikud);
   const choice = (chapter, renderScene, progress, missions) => {
     if (!isChapterAvailable(chapter.id)) return '';
@@ -41,5 +41,6 @@ export function chapterMap({ picnic, delivery, boatyard, theater }, nikud) {
       ${choice(THEATER, theaterPreview, theater, THEATER_SHOWS)}
     </div>
     ${riverEntry(nikud)}
+    ${trainCard}
   </main>`;
 }

@@ -16,10 +16,10 @@ export function readPlay(storage, game) {
   } catch { /* A damaged activity draft is independent of all other saves. */ }
   return null;
 }
-export function startPlay(storage, game, again=false) {
+export function startPlay(storage, game, again=false, mathMax) {
   const saved=readPlay(storage,game);
   if(saved && !(again && saved.done))return saved;
-  return {version:1,id:crypto.randomUUID(),index:0,solved:false,done:false,at:Date.now(),helped:[],data:game.create(Math.random,!saved)};
+  return {version:1,id:crypto.randomUUID(),index:0,solved:false,done:false,at:Date.now(),helped:[],data:game.create(Math.random,!saved,mathMax)};
 }
 export function mountPlay(root,game,round,options) {
   let cleanup,disposed=false,finishing=false;

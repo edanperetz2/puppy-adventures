@@ -1,0 +1,170 @@
+/* The same railway appears on the map, on a question and on a finished ticket. */
+.rail-scene {
+  display:block; position:relative; overflow:hidden; isolation:isolate; width:100%; aspect-ratio:620/288;
+  container-type:inline-size; background:linear-gradient(var(--dusk),var(--horizon) 63%,var(--water));
+}
+.rail-signs { --dusk:#25105e; --horizon:#8753da; --peak:#6857c8; --ridge:#4742ae; --bank:#27286e; --water:#2b7fc6 }
+.rail-animals { --dusk:#046ebb; --horizon:#91eff5; --peak:#5494c7; --ridge:#61c4ba; --bank:#147874; --water:#2aa6bc }
+.rail-lights { --dusk:#4b338e; --horizon:#ffad83; --peak:#b46abc; --ridge:#724a9f; --bank:#412970; --water:#db72a0 }
+.rail-sky,.rail-body,.rail-express { display:block; position:absolute; inset:0; width:100%; height:100% }
+.rail-express { filter:drop-shadow(0 .6cqw .4cqw #160d4850) }
+.rail-driver,.rail-seat {
+  position:absolute; display:grid; place-items:center; width:17.6%; height:21.5%; top:44.1%;
+  overflow:hidden; border-radius:2cqw; font-weight:800; color:#5b416d; font-size:7.6cqw;
+}
+.rail-driver { width:12.4%; height:27%; top:35.5%; left:25.05%; background:linear-gradient(#503875,#d1cafd) }
+.rail-driver img,.rail-driver .art,.rail-seat>.art { position:absolute; width:100%; height:99%; object-fit:contain; filter:drop-shadow(0 2px 1px #24164026) }
+.rail-driver img { height:130%; width:125%; top:2% }
+.rail-seat b { line-height:1.4; font-weight:800 }
+.rail-seat.seat-0 { left:46.87% }
+.rail-seat.seat-1 { left:75.4% }
+.rail-seat .rail-sign { font-size:5.3cqw; white-space:nowrap }
+.rail-seat .rail-sign:dir(rtl) { letter-spacing:-.02em }
+.rail-steam { position:absolute; top:12%; left:7%; width:18%; height:20%; pointer-events:none }
+.rail-steam i { position:absolute; left:20%; bottom:8%; width:24%; aspect-ratio:1.2; border-radius:50%; background:#fffe; box-shadow:.8cqw -.55cqw 0 #fffc }
+.rail-steam i:nth-child(2) { left:42%; bottom:39%; width:31%; opacity:.8 }
+.rail-steam i:nth-child(3) { left:72%; bottom:71%; width:36%; opacity:.54 }
+
+.rail-entry,.rail-game,.rail-ticket {
+  --train-ink:#282251; --train-button:#6437c6; --train-line:#d9ccfd; color:var(--train-ink);
+  container-type:inline-size; margin-inline:auto; border-radius:26px; overflow:hidden; text-align:center;
+  background:linear-gradient(white 55%,#f8f5ff); border:3px solid white;
+  box-shadow:0 4px var(--train-line),0 9px 24px #2923611a;
+}
+[data-theme=classic] :is(.rail-entry,.rail-game,.rail-ticket) {
+  --train-ink:#183f45; --train-button:#097364; --train-line:#cbe4d9; background:linear-gradient(white 55%,#f4fcf8);
+}
+.rail-entry {
+  position:relative; margin:20px auto; display:flex; align-items:center; flex-wrap:wrap; direction:ltr;
+  background:#271956; border:0; box-shadow:0 6px 18px #2713532e;
+}
+[data-theme=classic] .rail-entry { background:#291d59 }
+.rail-entry .rail-depart { display:block; background:none; padding:0; width:46%; overflow:hidden }
+.rail-entry .rail-depart:focus-visible { outline:4px solid #ffda70; outline-offset:-4px; box-shadow:none }
+.rail-readable { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.rail-select { flex:1; padding:0 3%; direction:rtl }
+main .rail-select h2 { margin:0 0 1.2cqw; color:#fff; font-size:clamp(22px,3cqw,34px); line-height:1.3; text-shadow:0 2px 5px #10083a }
+.rail-stops { display:grid; gap:1.25cqw; grid-template-columns:repeat(3,1fr) }
+.rail-stops button {
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  min-height:8cqw; background:linear-gradient(180deg,#fff,#e0fff4); border:2px solid white; color:#1a4551;
+  border-radius:18px; box-shadow:0 4px #77d8bd; padding:5px 2px;
+}
+.rail-stops button:nth-child(2) { background:linear-gradient(white,#fff4b7); color:#5d391c; box-shadow:0 4px #ffbf43 }
+.rail-stops button:last-child { background:linear-gradient(white,#f2e5ff); color:#48277f; box-shadow:0 4px #bd9def }
+.rail-stops .art { width:clamp(30px,4.7cqw,64px); height:clamp(30px,4.7cqw,64px); filter:drop-shadow(0 2px 2px #36215630) }
+.rail-stops strong { font-size:clamp(17px,2cqw,24px); line-height:1.22; font-weight:800 }
+.rail-stops small { font-size:clamp(13px,1.5cqw,17px); display:flex; align-items:center; line-height:1.36; font-weight:600 }
+.rail-stops small svg { width:18px; height:18px; color:#007a51 }
+@container (max-width:735px) {
+  .rail-entry .rail-depart { width:100%; margin:0 auto }
+  .rail-entry .rail-select { flex:none; width:100%; padding-block:7px 16px }
+  main .rail-select h2 { position:absolute; top:2%; left:0; right:0; font-size:clamp(20px,6.2cqw,32px); pointer-events:none }
+  .rail-stops { gap:2.6cqw }
+  .rail-stops button { padding:4px 1px; border-radius:15px }
+  .rail-stops .art { width:clamp(31px,10cqw,49px); height:clamp(31px,10cqw,49px) }
+}
+.rail-task { padding:11px clamp(9px,3cqw,21px) 13px }
+main .rail-task h2 { margin:0; font-size:clamp(18px,5.1cqw,25px); line-height:1.37; color:var(--train-ink); text-wrap:balance }
+main .arrived .rail-task h2 { color:#047451 }
+.rail-calls,.rail-tally,.rail-spell,.rail-tiles,.rail-actions,.rail-switches,.rail-ticket-actions {
+  display:flex; align-items:center; justify-content:center; gap:clamp(7px,2cqw,16px);
+}
+.rail-calls,.rail-tally,.rail-spell { margin:9px 0 12px; min-height:45px; font-size:clamp(23px,6.6cqw,33px); line-height:1.35; font-weight:750 }
+.rail-calls span,.rail-tally span,.rail-spell span {
+  display:inline-flex; align-items:center; justify-content:center; color:var(--train-ink); background:#efeef9;
+  padding:4px 13px; border-radius:14px; gap:4px;
+}
+.rail-calls .current,.rail-spell .current { color:#6d3a12; background:#ffefb5; box-shadow:0 3px #fcb841 }
+.rail-calls i { color:#8881a8; font-style:normal }
+.rail-calls svg,.rail-actions svg,.rail-ticket-actions svg { width:25px; height:25px }
+.rail-calls .onboard,.rail-spell .onboard { color:#006747; background:#ccf6e4 }
+.rail-tiles button,.rail-switches button {
+  display:grid; position:relative; place-items:center; height:clamp(72px,22cqw,110px);
+  max-width:152px; flex:1; font-size:clamp(34px,11cqw,54px); padding:4px;
+  border-radius:19px; border:2px solid var(--train-line); color:var(--train-ink); background:white;
+  box-shadow:0 4px var(--train-line),0 6px 11px #14113a0e; font-weight:750;
+}
+.rail-tiles .art,.rail-switches .art { width:100%; height:100%; position:absolute; padding:7px; pointer-events:none }
+.rail-tiles .ui-icon { position:absolute; height:24px; width:24px; right:3px; top:-6px; border-radius:50%; background:#07765e; color:white; padding:3px }
+.rail-tiles .chosen { background:#d8f9e6; border-color:#138169; box-shadow:0 4px #138169; color:#086849 }
+.rail-tiles .suggested,.rail-switches .suggested { border-color:#e47a13; box-shadow:0 4px #e47a13,0 0 0 4px #ffea9d; background:#fff8ce }
+.rail-actions { margin:13px auto 0 }
+.rail-actions button,.rail-ticket-actions button {
+  display:flex; align-items:center; justify-content:center; gap:7px; border-radius:16px; padding:5px 14px;
+  line-height:1.35; min-height:44px; color:var(--train-button); background:transparent; font-weight:750;
+  font-size:clamp(17px,4.8cqw,21px);
+}
+.rail-actions [data-play=check],.rail-ticket-actions [data-kind] { color:white; background:var(--train-button); box-shadow:0 4px #17154b3b }
+[data-theme=orbit] .play-finished:has(.rail-ticket)::before { display:none }
+.play-finished:has(.rail-ticket) h1 { font-size:clamp(25px,4vw,36px); margin:5px 0 }
+.rail-ticket { max-width:525px; margin:12px auto 15px }
+.rail-ticket-actions { padding:12px 4px 15px; flex-wrap:wrap }
+.rail-ticket-actions button { padding:5px 10px }
+.rail-ticket-actions [data-kind] .art { padding:1px; border-radius:50%; background:white }
+.rail-game button:disabled { cursor:default }
+.rail-entry button:active,.rail-game button:enabled:active,.rail-ticket button:active { transform:translateY(2px) }
+:is(.rail-entry,.rail-game,.rail-ticket) button:focus-visible { outline:3px solid #17285a; box-shadow:0 0 0 6px #ffcf42 }
+/* The two windows mirror the two groups in the sum. */
+.rail-seat:has(.rail-lamps) { background:linear-gradient(#251953,#443595) }
+.rail-lamps { width:100%; height:100%; display:flex; flex-wrap:wrap; justify-content:center; align-content:center; gap:0 1%; position:absolute }
+.rail-lamps .art { width:31%; height:48%; filter:drop-shadow(0 0 3px #ffd248b3) }
+:is(.lamps-1,.lamps-2,.lamps-3)>.art { height:74% }
+.lamps-1 .art,.lamps-2 .art { width:45% }
+.rail-tally span { min-width:1.48em; padding:3px 8px; background:#e7f9f8; color:#046458 }
+.rail-tally span:nth-child(2) { color:#5437a2; background:#f0e9ff }
+.rail-tally b { padding:3px 10px; border-radius:12px; background:#fff2b7; color:#74361a }
+.rail-tally em { font-size:.65em; font-style:normal; color:#793517; border-bottom:2px solid #ffc339 }
+.rail-switches button { height:clamp(48px,15.4cqw,78px); max-width:76px; border-radius:16px }
+.rail-switches [aria-pressed=false] .art { opacity:.6; filter:saturate(0) }
+.rail-switches [aria-pressed=true] { background:#4d358a; border-color:#35245e; box-shadow:0 4px #35245e }
+.rail-switches [aria-pressed=true] .art { filter:drop-shadow(0 0 6px #ffdd34c2) }
+.rail-switches [aria-pressed=true].suggested { border-color:#e4553d; box-shadow:0 4px #c24228,0 0 0 3px #ffd7b1 }
+.rail-spell span { min-width:clamp(43px,13cqw,57px); padding:1px; min-height:43px; font-size:1.12em; border-bottom:3px solid var(--train-line) }
+.letter-tiles button { height:clamp(64px,19cqw,84px); max-width:90px }
+@container(max-width:345px) {
+  .rail-calls:has(i) { font-size:clamp(17px,6cqw,21px); gap:5px }
+  .rail-calls:has(i) span { padding-inline:8px }
+}
+@media(min-width:980px), (min-width:680px) and (max-height:510px) {
+  main.play-page:has(.rail-game) { max-width:1140px; width:94% }
+  .rail-game { display:grid; grid-template-columns:1.25fr 1fr; align-items:center }
+  .rail-game .rail-scene { align-self:stretch; aspect-ratio:auto; min-height:300px }
+  .rail-game .rail-express,.rail-game .rail-sky { aspect-ratio:620/288; height:auto; margin-block:auto }
+  .rail-game .rail-task { padding:18px }
+  .rail-game .rail-tiles button { height:88px }
+}
+@media(min-width:680px) and (max-height:510px) {
+  main.play-page:has(.rail-game) { padding:6px 0 }
+  .rail-game .rail-scene { min-height:212px }
+  .rail-game .rail-task { padding:6px }
+  .rail-game .rail-task h2 { font-size:17px }
+  .rail-game :is(.rail-tally,.rail-calls,.rail-spell) { margin-block:6px; min-height:35px; font-size:19px; gap:6px }
+  .rail-game .rail-calls span { padding-inline:6px }
+  .rail-game :is(.rail-tiles,.rail-switches) button { height:54px; font-size:28px }
+  .rail-game .rail-actions { margin-top:7px }
+}
+@media(max-height:730px) and (max-width:540px) {
+  .rail-task { padding-block:7px 10px }
+  .rail-task h2 { font-size:17px }
+  .rail-tiles button { height:62px }
+  .rail-calls,.rail-tally,.rail-spell { min-height:35px; margin:6px auto 10px; font-size:21px }
+  .rail-actions { margin-top:8px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.still) .rail-moving .rail-far { animation:rail-landscape 2.5s ease-in-out }
+  html:not(.still) .rail-moving .rail-near { animation:rail-landscape 1.25s ease-in-out 2 }
+  html:not(.still) .rail-moving .rail-spokes { transform-origin:0 0; animation:rail-roll 1.25s ease-in-out 2 }
+  html:not(.still) .rail-moving .rail-crank { animation:rail-pump .5s linear 5 }
+  html:not(.still) .rail-moving .rail-express { animation:rail-suspension .4s ease-in-out 6 }
+  html:not(.still) .rail-moving .rail-steam i { animation:rail-cloud .82s ease-out 3 }
+  html:not(.still) .rail-moving .rail-steam i:nth-child(2) { animation-delay:.16s }
+  html:not(.still) .rail-moving .rail-steam i:nth-child(3) { animation-delay:.26s }
+  html:not(.still) .rail-seat>.art,html:not(.still) .rail-lamps>.art:last-child { animation:rail-board .42s ease-out }
+}
+@keyframes rail-landscape { to { transform:translateX(620px) } }
+@keyframes rail-roll { to { transform:rotate(-1440deg) } }
+@keyframes rail-pump { 25% { transform:translate(5px,-4px) } 50% { transform:translateY(-9px) } 75% { transform:translate(-5px,-4px) } }
+@keyframes rail-suspension { 50% { transform:translateY(-1.2%) } }
+@keyframes rail-cloud { 0% { opacity:.18; transform:translate(-18%,45%) scale(.58) } 28% { opacity:.95 } 100% { opacity:0; transform:translate(105%,-90%) scale(1.38) } }
+@keyframes rail-board { from { transform:translateY(75%) scale(.6); opacity:.4 } 70% { transform:translateY(-7%) scale(1.04) } }

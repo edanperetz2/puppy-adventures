@@ -1,9 +1,11 @@
+import { trainObservation } from './train-rules.js';
 import { riverStories } from './river-story.js';
 
 // Record what the child actually practised. The postcard's creative choices
 // and self-checked writing are separate from scored recognition questions.
 export function playObservation(kind,round) {
   const {data,index}=round;
+  if(kind.startsWith('train-'))return trainObservation(kind.slice(6),round);
   if(kind==='postcard' && index!==4)return null;
   if(kind==='bob') {
     // Decorating the puppy's home is a creative choice.

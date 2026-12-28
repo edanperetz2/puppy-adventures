@@ -13,6 +13,7 @@ import { hebrewText } from './hebrew-display.js';
 import { detectivePlay } from './detective-play.js';
 import { bridgePlay } from './bridge-play.js';
 import { verbPlay } from './verb-play.js';
+import { trainGames } from './train-play.js';
 import { builderPlay } from './builder-play.js';
 import { netaPlay, basketPlay } from './river-adventures.js';
 import { postcardPlay } from './postcard-play.js';
@@ -176,6 +177,9 @@ const activities = [
   lab(builderPlay, 'my-journey', 'he-house', 'בּוֹנוֹת מְלוּנָה לְלוּלִי עִם בּוֹב. לוֹחֲצוֹת עַל הַמְּכוֹנוֹת וְשׁוֹמְעוֹת צְבָעִים בְּאַנְגְּלִית.', ['Bob the Builder', 'Build a doghouse for Luli. Tap a machine to play with Bob’s crew and hear colors in English.']),
   lab(netaPlay, 'my-journey', 'he-hammer', 'בּוֹנוֹת גֶּשֶׁר עִם נֶטַע הַבּוֹנָה. סוֹפְרוֹת וּמְגַלּוֹת מִלִּים בִּשְׁתֵּי שָׂפוֹת.', ['Neta’s bridge', 'Build with Neta the beaver. Count planks, hear English and complete a Hebrew sign.']),
   lab(basketPlay, 'my-journey', 'en-rabbit', 'עוֹקְבוֹת אַחַר רְמָזִים וּמוֹצְאוֹת אֶת סַל הַפִּיקְנִיק.', ['The missing picnic basket', 'Follow clues, collect carrots and crack the basket’s secret code.']),
+  lab(trainGames['train-animals'], 'my-journey', 'listen-pick-animal', 'רַכֶּבֶת הַכּוֹכָבִים. מַקְשִׁיבוֹת לִשְׁמוֹת הַחַיּוֹת בְּאַנְגְּלִית וּמַעֲלוֹת אוֹתָן לְפִי הַסֵּדֶר.', ['Star Train · Animals', 'Listen for one passenger, then board two animals in order.']),
+  lab(trainGames['train-lights'], 'my-journey', 'number-workshop-count-hint', 'רַכֶּבֶת הַכּוֹכָבִים. מַדְלִיקוֹת וּמְכַבּוֹת אוֹרוֹת כְּדֵי לְהַגִּיעַ לַמִּסְפָּר.', ['Star Train · Lights', 'Switch lights on and off to make a total across two carriages.']),
+  lab(trainGames['train-signs'], 'my-journey', 'he-train', 'רַכֶּבֶת הַכּוֹכָבִים. מְחַבְּרוֹת אוֹתִיּוֹת לְמִלִּים בְּעִבְרִית וְיוֹצְרוֹת שְׁלָטִים לָרַכֶּבֶת.', ['Star Train · Signs', 'Listen to a Hebrew word and put its letters on a railway sign.']),
   ...chapter('picnic', AVAILABLE_PICNIC_MISSIONS, 'picnic פיקניק'),
   ...chapter('delivery', DELIVERY_MISSIONS, 'delivery boat bobi משלוח בובי סירה'),
   ...workshop,

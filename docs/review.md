@@ -48,6 +48,27 @@ Timing compares three fresh visits per version on the same 390-pixel phone emula
 | 9 · Ariel’s world | Explore surprises in twelve decorations, build on the original grid and open playable postcards at sticker milestones. | 2.36.0 in combined preview |
 | 10 · Parent dashboard | Compare distinct items by subject, inspect recent examples and open suggested practice from the parent dashboard. | 2.37.0 in combined preview |
 | 11 · Performance and reliability | Load smaller artwork on phones, resume verified audio downloads, replay speech and preserve activity links during keyboard navigation. | 2.38.0 in combined preview |
+| 12 · Sticker shelf | Save favorites, browse by theme and keep the original sticker numbers. | Batch A |
+| 13 · Travel buddy | Choose an earned sticker to come along and encourage the player. | Batch A |
+| 14 · New adventures | Build a doghouse with Bob’s crew and a bridge with Neta. Find the picnic basket. | Batch A |
+| 15 · Animal station | Listen for one animal in English, then two passengers in order. | Batch B |
+| 16 · Carriage lights | Switch stars on or off and check the sum against the target. | Batch B |
+| 17 · Hebrew signs | Build words from tiles, first with a model and then with a picture and recording. | Batch B |
+
+### Reviewing both batches in 2.44.0
+
+Use a separate test profile. No pairing is needed. On the sticker shelf choose an earned sticker, tap **לאהובות** and **לקחת איתי**, and look for its original number and its picture in the header. These preferences and unfinished games stay on this device.
+
+| Activity link | What to try |
+| --- | --- |
+| `#play/bob` | Tap Bob for a clue and tap the machine for a visit with all six vehicles. Listen to their colors and return to the same question. Finish the doghouse and choose a decoration. |
+| `#play/neta` | Lay the planks, leave halfway through and resume. Fasten the bolts in order and watch the rabbit cross. |
+| `#play/basket` | Follow the clues, complete the pattern on the lock and pick something to share. |
+| `#play/train-animals` | On the fourth question, seat one passenger, leave and tap the large train picture on Home. The second seat should still be empty. |
+| `#play/train-lights` | Toggle a star twice. Compare the two groups of stars with the equation. An incorrect check gives a hint. New rounds use totals up to five with the parent limit of five, and up to ten otherwise. |
+| `#play/train-signs` | Build from right to left. The first two words have a model and count as practice. For later words, the hint reveals the word and speaks the next letter. Each tile can be used once, including words with repeated letters. |
+
+Each stop has six steps. Reopening a completed ticket or tapping **עוד נסיעה** keeps the album unchanged. On a test album with 173 stickers, finishing each of the six adventures once should leave the original 173 in order followed by six new stickers. Open the app offline after the first installation to check the starter recordings. Try both themes and switch off vowel marks, sound and motion.
 
 ### Reviewing the park, parent dashboard and offline play
 

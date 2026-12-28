@@ -86,10 +86,12 @@ import { bridgePlay } from './bridge-play.js';
 import { verbPlay } from './verb-play.js';
 import { postcardPlay } from './postcard-play.js';
 import { closeCrew, openCrew } from './builder-crew.js';
+import { anotherRide, trainGames, trainEntry } from './train-play.js';
+import { conductor } from './train-art.js';
 import { builderPlay } from './builder-play.js';
 import { netaPlay, basketPlay, riverEntry, riverCompanion } from './river-adventures.js';
 
-const playGames = {detective:detectivePlay,bridge:bridgePlay,verbs:verbPlay,postcard:postcardPlay,neta:netaPlay,basket:basketPlay,bob:builderPlay};
+const playGames = {detective:detectivePlay,bridge:bridgePlay,verbs:verbPlay,postcard:postcardPlay,neta:netaPlay,basket:basketPlay,bob:builderPlay,...trainGames};
 const playDomains = {detective:'hebrew',bridge:'math',verbs:'english',postcard:'letters',neta:'math',basket:'hebrew',bob:'math'};
 let activePlay, playRound, playController, playOrigin;
 const gameStorage = openAriel();
@@ -256,6 +258,8 @@ const shelf = {
       refreshHeader();
       const passenger = app.querySelector('[data-river-buddy]');
       if (passenger) passenger.innerHTML = riverCompanion(shelf.read().buddy);
+      const driver=app.querySelector('[data-conductor]');
+      if(driver)driver.innerHTML=conductor(shelf.read().buddy);
     }
     if (!opener.isConnected) {
       const target = fromGrid ? app.querySelector(`.sticker-grid [data-sticker="${opener.dataset.sticker}"]`)
@@ -862,6 +866,10 @@ function homeDailyContent() {
   return dailyHome(path, saved, settings.nikud);
 }
 
+function trainCard() {
+  return trainEntry(settings.nikud, shelf.read().buddy, game=>readPlay(gameStorage,game));
+}
+
 function renderHome() {
   const subjects = Object.values(MISSIONS).filter(m => m.id === 'clock' ? CLOCK_ACTIVITIES_ENABLED : GROUPS.some(group => group.id === m.id));
   const cards = subjects.map(m => `<button class="mission-card ${m.color}" data-action="mission" data-mission="${m.id}">
@@ -885,6 +893,7 @@ function renderHome() {
       <div class="hero-world">${heroImage()}<button class="text-button welcome-listen" data-action="welcome">${uiIcon('sound')} לחצי ונכיר את החברים</button></div>
     </section>
     ${riverEntry(settings.nikud)}
+    ${trainCard()}
     <div class="home-shortcuts">
       <div class="home-companions">
         <button type="button" class="home-pika-link home-pika-start companion-entry" data-action="pikachu">${pikachuImage('home-pikachu')}<span>${settings.nikud ? PIKACHU_TITLE : 'מחפשות עם פיקאצ׳ו'}</span>${uiIcon('arrow')}</button>
@@ -1064,7 +1073,7 @@ function openPlayRound(kind, again=false) {
     history.replaceState({puppyPlay:kind}, '', pageUrl()+'#play/'+kind);
     linkedId=kind;
   }
-  narrator.stop();activePlay=playGames[kind];playRound=startPlay(gameStorage,activePlay,again);
+  narrator.stop();activePlay=playGames[kind];playRound=startPlay(gameStorage,activePlay,again,settings.mathMax);
   view='play-lab';render();focusTitle();
   if(!playRound.done)void playController.replay();
 }
@@ -1081,7 +1090,7 @@ function renderPlayRound() {
       if(observation)learner.record(observation.info,observation.kind,observation.mode);
     },
     award:state=>{
-      const result=awardRound(playDomains[activePlay.id],state.helped.length,null,state.id,SESSION_LENGTH);
+      const result=awardRound(activePlay.domain || playDomains[activePlay.id],state.helped.length,null,state.id,SESSION_LENGTH);
       progress=result.progress;save();refreshHeader();return result.sticker;
     }
   });
@@ -1192,7 +1201,7 @@ function render() {
   else if (view === 'pikachu' || view === 'stitch') renderCompanion();
   else if (view === 'science-menu') app.innerHTML = header() + scienceMenu(scienceDrafts, settings.nikud) + footer();
   else if (view === 'science-round') renderScience();
-  else if (view === 'chapters') app.innerHTML = header() + chapterMap({ picnic, delivery, boatyard, theater }, settings.nikud) + footer();
+  else if (view === 'chapters') app.innerHTML = header() + chapterMap({ picnic, delivery, boatyard, theater }, settings.nikud, trainCard()) + footer();
   else if (view === 'picnic-map') app.innerHTML = header() + picnicMap(picnic, settings.nikud) + footer();
   else if (view === 'picnic-round') renderPicnicRound();
   else if (view === 'picnic-complete') app.innerHTML = header() + picnicComplete(picnicRound, picnicSticker, picnic.finished, settings.nikud) + footer();
@@ -2499,6 +2508,10 @@ app.addEventListener('click', event => {
     case 'practice-choices': openPicks(button); break;
     case 'writing-step': if(Object.hasOwn(WRITING_STEPS,button.dataset.step)){writingPractice.mode=button.dataset.step;letterDemo.recorded=false;save();render();if(writingPractice.mode!=='trace')announcements.say(writingPractice.mode==='paper'?'journey-paper':writingPractice.mode==='copy'?'journey-copy-letters':'journey-memory-letters');}break;
     case 'name-letter': selectLetter(Number(button.dataset.index));break;
+    case 'train-ride':
+      travel.clear();
+      anotherRide(button,narrator);
+      break;
     case 'builder-crew':
       travel.clear();
       openCrew(button, settings.nikud, narrator);
