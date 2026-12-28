@@ -12,7 +12,7 @@ function addition(level,cap) {
   }
   if (level<=2) {
     const units=randomInt(level===1?1:3,9);
-    const tens=cap===100?randomInt(1,6):level===1?1:0;
+    const tens=cap===100?randomInt(1,6):level===1?randomInt(0,1):0;
     return [10*tens+units,10-units+(level===2?randomInt(1,Math.min(units-1,4)):0)];
   }
   if (level===3) {

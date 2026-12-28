@@ -5,9 +5,7 @@ import { newTurn, planRound, canCheck, check, pacing, savePacing } from './lesso
 import { guide, castRound, act } from './lesson-cast.js';
 import { board, edit, visual } from './lesson-board.js';
 import { hebrewBanks } from './lesson-hebrew.js';
-
 import { englishBanks } from './lesson-english.js';
-
 import { mathBanks } from './lesson-math.js';
 export const banks={...hebrewBanks,...englishBanks,...mathBanks};
 const retryText='נְנַסֶּה שׁוּב? אֶפְשָׁר לְשַׁנּוֹת.';
@@ -22,9 +20,10 @@ export function mountLesson(root,key,api) {
   const leads=castRound(), outcomes=[];
   const subject=subjectOf(key);
   let index=0,turn,heard,busy=false,dead=false,speech=0,unlock=0;
+  const complete=()=>outcomes.length===questions.length;
   const blocked=()=>turn.q.required && !heard;
   function draw() {
-    const {q,phase,answer,attempts,hint,guided}=turn;
+    const {q,phase,attempts,hint,guided}=turn;
     const done=phase==='solved', model=phase==='model';
     const playing=busy && blocked();
     const label=done?praise[index%3]:model?'נִרְאֶה דֻּגְמָה':guided?'נַעֲשֶׂה יַחַד':hint?q.hint:phase==='retry'?retryText:'';
@@ -54,11 +53,11 @@ export function mountLesson(root,key,api) {
         <div class="lesson-feedback" role="status" aria-live="polite">${explanation}${done||model||(guided&&attempts.size>0)?` <bdi>${q.solution}</bdi>`:''}</div>
         <fieldset class="lesson-board" ${done||model||blocked()?'disabled':''} aria-label="בניית התשובה">${board(turn)}</fieldset>
         <div class="lesson-actions">
-         ${done?`<button class="primary-button" data-edit="next">הַבָּא ${uiIcon('arrow')}</button>`:
+         ${complete()?'':done?`<button class="primary-button" data-edit="next">הַבָּא ${uiIcon('arrow')}</button>`:
            model?`<button class="primary-button" data-edit="fresh">אֲנִי מְנַסָּה ${uiIcon('arrow')}</button>`:
-           warning?`<button class="primary-button" data-edit="sound">${uiIcon('sound')} הַשְׁמָעָה</button>`:
-           `${controls('clear','ניקוי','close',!answer.length||playing)}
-           ${controls('undo','ביטול','again',!answer.length||playing)}
+           warning?`${settings().sound && key==='spell' && q.level>1?controls('offline','מילה אחרת','again'):''}<button class="primary-button" data-edit="sound">${uiIcon('sound')} הַשְׁמָעָה</button>`:
+           `${controls('clear','ניקוי','close',!turn.history?.length||playing)}
+           ${controls('undo','ביטול','again',!turn.history?.length||playing)}
            <button class="primary-button" data-edit="check" ${!canCheck(turn)||blocked()?'disabled':''}>${uiIcon(playing?'sound':'check')}${playing?'מַקְשִׁיבוֹת':'בְּדִיקָה'}</button>`}
         </div>
       </section>`;
@@ -98,9 +97,11 @@ export function mountLesson(root,key,api) {
     if (result) {
       outcomes.push(result);
       api.react('correct-1');
-      if (outcomes.length===questions.length) {
+      if (complete()) {
         savePacing(storage,key,outcomes,bank.limit?.(settings())??bank.max);
         api.finish({id,key,outcomes});
+        draw();
+        act(root,'win',api.motion());
         return;
       }
       void narrator.say('correct-'+(1+index%3),{quietFailure:true});
@@ -113,7 +114,7 @@ export function mountLesson(root,key,api) {
   }
   function click(e) {
     const button=e.target.closest('[data-edit]');
-    if (!button||button.matches(':disabled')||dead) return;
+    if (!button||button.matches(':disabled')||dead||complete()) return;
     const action=button.dataset.edit;
     if (action==='sound') {
       if (!settings().sound) { root.parentElement.querySelector('.sound-toggle').click(); return; }
@@ -125,6 +126,12 @@ export function mountLesson(root,key,api) {
       return;
     }
     if (performance.now()<unlock) return;
+    if (action==='offline' && blocked() && key==='spell') {
+      // Installed starter words have guaranteed speech. Never advance the
+      // harder skill for solving an easier replacement.
+      start(alternate({...turn.q,level:0},index),true);
+      return;
+    }
     if (action==='next' && turn.phase==='solved') {index++; start(); return;}
     if (action==='fresh' && turn.phase==='model') {start(alternate(turn.q,index),true); return;}
     if (blocked() || ['model','solved'].includes(turn.phase)) return;
@@ -146,7 +153,7 @@ export function mountLesson(root,key,api) {
   return {
     start,
     onAudio(status){root.classList.toggle('speaking',status==='speaking');},
-    preferences(){ if (turn.q.required && settings().sound && !heard) void say(); else draw(); },
+    preferences(){ if (complete()) return; if (turn.q.required && settings().sound && !heard) void say(); else draw(); },
     destroy(){dead=true; ++speech; root.removeEventListener('click',click);}
   };
 }

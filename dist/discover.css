@@ -103,3 +103,17 @@
  .discover-banner:not(.hello) .discover-picture{width:67%}
  .discover-banner:not(.hello){min-height:34vw}
 }
+@media(orientation:landscape) and (max-height:530px){
+ .discover-banner.hello,.discover .discover-banner:not(.hello){
+   display:flex;min-height:clamp(55px,20svh,100px);gap:10px;border-radius:18px
+ }
+ .discover .discover-banner h1{font-size:23px;line-height:1.35}
+ .discover .discover-banner p{font-size:15px;margin:0}
+ .discover-grid,.discover-list{gap:10px}
+ .discover-list button{padding-block:6px}
+ .discover-list i{width:clamp(46px,13svh,70px)}
+ .discover-list span b{font-size:18px}
+ .discover-label b{position:absolute;top:8px;left:8px;padding:4px 10px;color:#74205e;background:#fffD}
+ .discover-card{min-height:clamp(148px,47svh,218px)}
+ .discover-label{height:48px}
+}

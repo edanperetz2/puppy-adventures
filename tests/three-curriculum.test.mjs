@@ -72,7 +72,7 @@ test('math respects every parent range, carries, negatives and keypad order',()=
       }
     }
   }
-  for(const [a,b,c] of [[24,3,27],[28,2,30],[28,4,32],[28,17,45],[90,10,100],[13,-6,7],[8,-8,0]]){
+  for(const [a,b,c] of [[7,5,12],[24,3,27],[28,2,30],[28,4,32],[28,17,45],[90,10,100],[15,-3,12],[13,-3,10],[13,-6,7],[8,-8,0]]){
     const t=newTurn(equation(a,Math.abs(b),b>=0?'+':'−'));
     for (const d of String(c)) edit(t,'take',Number(d));
     assert.equal(check(t).independent,true);

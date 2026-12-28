@@ -27,7 +27,7 @@ function sample(n) {
   return p;
 }
 
-for (const n of [0,206,229,999,1000]) {
+for (const n of [0,173,206,229,999,1000]) {
   test('3.0 preserves each of '+n+' sample stickers and newer awards through export, recovery and duplicate completion',async()=>{
     const s=storage(), p=sample(n), id=crypto.randomUUID();
     const file=await exportAlbum(p,[]);

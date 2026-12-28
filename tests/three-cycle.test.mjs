@@ -36,3 +36,31 @@ test('two sets on the same step, five independent in each, and the latest indepe
   assert.equal(sample('111110110111').level,1);
   assert.equal(advance({level:2,series:'11111111111'},[{level:1,independent:true}],5).level,2);
 });
+test('correcting a middle tile keeps both neighbors in place and is undoable before Check',()=>{
+  for (const q of [task,{type:'match',goal:['a','b','d'],choices:['b','a','d','e']}]) {
+    const t=newTurn(q);
+    for (const letter of q.goal) edit(t,'take',q.choices.indexOf(letter));
+    edit(t,'remove',1);
+    assert.equal(canCheck(t),false);
+    assert.deepEqual(t.answer,[q.goal[0],null,...q.goal.slice(2)]);
+    edit(t,'take',q.choices.length-1);
+    edit(t,'undo');
+    assert.deepEqual(t.answer,[q.goal[0],null,...q.goal.slice(2)]);
+    edit(t,'take',q.choices.indexOf(q.goal[1]));
+    assert.equal(check(t).independent,true);
+  }
+});
+test('a reading scene requires all three details and accepts them in any order',()=>{
+  const q={type:'scene',initial:[null,null,null],goal:['apple',2,'green'],
+    options:[['pear','apple'],[1,2,3],['green','blue']]};
+  const t=newTurn(q);
+  for(const i of [20,1,12])edit(t,'choose',i);
+  assert.equal(check(t),undefined);
+  t.phase='build';edit(t,'choose',11);edit(t,'choose',21);
+  assert.equal(check(t),undefined);
+  t.phase='build';edit(t,'choose',20);
+  assert.equal(check(t).independent,false);
+  const other=newTurn(q);
+  for(const i of [11,20,1])edit(other,'choose',i);
+  assert.equal(check(other).independent,true);
+});

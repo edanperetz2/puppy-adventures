@@ -62,24 +62,35 @@ export function board(turn) {
 export function edit(turn,action,i) {
   const {q,answer}=turn;
   if (q.initial && q.type!=='scene') return mathEdit(turn,action,i);
-  if (q.type==='scene') {
-    turn.history??=[];
-    if (action==='undo') { turn.answer=turn.history.pop()||q.initial.slice();return; }
-    turn.history.push(answer.slice());
-    if (action==='clear') turn.answer=q.initial.slice();
-    if (action==='choose') {
-      const row=Math.floor(i/10);
-      answer[row]=q.options[row][i%10];
-    }
+  turn.history??=[];
+  if (action==='undo') {
+    turn.answer=turn.history.pop()||q.initial?.slice()||[];
     return;
   }
-  if (action==='undo') answer.pop();
-  if (action==='clear') turn.answer=[];
-  if (action==='remove') answer.splice(i,1);
+  const next=answer.slice();
+  if (action==='clear') {
+    turn.answer=q.initial?.slice()||[];
+    turn.history=[];
+    return;
+  }
+  if (action==='choose') {
+    const row=Math.floor(i/10);
+    next[row]=q.options[row][i%10];
+  }
+  if (action==='remove') next[i]=null;
   if (action==='take' && q.type==='number') {
-    if (answer[0]==='0') answer.pop();
-    if (answer.length<3) answer.push(String(i));
-  } else if (action==='take' && answer.length<q.goal.length) answer.push(q.choices[i]);
+    if (next[0]==='0') next.pop();
+    if (next.length<3) next.push(String(i));
+  } else if (action==='take') {
+    // Replacing a letter must not shift the other pairs or spelling slots.
+    const hole=next.indexOf(null);
+    if (hole>=0) next[hole]=q.choices[i];
+    else if (next.length<q.goal.length) next.push(q.choices[i]);
+  }
+  if (next.some((value,j)=>value!==answer[j])) {
+    turn.history.push(answer.slice());
+    turn.answer=next;
+  }
 }
 
 export function visual(q,turn) {

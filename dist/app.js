@@ -572,8 +572,18 @@ function finishLesson(result) {
     learner.record({item:`learn:${key}:${o.item}`,domain:subjectOf(key),eventId:`${id}:${index}`},
       o.independent?'independent':'helped',o.mode);
   }
-  lesson.destroy();
-  lesson=null;
+  // Commit the award immediately. Let the sixth character deliver it,
+  // without a second Check tap landing on an album or replay button.
+  const completed=lesson;
+  setTimeout(()=>{
+    if (lesson!==completed) return;
+    completed.destroy();
+    lesson=null;
+    showReward(key,reward);
+  },motionEnabled()?820:350);
+}
+
+function showReward(key,reward) {
   app.innerHTML=header()+`<main id="main" class="lesson lesson-win">
     <h1 tabindex="-1">כָּל הַכָּבוֹד, אַרְיֵאל!</h1>
     <p>${reward.sticker?'מַדְבֵּקָה חֲדָשָׁה בָּאַלְבּוֹם שֶׁלָּךְ!':'סִיַּמְתְּ אֶת כָּל הַמְּשִׂימוֹת!'}</p>
@@ -677,6 +687,10 @@ document.querySelector('.skip-link').addEventListener('click', event => {
 });
 window.addEventListener('focus', () => { void album.flush();void learner.flush(); });
 setInterval(() => { if (!document.hidden && album.linked) {void album.flush();void learner.flush();} }, 15000);
+window.addEventListener('pageshow',event=>{
+  // Back/Forward cache can restore a live DOM after leaving the page.
+  if (event.persisted && lesson) navigate(view,true);
+});
 window.addEventListener('pagehide', () => { stopStickerPlayback(); checkpoint(); narrator.stop(); });
 
 openAlbumInvite();

@@ -65,18 +65,22 @@ export function check(turn) {
 export function planRound(bank,step,settings) {
   const level=Math.min(step,bank.limit?.(settings)??bank.max);
   const used=new Set();
-  const make=(tier,position)=>{
-    let q;
+  const make=(tier,position,previous)=>{
+    let q,other;
     for(let i=0;i<40;i++){
       q=bank.make(tier,settings,position);
+      if (q.id!==previous) other=q;
       if (!used.has(q.id)) break;
     }
+    // A small level may already have supplied its entire question pool.
+    // Prefer an earlier item over repeating the demonstration itself.
+    if (q.id===previous && other) q=other;
     used.add(q.id);
     return {...q,level:tier};
   };
   const review=level>0 ? 1+Math.floor(Math.random()*(SESSION_LENGTH-1)) : -1;
   const questions=Array.from({length:SESSION_LENGTH},(_,i)=>make(i===review?level-1:level,i));
-  return {questions,alternate:(q,i)=>make(q.level,i)};
+  return {questions,alternate:(q,i)=>make(q.level,i,q.id)};
 }
 
 export function distractors(list,right,amount) {

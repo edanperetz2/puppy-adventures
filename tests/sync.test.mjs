@@ -696,3 +696,34 @@ test('a restored album can earn locally then rejoin its original family without 
   assert.equal(source.progress.sessions, 174);
   assert.equal(source.progress.skills.english.correct, 10);
 });
+for (const order of [[0,1],[1,0]]) {
+  test('3.0 keeps a 206-sticker family and two offline rounds when device '+order[0]+' reconnects first',async()=>{
+    const api=server(), devices=[storage(),storage()];
+    const open=i=>new SharedAlbum({config,storage:devices[i],fetcher:api.fetcher});
+    const code=newCode(), ids=[crypto.randomUUID(),crypto.randomUUID()];
+    const clients=[open(0),open(1)];
+    await clients[0].link(code,legacyProgress(206),{create:true});
+    await clients[1].link(code,freshProgress());
+    api.online(false);
+    for(const i of order) {
+      assert.deepEqual(clients[i].progress.stickers,STICKERS.slice(0,206));
+      const mission=i?'english':'math';
+      clients[i].complete(mission,2,null,ids[i],6);
+      await clients[i].flush();
+      clients[i]=open(i);
+      assert.equal(clients[i].complete(mission,2,null,ids[i],6).sticker,null);
+      assert.equal(clients[i].progress.stickers.length,207);
+      await clients[i].flush();
+    }
+    api.online(true);
+    for(const i of [...order,...order,...order]) await clients[i].flush();
+    for (const i of order) {
+      const app=open(i);
+      await app.flush();
+      assert.deepEqual(app.progress.stickers,STICKERS.slice(0,208));
+      assert.equal(app.progress.sessions,208);
+      assert.equal(app.progress.skills.english.assisted,2);
+      assert.equal(app.progress.skills.math.assisted,2);
+    }
+  });
+}
