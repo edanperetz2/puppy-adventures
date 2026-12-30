@@ -9,11 +9,13 @@ Home has four cards. Each subject opens a short menu. Familiar characters take t
 | Home | Activities |
 | --- | --- |
 | **עברית** | Read a pointed sentence and arrange a scene. Build a spoken word from letters. Match print and handwriting, then read handwritten words. |
-| **אנגלית** | Follow spoken words, pair uppercase and lowercase, read short regular words or enter a spoken number. |
-| **חשבון** | Add, subtract within 20, exchange ones and tens or solve narrated stories including equal sharing. |
+| **אנגלית** | Listen for familiar animals and colors, pair uppercase and lowercase, read short words or enter a spoken number. |
+| **חשבון** | Add, subtract within 20, count tens and ones or solve narrated stories including equal sharing. |
 | **המדבקות שלי** | Tap an earned sticker to animate it. Pick favorites or choose a travel buddy. |
 
 The pink button at the top shows the current sticker count. Tap it to open the album from any activity, or use **המדבקות שלי** on Home.
+
+Letter practice alternates directions in both languages. Drag a tile to its partner or tap the tile and then its partner. Pairs can be made in any order and swapped before checking. English reading starts with *cat* and *dog*. In tens and ones, each rod is worth ten and each star is worth one. Enter the total on the keypad. The parent setting controls how high the numbers can go.
 
 A round has six positions. Build the whole answer, edit freely and tap **בדיקה**. An unchanged guess cannot be checked twice. The second miss brings a hint. After the third, watch a demonstration and solve a new example in the same position. Finishing all six awards one sticker while there is space, including rounds completed with help. Leaving an activity starts a new round next time.
 

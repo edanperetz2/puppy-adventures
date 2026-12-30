@@ -44,16 +44,24 @@ export function equation(a,b,op) {
     prompt:plus?'כַּמָּה בְּיַחַד?':'כַּמָּה נִשְׁאַר?',hint};
 }
 
-function place(level,{mathMax},position) {
-  const cap=Math.min(mathMax,[39,79,100][level]);
-  const target=level===2 && position===5 && cap===100?100:randomInt(cap>10?11:1,cap);
-  const goal=[Math.floor(target/100),Math.floor(target%100/10),target%10];
-  const trade=level>=1 && target>=10 && position%2===1;
-  const initial=!trade?[0,0,0]:target===100?[0,10,0]:[0,goal[1]-1,goal[2]+10];
-  return {type:'blocks',target,initial,goal,id:(trade?'trade-':'build-')+target,
-    hundreds:level===2 && cap===100,solution:target===100?'מֵאָה אַחַת':`${goal[1]} עֲשָׂרוֹת וְ־${goal[2]} יְחִידוֹת`,
-    prompt:trade?'הַחְלִיפִי עֶשֶׂר בְּאַחַת גְּדוֹלָה':'בְּנִי אֶת הַמִּסְפָּר',
-    hint:target===100?'עֶשֶׂר עֲשָׂרוֹת הֵן מֵאָה.':'עֶשֶׂר יְחִידוֹת הֵן עֲשָׂרָה אַחַת.'};
+// As in the original tens workshop, read rods and singles before entering
+// a total. Start with whole rods, then introduce leftover stars.
+function place(level,{mathMax},position=0) {
+  const cap=Math.min(mathMax,[39,69,100][level]);
+  let target;
+  if (cap<=10) target=position===0?cap:randomInt(cap===5?0:1,cap-1);
+  else if (cap===100 && position===5) target=100;
+  else if (position===0 || (!level && position===1)) {
+    target=10*randomInt(1,Math.floor(cap/10));
+  } else if (!level) {
+    const tens=position<4 || cap===20?1:2;
+    target=tens*10+randomInt(1,position%2?9:4);
+  } else target=randomInt(cap===100?40:11,Math.min(99,cap));
+  const rods=Math.floor(target/10), stars=target%10;
+  return {type:'number',id:'count-'+target,rods,stars,goal:[...String(target)],solution:target,
+    prompt:rods?'כַּמָּה בְּיַחַד?':'כַּמָּה כּוֹכָבִים יֵשׁ?',
+    voice:rods?['number-workshop-ten','number-workshop-add']:['number-workshop-count'],
+    hint:rods?'סִפְרִי בַּעֲשָׂרוֹת וְאָז בַּיְחִידוֹת.':'כָּל כּוֹכָב הוּא יְחִידָה אַחַת.'};
 }
 
 const hints={
@@ -81,6 +89,6 @@ export const mathBanks={
   add:{max:5,limit:({mathMax})=>mathMax===100?5:mathMax===20?2:0,
     make:(level,{mathMax})=>equation(...addition(level,mathMax),'+')},
   subtract:{max:3,make:level=>equation(...subtraction(level),'−')},
-  place:{max:2,limit:({mathMax})=>mathMax===100?2:mathMax>=10?1:0,make:place},
+  place:{max:2,limit:({mathMax})=>mathMax===100?2:mathMax===20?1:0,make:place},
   story:{max:2,limit:({mathMax})=>mathMax>10?2:mathMax===10?1:0,make:story}
 };

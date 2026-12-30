@@ -46,15 +46,14 @@ export function castRound(rng=Math.random) {
 
 function cargo({q,answer,crossed}) {
   if(q.type==='plates')return art(q.item);
-  if(q.type==='blocks')return answer[0]*100+answer[1]*10+answer[2]||'';
   if(q.type==='scene')return answer[0]?art(answer[0]):answer[1]||baskets[answer[2]]?.[0];
   if(q.type==='number')return answer.join('')||(crossed?.length?art(q.item):'');
+  if(q.type==='match')return answer.some(Boolean)?art('puzzle'):'';
   const last=answer.at(-1);
   if(!last)return '';
   if(q.type==='collect')return q.category==='color'?'<i class="cargo-paint" style="background:'+last+'"></i>':
     q.category==='action'?art(last==='swim'?'story-animal-dog-swim':'action-dog-'+last):art(last);
-  // Handwriting recognition must not reveal the printed equivalent of a tile.
-  return q.type==='match'?art('puzzle'):last;
+  return last;
 }
 
 export function guide(lead,turn) {

@@ -4,6 +4,7 @@ import { lessons, subjectOf, subjects } from './lesson-routes.js';
 import { newTurn, planRound, canCheck, check, pacing, savePacing } from './lesson-engine.js';
 import { guide, castRound, act } from './lesson-cast.js';
 import { board, edit, visual } from './lesson-board.js';
+import { bindPairs } from './lesson-pairs.js';
 import { hebrewBanks } from './lesson-hebrew.js';
 import { englishBanks } from './lesson-english.js';
 import { mathBanks } from './lesson-math.js';
@@ -22,13 +23,23 @@ export function mountLesson(root,key,api) {
   let index=0,turn,heard,busy=false,dead=false,speech=0,unlock=0;
   const complete=()=>outcomes.length===questions.length;
   const blocked=()=>turn.q.required && !heard;
+  const pairs=['case','hand'].includes(key)?bindPairs(root,
+    ()=>!dead && !complete() && performance.now()>=unlock && ['build','retry'].includes(turn.phase),
+    (source,target)=>{
+      const i=Number(source.dataset.i);
+      const piece=source.dataset.edit==='pick'?i:turn.q.choices.indexOf(turn.answer[i]);
+      change('pair',target,piece);
+    }):null;
   function draw() {
+    pairs?.cancel();
     const {q,phase,attempts,hint,guided}=turn;
     const done=phase==='solved', model=phase==='model';
+    const showSolution=q.type!=='match' && key!=='place' && (done||model||(guided&&attempts.size>0));
     const playing=busy && blocked();
     const label=done?praise[index%3]:model?'נִרְאֶה דֻּגְמָה':guided?'נַעֲשֶׂה יַחַד':hint?q.hint:phase==='retry'?retryText:'';
+    const pairHelp=turn.picked!==null?'עַכְשָׁו גְּעִי בַּזּוּג הַמַּתְאִים לְמַעְלָה.':'';
     const warning=blocked()&&!busy;
-    const explanation=warning?(settings().sound?'נְנַסֶּה לִשְׁמֹעַ שׁוּב':'כְּדֵי לִשְׁמֹעַ, הַפְעִילִי קוֹל'):label;
+    const explanation=warning?(settings().sound?'נְנַסֶּה לִשְׁמֹעַ שׁוּב':'כְּדֵי לִשְׁמֹעַ, הַפְעִילִי קוֹל') :pairHelp||label;
     const focus=document.activeElement;
     const last=root.contains(focus) ? [focus.dataset.edit,focus.dataset.i]:null;
     root.dataset.phase=phase;
@@ -50,7 +61,7 @@ export function mountLesson(root,key,api) {
           </div>
         </div>
         <h2>${q.prompt}</h2>
-        <div class="lesson-feedback" role="status" aria-live="polite">${explanation}${done||model||(guided&&attempts.size>0)?` <bdi>${q.solution}</bdi>`:''}</div>
+        <div class="lesson-feedback" role="status" aria-live="polite">${explanation}${showSolution?` <bdi>${q.solution}</bdi>`:''}</div>
         <fieldset class="lesson-board" ${done||model||blocked()?'disabled':''} aria-label="בניית התשובה">${board(turn)}</fieldset>
         <div class="lesson-actions">
          ${complete()?'':done?`<button class="primary-button" data-edit="next">הַבָּא ${uiIcon('arrow')}</button>`:
@@ -118,7 +129,7 @@ export function mountLesson(root,key,api) {
     const action=button.dataset.edit;
     if (action==='sound') {
       if (!settings().sound) { root.parentElement.querySelector('.sound-toggle').click(); return; }
-      if (!turn.q.required && turn.phase!=='solved') turn.hint=true;
+      if (!turn.q.required && key!=='place' && turn.phase!=='solved') turn.hint=true;
       void say(); return;
     }
     if (action==='cheer') {
@@ -144,7 +155,10 @@ export function mountLesson(root,key,api) {
       draw();
       return;
     }
-    edit(turn,action,Number(button.dataset.i));
+    change(action,Number(button.dataset.i));
+  }
+  function change(action,i,source) {
+    edit(turn,action,i,source);
     turn.phase='build';
     draw();
     act(root,'edit',api.motion());
@@ -154,6 +168,6 @@ export function mountLesson(root,key,api) {
     start,
     onAudio(status){root.classList.toggle('speaking',status==='speaking');},
     preferences(){ if (complete()) return; if (turn.q.required && settings().sound && !heard) void say(); else draw(); },
-    destroy(){dead=true; ++speech; root.removeEventListener('click',click);}
+    destroy(){dead=true; ++speech; pairs?.destroy(); root.removeEventListener('click',click);}
   };
 }

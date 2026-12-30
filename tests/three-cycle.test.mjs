@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, check, canCheck, newTurn } from '../dist/lesson-engine.js';
+import { advance, check, canCheck, newTurn, matching } from '../dist/lesson-engine.js';
 import { edit } from '../dist/lesson-board.js';
 
 const task={type:'spell',id:'cat',level:0,goal:[...'חתול'],choices:[...'לחתואבג']};
@@ -36,20 +36,56 @@ test('two sets on the same step, five independent in each, and the latest indepe
   assert.equal(sample('111110110111').level,1);
   assert.equal(advance({level:2,series:'11111111111'},[{level:1,independent:true}],5).level,2);
 });
-test('correcting a middle tile keeps both neighbors in place and is undoable before Check',()=>{
-  for (const q of [task,{type:'match',goal:['a','b','d'],choices:['b','a','d','e']}]) {
-    const t=newTurn(q);
-    for (const letter of q.goal) edit(t,'take',q.choices.indexOf(letter));
-    edit(t,'remove',1);
-    assert.equal(canCheck(t),false);
-    assert.deepEqual(t.answer,[q.goal[0],null,...q.goal.slice(2)]);
-    edit(t,'take',q.choices.length-1);
-    edit(t,'undo');
-    assert.deepEqual(t.answer,[q.goal[0],null,...q.goal.slice(2)]);
-    edit(t,'take',q.choices.indexOf(q.goal[1]));
-    assert.equal(check(t).independent,true);
-  }
+test('correcting a middle spelling tile keeps both neighbors in place and is undoable',()=>{
+  const t=newTurn(task);
+  for (const letter of task.goal) edit(t,'take',task.choices.indexOf(letter));
+  edit(t,'remove',1);
+  assert.equal(canCheck(t),false);
+  assert.deepEqual(t.answer,[task.goal[0],null,...task.goal.slice(2)]);
+  edit(t,'take',task.choices.length-1);
+  edit(t,'undo');
+  assert.deepEqual(t.answer,[task.goal[0],null,...task.goal.slice(2)]);
+  edit(t,'take',task.choices.indexOf(task.goal[1]));
+  assert.equal(check(t).independent,true);
 });
+
+test('drag and tap pair explicit targets in any order. Undo, removal and moving a tile keep the others intact',()=>{
+  const q=matching(['a','b','d'],'en',false,['A','B','D']);
+  const t=newTurn(q);
+  const piece=v=>q.choices.indexOf(v);
+  for (const i of [0,1,2]) edit(t,'pick',i);
+  assert.equal(canCheck(t),false);
+  assert.deepEqual(t.answer,[null,null,null]);
+  edit(t,'pair',2,piece('d'));
+  edit(t,'pick',piece('a'));
+  edit(t,'pair',0);
+  assert.deepEqual(t.answer,['a',null,'d']);
+  edit(t,'pair',1,piece('b'));
+  assert.equal(canCheck(t),true);
+  edit(t,'pair',1);
+  assert.deepEqual(t.answer,['a',null,'d']);
+  assert.equal(canCheck(t),false);
+  edit(t,'undo');
+  assert.deepEqual(t.answer,q.goal);
+  edit(t,'pair',1,piece('a'));
+  assert.deepEqual(t.answer,['b','a','d']);
+  assert.equal(t.attempts.size,0);
+  edit(t,'undo');
+  assert.deepEqual(t.answer,q.goal);
+  assert.equal(check(t).independent,true);
+});
+test('a wrong board cannot be checked twice. A corrected board is practice, not independent work',()=>{
+  const q=matching(['א','ב','ד'],'he',true);
+  const t=newTurn(q);
+  for (const i of [0,1,2])edit(t,'pair',i,q.choices.indexOf(q.goal[2-i]));
+  assert.equal(check(t),undefined);
+  assert.equal(t.attempts.size,1);
+  t.phase='build';
+  assert.equal(canCheck(t),false);
+  edit(t,'pair',2,q.choices.indexOf('ד'));
+  assert.equal(check(t).independent,false);
+});
+
 test('a reading scene requires all three details and accepts them in any order',()=>{
   const q={type:'scene',initial:[null,null,null],goal:['apple',2,'green'],
     options:[['pear','apple'],[1,2,3],['green','blue']]};

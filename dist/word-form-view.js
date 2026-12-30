@@ -25,7 +25,7 @@ export function markedWord(text,index) {
   return wordGlyphs(text).map((g,i) => i === index ? '<u class="letter-clue">'+escapeHtml(g)+'</u>' : escapeHtml(g)).join('');
 }
 
-function handwrittenWord(word, mark = -1) {
+export function handwrittenWord(word, mark = -1) {
   // The first logical letter starts at the right edge. Shift each group only
   // horizontally to retain the raised yod and the long final-letter strokes.
   const letters = [...word];

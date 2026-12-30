@@ -10,6 +10,8 @@ const nouns=WORDS.filter(w=>hasArt(w.id) && CLIPS['he-'+w.id] && /^[א-ת]{3,7}$
 const familiar='dog cat sun house horse ball tree bird duck star cow frog goat lion sheep fish apple banana book hat bed door chair heart moon flower bear rabbit mouse snail key carrot clock train'.split(' ');
 const first=nouns.filter(w=>familiar.includes(w.id));
 const elementary=first.filter(w=>w.he.length<=4);
+// Keep the same consonants on both cards even when pointed spelling drops a letter.
+const pairWords=elementary.filter(w=>w.pointed.replace(/\p{M}/gu,'')===w.he);
 const repetition=w=>new Set(w.he).size<w.he.length;
 
 function spelling(level,settings,index) {
@@ -38,16 +40,22 @@ function reading(level) {
     hint:'מָה נַנִּיחַ? כַּמָּה? מָה צֶבַע הַסַּל?'};
 }
 
-function handwriting(level,settings) {
-  if(level<2) {
-    const lettersInPlay=shuffle([...letters,...(level?'ךםןףץ':'')]).slice(0,level?4:3);
-    const code=lettersInPlay.map(x=>x.charCodeAt(0)-1488).join('-');
-    return {...matching(lettersInPlay,'he'),id:'letters-'+code,prompt:'מַתְאִימוֹת כְּתַב יָד לִדְפוּס'};
+function handwriting(level,settings,index=0) {
+  // Revisit individual letters in both directions even when words unlock.
+  const reverse=index%2===1;
+  const prompt=reverse?'גִּרְרִי מִדְּפוּס לִכְתַב יָד':'גִּרְרִי מִכְּתַב יָד לִדְפוּס';
+  const direction=reverse?'print':'pen';
+  if (level<2 || index<2) {
+    const group=shuffle(letters).slice(0,3);
+    if (level) group.push(pick([...'ךםןףץ']));
+    const goal=shuffle(group);
+    const code=goal.map(x=>x.charCodeAt(0)-1488).join('-');
+    return {...matching(goal,'he',reverse),id:direction+'-'+code,prompt};
   }
-  if (level===2) {
-    const words=shuffle(elementary).slice(0,2);
-    return {...matching(words.map(w=>w.he),'he',words.map(w=>settings.nikud?w.pointed:w.he)),
-      id:words.map(w=>w.id).join('-'),prompt:'אֵיזוֹ מִלָּה מַתְאִימָה לְכָל מָקוֹם?'};
+  if (level===2 || index<4) {
+    const words=shuffle(pairWords).slice(0,3);
+    return {...matching(words.map(w=>w.he),'he',reverse,words.map(w=>settings.nikud?w.pointed:w.he)),
+      id:direction+'-'+words.map(w=>w.id).join('-'),prompt};
   }
   const [word,...others]=shuffle(first);
   return {type:'collect',script:word.he,id:word.id,voice:['he-'+word.id],

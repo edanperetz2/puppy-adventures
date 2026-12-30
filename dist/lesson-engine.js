@@ -36,12 +36,11 @@ export function savePacing(storage,skill,results,max) {
 }
 
 export function newTurn(q,guided=false) {
-  return {q,answer:q.initial?.slice()||[], attempts:new Set(), hint:guided, guided, phase:'build', selected:0};
+  return {q,answer:q.initial?.slice()||[], attempts:new Set(), hint:guided, guided, phase:'build', picked:null};
 }
 
 export function canCheck(turn) {
   if(turn.q.type==='plates' && turn.answer.reduce((a,b)=>a+b,0)!==turn.q.a) return false;
-  if(turn.q.type==='blocks' && !turn.history?.length) return false;
   return turn.phase==='build' && (turn.q.type==='number'?turn.answer.length>0:turn.answer.length===turn.q.goal.length) &&
     turn.answer.every(x=>x!==null) && !turn.attempts.has(JSON.stringify(turn.answer));
 }
@@ -90,10 +89,10 @@ export function distractors(list,right,amount) {
 export const pick=list=>list[Math.floor(Math.random()*list.length)];
 export const randomInt=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
 
-export function matching(goal,language,labels=goal) {
+export function matching(goal,language,reverse,labels=goal) {
   const choices=shuffle(goal);
   if(choices.every((x,i)=>x===goal[i])) choices.push(choices.shift());
-  return {type:'match',goal,choices,language,labels,
-    solution:goal.join(' · '),hint:'הִסְתַּכְּלִי עַל הַצּוּרָה שֶׁל הָאוֹת הָרִאשׁוֹנָה.'};
+  return {type:'match',goal,choices,language,labels,reverse,initial:goal.map(()=>null),
+    hint:'הִסְתַּכְּלִי עַל הַזּוּג לְמַעְלָה.'};
 }
 

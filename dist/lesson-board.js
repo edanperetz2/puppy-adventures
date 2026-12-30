@@ -1,15 +1,13 @@
-import { mathBoard, mathEdit, mathScene } from './lesson-math-view.js';
+import { mathBoard, mathEdit, mathScene, placePicture } from './lesson-math-view.js';
 import { art } from './art.js';
-import { wordFormOption } from './word-form-view.js';
+import { handwrittenWord } from './word-form-view.js';
+import { editPair, pairBoard, pairExample } from './lesson-pairs.js';
 import { baskets } from './lesson-readings.js';
 import { WORDS, COLORS } from './content.js';
 
 const wordNames=new Map(WORDS.map(w=>[w.id,w.he]));
 function picture(id){
   return `<span role="img" aria-label="${wordNames.get(id)||id}">${art(id)}</span>`;
-}
-function handwriting(text) {
-  return wordFormOption({plain:text},'he');
 }
 function face(q,v) {
   if (q.category==='color') {
@@ -18,7 +16,6 @@ function face(q,v) {
   }
   if(q.category==='action') return picture(v==='swim'?'story-animal-dog-swim':'action-dog-'+v);
   if (q.type==='collect') return picture(v);
-  if (q.type==='match'&&q.language==='he') return handwriting(v);
   return v;
 }
 function option(index,label,disabled=false) {
@@ -35,15 +32,19 @@ function sceneOptions({q,answer}) {
     </div>`).join('');
 }
 
-function keypad(answer){
-  return `<div class="lesson-pad" dir="ltr"><output aria-live="polite">${answer.join('')||'?'}</output>
+function keypad({q,answer,hint,phase}){
+  const value=answer.join('')||'?';
+  const split=q.rods!==undefined && (hint||phase==='solved'||phase==='model');
+  const display=split?`<strong>${q.rods*10} + ${q.stars} = ${phase==='model'?q.solution:value}</strong>`:value;
+  return `<div class="lesson-pad" dir="ltr"><output aria-live="polite">${display}</output>
     ${[1,2,3,4,5,6,7,8,9,0].map(n=>option(n,n)).join('')}</div>`;
 }
 
 export function board(turn) {
   const {q,answer}=turn;
-  if (q.initial && q.type!=='scene') return mathBoard(turn);
-  if (q.type==='number') return keypad(answer);
+  if (q.type==='match') return pairBoard(turn);
+  if (q.type==='plates') return mathBoard(turn);
+  if (q.type==='number') return (q.rods!==undefined?placePicture(q):'')+keypad(turn);
   if (q.type==='scene') return sceneOptions(turn);
   const counts=[...answer];
   const tiles=q.choices.map((value,i)=>{
@@ -54,25 +55,26 @@ export function board(turn) {
   const columns=q.choices.length<=5?q.choices.length:Math.ceil(q.choices.length/2);
   return `<div class="lesson-slots ${q.type}" dir="${q.language==='en'?'ltr':'rtl'}">
     ${q.goal.map((_,i)=>`<div>
-      ${q.labels?`<b>${q.labels[i]}</b>`:''}
       <button class="lesson-tile" data-edit="remove" data-i="${i}" title="${answer[i]?'הסרה':'כאן מניחים'}" ${answer[i]?'':'disabled'}>${answer[i]?face(q,answer[i]):''}</button></div>`).join('')}
     </div>
-    <div class="lesson-tiles ${q.type}" dir="${q.language==='en'?'ltr':'rtl'}" style="--cols:${columns}">${tiles}</div>`;
+    <div class="lesson-tiles ${q.type}${q.language==='en'&&q.choices.length===3?' starter':''}" dir="${q.language==='en'?'ltr':'rtl'}" style="--cols:${columns}">${tiles}</div>`;
 }
-export function edit(turn,action,i) {
+export function edit(turn,action,i,source) {
   const {q,answer}=turn;
-  if (q.initial && q.type!=='scene') return mathEdit(turn,action,i);
+  if (q.type==='plates') return mathEdit(turn,action,i);
   turn.history??=[];
+  if (action==='undo'||action==='clear') turn.picked=null;
   if (action==='undo') {
     turn.answer=turn.history.pop()||q.initial?.slice()||[];
     return;
   }
-  const next=answer.slice();
   if (action==='clear') {
     turn.answer=q.initial?.slice()||[];
     turn.history=[];
     return;
   }
+  if (q.type==='match') return editPair(turn,action,i,source);
+  const next=answer.slice();
   if (action==='choose') {
     const row=Math.floor(i/10);
     next[row]=q.options[row][i%10];
@@ -82,7 +84,7 @@ export function edit(turn,action,i) {
     if (next[0]==='0') next.pop();
     if (next.length<3) next.push(String(i));
   } else if (action==='take') {
-    // Replacing a letter must not shift the other pairs or spelling slots.
+    // Replacing a letter must not shift the other spelling slots.
     const hole=next.indexOf(null);
     if (hole>=0) next[hole]=q.choices[i];
     else if (next.length<q.goal.length) next.push(q.choices[i]);
@@ -95,15 +97,15 @@ export function edit(turn,action,i) {
 
 export function visual(q,turn) {
   const {answer}=turn;
-  if (q.kind || q.op || q.type==='blocks') return mathScene(turn);
-  if (q.word) return `<bdi class="lesson-english" lang="en" dir="ltr">${q.word}</bdi>`;
+  if (q.kind || q.op || q.rods!==undefined) return mathScene(turn);
+  if (q.word) return `<bdi class="lesson-english${q.goal.length>1?' long':''}" lang="en" dir="ltr">${q.word}</bdi>`;
   if (q.required && !q.picture) return '<span class="sound-waves" aria-hidden="true">'+[1,2,4,3,5,2,3,1].map((h,i)=>`<i style="--h:${h};--i:${i}"></i>`).join('')+'</span>';
   if(q.picture) return art(q.picture);
-  if(q.script) return handwriting(q.script);
+  if(q.script) return handwrittenWord(q.script);
   if(q.type==='scene') {
     const [item,count,color]=answer;
     return basket(color,`<div>${item?art(item).repeat(count||1):'?'}</div>`);
   }
-  if(q.type==='match')return q.language==='he'?`<div class="pen-sign">${art('pencil')}</div>`:'Aa';
+  if(q.type==='match') return pairExample(turn);
   return '';
 }

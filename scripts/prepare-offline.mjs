@@ -15,7 +15,8 @@ import { narrationOnsets } from './narration-onsets.mjs';
 
 export const styleLinks = /<link\b[^>]*\brel=["']stylesheet["'][^>]*\bhref=["']([^"']+)["'][^>]*>/g;
 export const scriptLinks = /<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*><\/script>/g;
-const starter = ['welcome', 'meet-friends', 'choose-activity', 'try-again', 'correct-1', 'correct-2', 'correct-3', 'complete', 'complete-all',
+const placeClips = ['number-workshop-ten','number-workshop-add','number-workshop-count'];
+const starter = [...placeClips,'welcome', 'meet-friends', 'choose-activity', 'try-again', 'correct-1', 'correct-2', 'correct-3', 'complete', 'complete-all',
   'picture-en-helmet', 'picture-en-hammer', 'picture-en-ladder', 'he-triangle', 'he-house', 'en-blue', 'en-green', 'en-red', 'en-yellow', 'en-orange', 'he-bone',
   'he-hammer', 'he-tree', 'he-bridge', 'he-basket', 'en-rabbit', 'listen-pick-animal', 'picture-en-choose-picture', 'picture-en-truck',
   'number-workshop-count-hint', 'number-0', 'number-1', 'number-2', 'picnic-welcome', 'picnic-finish',
@@ -27,7 +28,7 @@ export const archivedAssets = /^(?:game-guide\.png|game-guide-(?:six|ariel)\.web
 // Keep the full development catalog for asset QA and rollback. A release
 // downloads only the vocabulary, feedback and parent samples used by 3.0.
 const lessonStarter = ['try-again','correct-1','correct-2','correct-3','complete','complete-all',
-  'he-apple','en-dog', ...starterSpelling, ...englishClips];
+  'he-apple','en-dog', ...placeClips, ...starterSpelling, ...englishClips];
 export const releaseClips = Object.fromEntries([...lessonStarter,...spellingClips].map(id=>[id,CLIPS[id]]));
 const narrationFolder = './assets/audio/';
 

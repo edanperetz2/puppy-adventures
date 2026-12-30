@@ -1,0 +1,91 @@
+/* The upper cards accept drops over their entire surface, including the letter.
+   The colors identify the two roles, never whether a pair is correct. */
+.pair-example {
+  display:flex; align-items:center; justify-content:center; gap:clamp(4px,1vw,12px);
+  width:100%; font-size:clamp(13px,2vw,18px); font-weight:600; white-space:nowrap;
+}
+.pair-example > span {display:grid;justify-items:center;gap:6px;color:#0a6b71}
+.pair-example > span:last-child {color:#4d2ca6}
+.pair-example i {
+  display:grid;place-items:center;width:clamp(49px,10vw,83px);aspect-ratio:1;
+  font-size:clamp(30px,5vw,47px);font-style:normal;font-weight:600;
+  background:#fff;border:2px solid #fff;border-radius:23%;box-shadow:0 4px 0 #9ce2da,0 6px 8px #30326817;
+}
+.pair-example span:last-child i {box-shadow:0 4px 0 #c8b3ff,0 6px 8px #30326817}
+.pair-example > svg {width:clamp(17px,3vw,30px);color:var(--vio);margin-bottom:1.7em}
+.pair-example[dir=rtl] > svg {transform:scaleX(-1)}
+.pair-board {
+  --piece:#0d6c70;--tile:clamp(55px,9.4svh,105px);--gap:clamp(6px,1.8vw,16px);
+  width:min(100%,610px);margin:6px auto 0;
+}
+.pair-targets,.pair-pieces {
+  display:grid;grid-template-columns:repeat(var(--pairs),minmax(0,1fr));gap:var(--gap)
+}
+.pair-pieces {margin:clamp(16px,3svh,32px) 0 8px}
+.pair-board button,.pair-ghost {
+  display:grid; place-items:center; width:100%;min-width:0; position:relative;
+  border-radius:clamp(13px,2.4vw,23px); font-family:Rubik,sans-serif; font-weight:600;
+  font-size:clamp(32px,5.8svh,58px); line-height:1.12; touch-action:none;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.pair-board button:disabled {opacity:1}
+.pair-board button > *,.pair-ghost * {pointer-events:none}
+.pair-target {
+  background:linear-gradient(#f2eeff,#ede7ff);color:#472791;border:2px solid #e0d6ff;
+  padding:0 5px 5px;
+}
+.pair-target > span {display:grid;place-items:center;width:100%;height:var(--tile);min-width:0}
+.pair-pocket {
+  border:2px dashed #bba7f6;border-radius:clamp(9px,2vw,17px);background:#ffffffc9;
+  color:var(--piece);
+}
+.pair-pocket i {font:500 26px/1 Rubik,sans-serif;color:#9d8cdb}
+.pair-target.filled .pair-pocket {background:white;border:2px solid #9cdcd9}
+.pair-target.over {border-color:var(--vio);box-shadow:0 0 0 3px #bfaaff85}
+.pair-target.over .pair-pocket {background:#d1fbf4;border-color:#158780}
+.pair-piece,.pair-ghost {
+  height:var(--tile); color:#09676c; border:2px solid #a0dedb;
+  background:linear-gradient(white,#e0fbf7);box-shadow:0 5px 0 #8fd4cf,0 7px 9px #005e651a;
+  padding:0 3px 4px;cursor:grab;
+}
+.pair-piece:after {
+  content:"";position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;
+  background:#68b7b2;box-shadow:7px 0 #68b7b2,-7px 0 #68b7b2
+}
+.pair-piece[aria-pressed=true] {background:#b6f6ef;border-color:#13827c;box-shadow:0 4px 0 #25968f}
+.pair-piece.lifting,.pair-target.lifting .pair-pocket,.pair-board .pair-piece[disabled] {opacity:.25;box-shadow:none}
+.pair-target.filled {cursor:grab}
+.pair-ghost {
+  position:fixed;z-index:200;pointer-events:none;height:clamp(54px,9svh,95px);
+  transform:translate(-50%,-86%) rotate(-5deg);box-shadow:0 4px 0 #7cc2bd,0 14px 24px #12286235;
+}
+.pair-board.words button,.pair-ghost.words {font-size:clamp(23px,4.5vw,37px)}
+.pair-example.words i {width:clamp(60px,13vw,106px);aspect-ratio:1.3;font-size:clamp(18px,3.8vw,32px)}
+.lesson .pair-board .word-handwriting,.lesson .pair-example .word-handwriting,.pair-ghost .word-handwriting {
+  display:block; width:100%; height:100%; max-width:100%;min-width:0; min-height:0;
+}
+.pair-board :is(.pair-piece,.pair-pocket),.pair-target>span,.pair-example i,.pair-ghost {
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)
+}
+.lesson[data-phase=solved] .pair-target {background:#e3fbf3;border-color:#69d4b8}
+.lesson[data-phase=model] .pair-target {border-color:var(--vio)}
+.lesson[data-lesson=decode] .lesson-english {font-size:clamp(34px,7.6vw,58px)}
+.lesson[data-lesson=decode] .lesson-english.long {font-size:clamp(22px,4.8vw,38px)}
+@media(max-width:360px){
+  .pair-example {gap:3px;font-size:12px}
+  .pair-example i {width:42px}
+  .pair-target {padding:0 3px 3px}
+}
+@media(orientation:landscape) and (max-height:530px) and (min-width:560px){
+  .pair-board{--tile:clamp(44px,12svh,57px);--gap:6px;margin:0 auto}
+  .pair-pieces{margin:10px 0 4px}
+  .pair-board button {font-size:29px;border-radius:13px}
+  .pair-target{padding:0 3px 3px}
+  .pair-pocket{border-radius:9px}
+  .pair-example i{width:45px;font-size:28px}
+  .pair-example{gap:3px;font-size:12px}
+  .pair-example>svg{width:15px}
+  .pair-board.words button{font-size:24px}
+  .lesson[data-lesson=decode] .lesson-english.long{font-size:22px}
+}
